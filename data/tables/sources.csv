@@ -14,8 +14,8 @@ sec,US SEC EDGAR,,1,https://data.sec.gov/,api,en,partial,2026-12-22,data.sec.gov
 company_ir,Company annual reports from investor relations sites,公司年报,2,https://www.cninfo.com.cn/,manual_download,zh/en,untested,,"Use only when the filing is not on CNINFO, an exchange or SEC. Record the exact URL."
 csia,China Semiconductor Industry Association,中国半导体行业协会,3,https://www.csia.net.cn/,manual_download,zh,blocked,2026-12-22,The site resets the connection
 semi,SEMI,国际半导体产业协会,3,https://www.semi.org/,manual_download,en,blocked,2026-12-22,Bot check on direct access; do not bypass. Detailed data need a subscription.
-sia,US Semiconductor Industry Association,,3,https://www.semiconductors.org/,web,en,untested,,
-wsts,World Semiconductor Trade Statistics,,3,https://www.wsts.org/,web,en,untested,,Only free press releases; detailed data need a subscription
+sia,US Semiconductor Industry Association,,3,https://www.semiconductors.org/,web,en,ok,2026-12-22,
+wsts,World Semiconductor Trade Statistics,,3,https://www.wsts.org/,web,en,ok,2026-12-22,Only free press releases; detailed data need a subscription
 un_comtrade,UN Comtrade,,4,https://comtradeapi.un.org/,api,en,ok,2026-12-22,"Public API without a key: 500 records per request. China figures originate from China Customs, so they do not independently corroborate it."
 world_bank,World Bank Indicators,,4,https://api.worldbank.org/,api,en,ok,2026-12-22,
 oecd,OECD SDMX,,4,https://sdmx.oecd.org/,api,en,ok,2026-12-22,
