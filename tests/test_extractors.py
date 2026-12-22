@@ -11,11 +11,12 @@ def trade_row(**changes):
     return {"cmdCode": "8542", "classificationCode": "H6", "flowCode": "M", "period": "2023",
             "reporterISO": "CHN", "reporterCode": 156, "partnerCode": 0, "partnerISO": "W00",
             "partner2Code": 0, "motCode": 0, "customsCode": "C00", "isReported": False,
-            "isAggregate": True, "primaryValue": 350138570686.0, **changes}
+            "isAggregate": True, "qtyUnitAbbr": "u", "qty": 0.0, "isQtyEstimated": True,
+            "netWgt": 0.0, "isNetWgtEstimated": True, "primaryValue": 350138570686.0, **changes}
 
 
 def test_comtrade_keeps_totals_only():
-    [r] = comtrade.parse({"error": "", "data": [trade_row(), trade_row(motCode=1000)]}, "8542")
+    [r] = comtrade.parse({"error": "", "data": [trade_row(), trade_row(motCode=1000)]}, {"8542"})
     assert r["counterparty_id"] == "WLD" and r["hs_edition"] == "HS2022"
     assert r["value_original"] == "350138570686.0"
 
@@ -27,7 +28,41 @@ def test_comtrade_keeps_totals_only():
     ({"error": "", "data": [trade_row(classificationCode="H3")]}, "unsupported")])
 def test_comtrade_refuses_unreliable_responses(payload, message):
     with pytest.raises(ValueError, match=message):
-        comtrade.parse(payload, "8542")
+        comtrade.parse(payload, {"8542"})
+
+
+def test_comtrade_quantities_for_total_imports_only():
+    row = trade_row(qty=100.0, isQtyEstimated=False, netWgt=5.5)
+    records = comtrade.parse({"error": "", "data": [
+        row, {**row, "flowCode": "X"}, {**row, "partnerCode": 410, "partnerISO": "KOR"}]}, {"8542"})
+    assert [(r["variable_id"], r["basis"]) for r in records] == [
+        ("trade_import_value", "reported"), ("trade_import_quantity", "reported"),
+        ("trade_import_weight", "estimated"), ("trade_export_value", "reported"),
+        ("trade_import_value", "reported")]
+
+
+def test_comtrade_splits_batches_at_the_cap(root, monkeypatch):
+    asked = []
+
+    class Response:
+        def __init__(self, codes):
+            rows = [trade_row(cmdCode=c) for c in codes]
+            self.payload = {"error": "", "data": rows * (500 if len(codes) > 2 else 1)}
+            self.content = str(codes).encode()
+            self.url = "https://example.org/" + "-".join(codes)
+
+        def json(self):
+            return self.payload
+
+    def get(url, params, api):
+        asked.append(params["cmdCode"].split(","))
+        return Response(asked[-1])
+
+    monkeypatch.setattr(comtrade.http, "get", get)
+    codes = ["854231", "854232", "854233", "854239"]
+    results = list(comtrade.collect(root, "t", codes=codes, year=2023, partner=None))
+    assert asked == [codes, codes[:2], codes[2:]]
+    assert sum(r["added"] for r in results) == 4
 
 
 def test_worldbank_keeps_published_digits_and_skips_gaps():

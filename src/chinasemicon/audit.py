@@ -25,12 +25,15 @@ def audit(store: Store) -> tuple[list[str], list[str]]:
         if not (path.read_bytes() if path.exists() else b"").startswith(_committed(store.root, table)):
             errors.append(f"{table}: committed rows were changed or removed; ledgers are append-only")
 
+    missing = 0
     for d in store.query("SELECT * FROM documents"):
         path = store.root / d["archive_path"]
         if not path.exists():
-            warnings.append(f"{d['document_id']}: original file is not on this machine")
+            missing += 1
         elif hashlib.sha256(path.read_bytes()).hexdigest() != d["sha256"]:
             errors.append(f"{d['document_id']}: original file does not match its recorded hash")
+    if missing:
+        warnings.append(f"{missing} original files are not on this machine")
 
     for o in store.query("""
             SELECT o.*, d.source_url AS doc_url, d.publication_date AS doc_date,
@@ -66,7 +69,8 @@ def audit(store: Store) -> tuple[list[str], list[str]]:
         if r["gap"] > 0.05:
             warnings.append(f"{r['a']} and {r['b']}: sources differ by {r['gap']:.1%}")
 
-    # Year-on-year changes above tenfold often mean a unit error.
+    # Year-on-year changes above tenfold often mean a unit error. Small trade partners
+    # vary this much naturally, so partners count only above 1% of the world total.
     for r in store.query("""
             SELECT a.observation_id AS a, b.observation_id AS b
             FROM current_observations a JOIN current_observations b
@@ -77,7 +81,32 @@ def audit(store: Store) -> tuple[list[str], list[str]]:
              AND b.reporting_year = a.reporting_year + 1
              AND substr(a.period, 5) = substr(b.period, 5)
             JOIN variables v ON v.variable_id = a.variable_id
+            LEFT JOIN current_observations w
+              ON w.source_id = a.source_id AND w.variable_id = a.variable_id
+             AND w.entity_id = a.entity_id AND w.counterparty_id = 'WLD'
+             AND w.product_code = a.product_code AND w.basis = a.basis
+             AND w.period = CASE WHEN a.value > b.value THEN a.period ELSE b.period END
             WHERE v.measure_type <> 'ratio' AND a.value > 0 AND b.value > 0
-              AND (b.value > 10 * a.value OR a.value > 10 * b.value)"""):
+              AND (b.value > 10 * a.value OR a.value > 10 * b.value)
+              AND (w.value IS NULL OR greatest(a.value, b.value) >= 0.01 * w.value)"""):
         warnings.append(f"{r['a']} to {r['b']}: changes more than tenfold in one year")
+
+    # Trade totals: partners against the world, and 6-digit codes against their heading.
+    trade = """SELECT * FROM current_observations
+               WHERE variable_id IN ('trade_import_value', 'trade_export_value')"""
+    for r in store.query(f"""
+            WITH t AS ({trade}),
+            parts AS (
+                SELECT source_id, variable_id, entity_id, product_code, period, 'partners' AS kind,
+                       sum(value) AS total
+                FROM t WHERE counterparty_id <> 'WLD' GROUP BY ALL HAVING count(*) > 5
+                UNION ALL
+                SELECT source_id, variable_id, entity_id, left(product_code, 4), period, 'subcodes',
+                       sum(value)
+                FROM t WHERE counterparty_id = 'WLD' AND length(product_code) = 6 GROUP BY ALL)
+            SELECT p.*, w.value AS world FROM parts p JOIN t w
+              USING (source_id, variable_id, entity_id, product_code, period)
+            WHERE w.counterparty_id = 'WLD' AND abs(p.total - w.value) > 0.005 * w.value"""):
+        warnings.append(f"{r['entity_id']} {r['variable_id']} {r['product_code']} {r['period']}: "
+                        f"{r['kind']} add up to {r['total'] / r['world']:.1%} of the total")
     return errors, warnings

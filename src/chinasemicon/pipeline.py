@@ -22,7 +22,7 @@ def now() -> str:
 
 
 def new_id(prefix: str) -> str:
-    return f"{prefix}{datetime.now(UTC):%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
+    return f"{prefix}{datetime.now(UTC):%Y%m%dT%H%M%S}-{secrets.token_hex(6)}"
 
 
 def start_run(store: Store, extractor: str, operator: str, **parameters) -> str:
@@ -80,86 +80,101 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
         raise ValueError(f"unknown document: {document_id}")
     document = found[0]
     operator = store.query("SELECT operator FROM runs WHERE run_id = ?", [run_id])[0]["operator"]
-    counts = {"added": 0, "unchanged": 0, "revised": 0}
+    dictionary = {v["variable_id"]: v["unit"] for v in store.query("SELECT * FROM variables")}
+    columns = ", ".join(KEY)
+    known = {tuple(row[k] for k in KEY): (row["observation_id"], row["value"]) for row in store.query(
+        f"SELECT observation_id, value, {columns} FROM current_observations WHERE source_id = ?",
+        [document["source_id"]])}
+
+    observations: list[dict] = []
+    revisions: list[dict] = []
+    unchanged = 0
     for number, raw in enumerate(records, 1):
         try:
-            counts[_add_one(store, run_id, document, operator, raw, revise_reason)] += 1
-        except Exception as e:
+            observation = _prepare(run_id, document, dictionary, raw)
+            key = tuple(observation.get(k) for k in KEY)
+            value = Decimal(observation["value"])
+            old = known.get(key)
+            if old and old[1] == value:
+                unchanged += 1
+                continue
+            if old and not revise_reason:
+                raise ValueError(f"conflicts with {old[0]} ({old[1]:f} recorded, {value:f} now); "
+                                 "give a revision reason to supersede it")
+        except ValueError as e:
             raise ValueError(f"record {number}: {e}") from e
-    return counts
+        known[key] = (observation["observation_id"], value)
+        observations.append(observation)
+        if old:
+            revisions.append({
+                "revision_id": new_id("X"), "old_observation_id": old[0],
+                "new_observation_id": observation["observation_id"], "reason": revise_reason,
+                "operator": operator, "revised_at": now()})
+    store.insert("observations", *observations)
+    store.insert("revisions", *revisions)
+    return {"added": len(observations) - len(revisions), "unchanged": unchanged,
+            "revised": len(revisions)}
 
 
-def _add_one(store: Store, run_id: str, document: dict, operator: str, raw: dict,
-             revise_reason: str | None) -> str:
+def _prepare(run_id: str, document: dict, dictionary: dict[str, str], raw: dict) -> dict:
+    """Check one record and complete it with its converted value and provenance."""
     record = {k: v for k, v in raw.items() if v not in (None, "")}
     if unknown := set(record) - RECORD_FIELDS:
         raise ValueError(f"unknown fields {sorted(unknown)}")
     if missing := {"variable_id", "entity_id", "period", "basis", "value_original",
                    "unit_original", "locator", "extraction_method"} - set(record):
         raise ValueError(f"missing fields {sorted(missing)}")
-    variable = store.query("SELECT unit FROM variables WHERE variable_id = ?",
-                           [record["variable_id"]])
-    if not variable:
+    if record["variable_id"] not in dictionary:
         raise ValueError(f"{record['variable_id']!r} is not in the data dictionary")
-    value = units.convert(record["value_original"], record["unit_original"], variable[0]["unit"])
+    unit = dictionary[record["variable_id"]]
+    value = units.convert(record["value_original"], record["unit_original"], unit)
     if value != value.quantize(Decimal("1e-9")):
         raise ValueError(f"{value} has more than 9 decimal places")
     if "text_original" in record:
         printed = units.normalise(record["value_original"])
         if printed not in units.normalise(record["text_original"]):
             raise ValueError(f"value {printed!r} does not appear in text_original")
-
-    same_fact = " AND ".join(f"{k} IS NOT DISTINCT FROM ?" for k in KEY)
-    existing = store.query(
-        f"SELECT observation_id, value FROM current_observations WHERE source_id = ? AND {same_fact}",
-        [document["source_id"], *(record.get(k) for k in KEY)])
-    if existing and existing[0]["value"] == value:
-        return "unchanged"
-    if existing and not revise_reason:
-        raise ValueError(
-            f"conflicts with {existing[0]['observation_id']} "
-            f"({existing[0]['value']:f} recorded, {value:f} now); give a revision reason to supersede it")
-
-    observation_id = new_id("O")
-    store.insert("observations", {
-        **record, "observation_id": observation_id, "document_id": document["document_id"],
-        "run_id": run_id, "reporting_year": int(record["period"][:4]),
-        "value": f"{value:f}", "unit": variable[0]["unit"],
-        "source_url": document["source_url"], "publication_date": document["publication_date"],
-        "publication_date_status": document["publication_date_status"], "created_at": now()})
-    if not existing:
-        return "added"
-    store.insert("revisions", {
-        "revision_id": new_id("X"), "old_observation_id": existing[0]["observation_id"],
-        "new_observation_id": observation_id, "reason": revise_reason, "operator": operator,
-        "revised_at": now()})
-    return "revised"
+    return {**record, "observation_id": new_id("O"), "document_id": document["document_id"],
+            "run_id": run_id, "reporting_year": record["period"][:4],
+            "value": f"{value:f}", "unit": unit,
+            "source_url": document["source_url"],
+            "publication_date": document["publication_date"],
+            "publication_date_status": document["publication_date_status"], "created_at": now()}
 
 
-def verify(store: Store, observation_id: str, status: str, checker: str, note: str,
-           evidence_id: str | None = None) -> None:
-    """Record a verification result. It never changes the observation itself."""
+def verify(store: Store, checker: str, results: list[dict]) -> int:
+    """Record verification results. They never change the observations themselves.
+
+    Each result has observation_id, status, note and, for corroboration,
+    evidence_observation_id.
+    """
+    current = {o["observation_id"]: o for o in store.query(
+        "SELECT c.*, r.operator FROM current_observations c JOIN runs r USING (run_id)")}
+
     def lookup(oid: str) -> dict:
-        found = store.query(
-            "SELECT c.*, r.operator FROM current_observations c JOIN runs r USING (run_id) "
-            "WHERE observation_id = ?", [oid])
-        if not found:
+        if oid not in current:
             raise ValueError(f"unknown or superseded observation: {oid}")
-        return found[0]
+        return current[oid]
 
-    observation = lookup(observation_id)
-    if status in ("source_checked", "corroborated") and checker == observation["operator"]:
-        raise ValueError(f"{checker!r} extracted this observation and cannot also approve it")
-    if status == "corroborated":
-        if not evidence_id:
-            raise ValueError("corroboration needs an evidence observation")
-        evidence = lookup(evidence_id)
-        if evidence["source_id"] == observation["source_id"]:
-            raise ValueError("corroboration needs an observation from a different source")
-        fields = ["variable_id", "entity_id", "counterparty_id", "product_code", "period"]
-        if differing := [f for f in fields if evidence[f] != observation[f]]:
-            raise ValueError(f"evidence measures something else: {differing} differ")
-    store.insert("verifications", {
-        "verification_id": new_id("V"), "observation_id": observation_id, "status": status,
-        "checker": checker, "evidence_observation_id": evidence_id, "note": note,
-        "checked_at": now()})
+    rows = []
+    for result in results:
+        oid, status = result["observation_id"], result["status"]
+        observation = lookup(oid)
+        evidence_id = result.get("evidence_observation_id") or None
+        if status in ("source_checked", "corroborated") and checker == observation["operator"]:
+            raise ValueError(f"{checker!r} extracted {oid} and cannot also approve it")
+        if status == "corroborated":
+            if not evidence_id:
+                raise ValueError(f"{oid}: corroboration needs an evidence observation")
+            evidence = lookup(evidence_id)
+            if evidence["source_id"] == observation["source_id"]:
+                raise ValueError(f"{oid}: corroboration needs an observation from a different source")
+            fields = ["variable_id", "entity_id", "counterparty_id", "product_code", "period"]
+            if differing := [f for f in fields if evidence[f] != observation[f]]:
+                raise ValueError(f"{oid}: evidence measures something else: {differing} differ")
+        rows.append({
+            "verification_id": new_id("V"), "observation_id": oid, "status": status,
+            "checker": checker, "evidence_observation_id": evidence_id, "note": result["note"],
+            "checked_at": now()})
+    store.insert("verifications", *rows)
+    return len(rows)

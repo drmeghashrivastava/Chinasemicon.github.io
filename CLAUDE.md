@@ -84,13 +84,16 @@ This is a cloud machine that is discarded after use: commit and push the tables,
 Commands are in `.venv/bin`. Install with `uv venv && uv pip install -r requirements.lock && uv pip install --no-deps -e .`
 
 ```bash
-csemi comtrade 8542 2023 --operator trade-analyst          # imports from the world
+csemi comtrade 8542 2014-2025 --operator trade-analyst     # China's imports from the world
+csemi comtrade subheadings 2023 --partner all --operator trade-analyst
+csemi comtrade 8486,8542 2023 --flow X --reporter 528,392 --partner 156 --operator trade-analyst
 csemi fetch cninfo URL --title "原标题" --published 2024-04-30 --operator NAME
 csemi add-file semi URL FILE --title "..." --no-date --operator NAME
 csemi pdf-find DOCUMENT_ID 营业收入
 csemi pdf-page DOCUMENT_ID 10 [--ocr | --tables]
 csemi ingest DOCUMENT_ID data/inbox/records.csv --operator NAME
 csemi verify OBSERVATION_ID source_checked --checker NAME --note "..."
+csemi verify-batch RESULTS.csv --checker NAME
 csemi audit && csemi status
 csemi sql "SELECT * FROM current_observations LIMIT 5"
 csemi build                                                 # DuckDB file for analysis

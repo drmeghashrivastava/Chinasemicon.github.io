@@ -64,32 +64,40 @@ class Store:
                 if len(row) != len(columns):
                     raise ValueError(f"{path.name} line {reader.line_num}: wrong number of fields")
                 rows.append([cell or None for cell in row])
-        if rows:
-            batch = pa.table([pa.array(c, pa.string()) for c in zip(*rows, strict=True)], columns)
-            self.con.register("batch", batch)
-            try:
-                self.con.execute(f"INSERT INTO {table} SELECT * FROM batch")
-            except duckdb.Error as e:
-                raise ValueError(f"{path.name}: {e}") from e
-            finally:
-                self.con.unregister("batch")
+        try:
+            self._insert_text(table, columns, rows)
+        except duckdb.Error as e:
+            raise ValueError(f"{path.name}: {e}") from e
+
+    def _insert_text(self, table: str, columns: list[str], rows: list[list[str | None]]) -> None:
+        if not rows:
+            return
+        batch = pa.table([pa.array(c, pa.string()) for c in zip(*rows, strict=True)], columns)
+        self.con.register("batch", batch)
+        try:
+            self.con.execute(f"INSERT INTO {table} SELECT * FROM batch")
+        finally:
+            self.con.unregister("batch")
 
     def query(self, sql: str, params: list | None = None) -> list[dict]:
         cur = self.con.execute(sql, params or [])
         names = [d[0] for d in cur.description]
         return [dict(zip(names, row, strict=True)) for row in cur.fetchall()]
 
-    def insert(self, table: str, row: dict) -> None:
-        """Insert a ledger row and stage it for saving."""
+    def insert(self, table: str, *rows: dict) -> None:
+        """Insert ledger rows, all or none, and stage them for saving."""
         if table not in LEDGER_TABLES:
             raise ValueError(f"{table} is a reference table; edit its CSV file")
         columns = self.columns(table)
-        if unknown := set(row) - set(columns):
-            raise ValueError(f"unknown {table} fields: {sorted(unknown)}")
-        marks = ",".join("?" * len(columns))
-        self.con.execute(
-            f"INSERT INTO {table} VALUES ({marks})", [row.get(c) for c in columns])
-        self._staged.setdefault(table, []).append(row)
+        for row in rows:
+            if unknown := set(row) - set(columns):
+                raise ValueError(f"unknown {table} fields: {sorted(unknown)}")
+        try:
+            self._insert_text(table, columns, [
+                [None if row.get(c) is None else str(row[c]) for c in columns] for row in rows])
+        except duckdb.Error as e:
+            raise ValueError(f"{table}: {e}") from e
+        self._staged.setdefault(table, []).extend(rows)
 
     def save(self) -> None:
         """Append staged rows to the CSV files, parents before children."""

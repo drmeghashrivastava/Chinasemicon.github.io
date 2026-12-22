@@ -68,10 +68,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--revise", metavar="REASON", help="supersede conflicting earlier values")
 
     p = command("comtrade", "collect annual trade from UN Comtrade", operator=True)
-    p.add_argument("code")
-    p.add_argument("year", type=int)
-    p.add_argument("--flow", choices=["M", "X"], default="M", help="M imports, X exports")
-    p.add_argument("--by-partner", action="store_true")
+    p.add_argument("codes", help="'all', 'subheadings', or HS codes separated by commas")
+    p.add_argument("years", help="a year or a range, e.g. 2014-2025")
+    p.add_argument("--flow", choices=["M", "X", "M,X"], default="M", help="M imports, X exports")
+    p.add_argument("--reporter", default="156", help="UN codes separated by commas (156 is China)")
+    p.add_argument("--partner", default="0", help="UN code, 0 for the world, or 'all'")
     p.add_argument("--revise", metavar="REASON")
 
     p = command("worldbank", "collect a World Bank indicator", operator=True)
@@ -96,6 +97,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--checker", required=True)
     p.add_argument("--note", required=True)
     p.add_argument("--evidence", metavar="OBSERVATION_ID")
+
+    p = command("verify-batch", "record results from a CSV file")
+    p.add_argument("file", type=Path,
+                   help="columns: observation_id, status, note, evidence_observation_id")
+    p.add_argument("--checker", required=True)
 
     command("audit", "check the whole database; exits 1 on errors")
     command("status", "count records by source and verification status")
@@ -127,10 +133,6 @@ def _run(args: argparse.Namespace, store: Store) -> int:
             run_id = pipeline.start_run(store, "ingest", args.operator,
                                         document_id=args.document_id, records=len(records))
             print(pipeline.add_observations(store, run_id, args.document_id, records, args.revise))
-        case "comtrade":
-            print(comtrade.collect(store, args.operator, code=args.code, year=args.year,
-                                   flow=args.flow, partner=None if args.by_partner else 0,
-                                   revise_reason=args.revise))
         case "worldbank":
             print(worldbank.collect(store, args.operator, indicator=args.indicator,
                                     start=args.start, end=args.end, revise_reason=args.revise))
@@ -147,8 +149,11 @@ def _run(args: argparse.Namespace, store: Store) -> int:
             else:
                 print(pdf.page_text(path, args.page, ocr=args.ocr))
         case "verify":
-            pipeline.verify(store, args.observation_id, args.status, args.checker, args.note,
-                            args.evidence)
+            pipeline.verify(store, args.checker, [{
+                "observation_id": args.observation_id, "status": args.status, "note": args.note,
+                "evidence_observation_id": args.evidence}])
+        case "verify-batch":
+            print(pipeline.verify(store, args.checker, _read_records(args.file)), "results recorded")
         case "audit":
             errors, warnings = audit(store)
             for kind, items in [("ERROR", errors), ("warning", warnings)]:
@@ -182,9 +187,29 @@ def _run(args: argparse.Namespace, store: Store) -> int:
     return 0
 
 
+def _comtrade(args: argparse.Namespace, root: Path) -> int:
+    """Runs outside the store lock, which is taken only to save each response."""
+    first, _, last = args.years.partition("-")
+    for reporter in map(int, args.reporter.split(",")):
+        released = comtrade.release_dates(reporter)
+        for year in range(int(first), int(last or first) + 1):
+            if year not in released:
+                print(f"reporter {reporter}, {year}: no data released", flush=True)
+                continue
+            for result in comtrade.collect(
+                    root, args.operator, codes=comtrade.select_codes(root, args.codes, year),
+                    year=year, flows=args.flow, reporter=reporter,
+                    partner=None if args.partner == "all" else int(args.partner),
+                    released=released[year], revise_reason=args.revise):
+                print(f"reporter {reporter}, {year}: {result}", flush=True)
+    return 0
+
+
 def main() -> int:
     args = _parser().parse_args()
     try:
+        if args.command == "comtrade":
+            return _comtrade(args, find_root())
         with open_store(find_root()) as store:
             return _run(args, store)
     except BrokenPipeError:  # e.g. `csemi pdf-find ... | head`

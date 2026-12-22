@@ -23,7 +23,7 @@ Use `data/tables/hs_codes.csv`, which holds each code by HS edition.
 
 ## Collecting trade data
 
-- `csemi comtrade CODE YEAR [--flow X] [--by-partner] --operator trade-analyst`. No key is needed. It refuses responses that reach the 500-record cap.
+- `csemi comtrade CODES YEARS [--flow X] [--reporter CODES] [--partner all] --operator trade-analyst`. No key is needed. It splits requests that reach the 500-record cap.
 - Imports are CIF and exports FOB, so China's imports will not equal partners' reported exports.
 - Processing trade and re-exports through Hong Kong inflate gross flows. Comtrade shows trade with Taiwan as "Other Asia, nes" (`S19`).
 - China also reports imports from itself (re-imports). Check whether to exclude partner `CHN`.

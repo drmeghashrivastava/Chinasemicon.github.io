@@ -51,7 +51,7 @@ def test_missing_publication_date_is_recorded_not_guessed(root, add, record):
     ({"product_code": "8542"}, "CHECK")])
 def test_bad_records_are_refused_and_nothing_is_saved(root, add, record, change, message):
     good = {**record, "period": "2022"}
-    with pytest.raises(ValueError, match=f"(?i)record 2.*{message}"):
+    with pytest.raises(ValueError, match=f"(?i){message}"):
         add([good, {**record, **change}])
     assert not (root / "data/tables/observations.csv").exists()
     assert rows(root) == []
@@ -76,9 +76,10 @@ def test_verification_rules(root, add, record):
     by_key = {(o["source_id"], o["period"]): o["observation_id"] for o in rows(root)}
     main = by_key["cninfo", "2023"]
 
-    def verify(*args):
+    def verify(oid, status, checker, note, evidence=None):
         with open_store(root) as store:
-            pipeline.verify(store, *args)
+            pipeline.verify(store, checker, [{"observation_id": oid, "status": status,
+                                              "note": note, "evidence_observation_id": evidence}])
 
     with pytest.raises(ValueError, match="cannot also approve"):
         verify(main, "source_checked", "extractor-agent", "ok")
@@ -121,3 +122,16 @@ def test_audit_warnings(root, add, record):
 def test_reported_figure_cannot_predate_its_year(root, add, record):
     add([record], published=date(2022, 12, 31))
     assert "published before" in run_audit(root)[0][0]
+
+
+def test_audit_reconciles_trade_totals(root, add):
+    def trade(code, partner, value):
+        return {"variable_id": "trade_import_value", "entity_id": "CHN", "counterparty_id": partner,
+                "hs_edition": "HS2022", "product_code": code, "period": "2023", "basis": "reported",
+                "value_original": str(value), "unit_original": "USD", "locator": "x",
+                "extraction_method": "api"}
+
+    partners = [trade("8486", p, 10) for p in ("USA", "JPN", "NLD", "KOR", "SGP", "DEU")]
+    add([trade("8486", "WLD", 60), trade("848620", "WLD", 50), *partners], source="un_comtrade")
+    [warning] = run_audit(root)[1]
+    assert "8486 2023: subcodes add up to 83.3% of the total" in warning
