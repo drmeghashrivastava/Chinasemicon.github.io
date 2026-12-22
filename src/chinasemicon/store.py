@@ -18,7 +18,8 @@ import pyarrow as pa
 
 REFERENCE_TABLES = ["sources", "variables", "entities", "hs_codes", "hs_concordance"]
 LEDGER_TABLES = ["runs", "documents", "observations", "revisions", "verifications"]
-TABLES = REFERENCE_TABLES + LEDGER_TABLES
+# Edited by hand like the reference tables, but its rows cite documents, so it loads last.
+TABLES = [*REFERENCE_TABLES, *LEDGER_TABLES, "policy_events"]
 
 
 def find_root() -> Path:
@@ -87,7 +88,7 @@ class Store:
     def insert(self, table: str, *rows: dict) -> None:
         """Insert ledger rows, all or none, and stage them for saving."""
         if table not in LEDGER_TABLES:
-            raise ValueError(f"{table} is a reference table; edit its CSV file")
+            raise ValueError(f"{table} is not a ledger; edit its CSV file")
         columns = self.columns(table)
         for row in rows:
             if unknown := set(row) - set(columns):

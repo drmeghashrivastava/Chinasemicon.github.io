@@ -151,6 +151,32 @@ CREATE TABLE verifications (
     CHECK (status <> 'corroborated' OR evidence_observation_id IS NOT NULL)
 );
 
+-- Policy milestones: edited by hand like the reference tables, but each row cites an
+-- archived document. An event is publishable once someone else has checked it.
+
+CREATE TABLE policy_events (
+    event_id       VARCHAR PRIMARY KEY,
+    event_date     DATE NOT NULL,
+    date_basis     VARCHAR NOT NULL CHECK (date_basis IN
+                     ('issued', 'effective', 'announced', 'established')),
+    published_on   DATE NOT NULL,
+    track          VARCHAR NOT NULL CHECK (track IN
+                     ('china_industrial', 'us_measure', 'allied_control', 'china_control')),
+    issuer         VARCHAR NOT NULL,
+    title_en       VARCHAR NOT NULL,
+    title_original VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    segments       VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    page_url       VARCHAR NOT NULL CHECK (page_url LIKE 'http%'),
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (event_date >= DATE '2014-01-01'),
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Views
 
 CREATE VIEW current_observations AS

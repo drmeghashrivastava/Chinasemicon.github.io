@@ -8,7 +8,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import http, pdf, pipeline
+from . import http, pdf, pipeline, site
 from .audit import audit
 from .extractors import comtrade, worldbank
 from .store import Store, find_root, open_store
@@ -107,6 +107,9 @@ def _parser() -> argparse.ArgumentParser:
     command("status", "count records by source and verification status")
     p = command("sql", "run a read-only query")
     p.add_argument("query")
+    p = command("site", "build the website in docs/ from verified records")
+    p.add_argument("--preview", action="store_true",
+                   help="include unverified records; the page is marked as a preview")
     p = command("build", "write data/chinasemicon.duckdb for analysis")
     p = command("export", "write an Excel workbook of observations")
     p.add_argument("file", type=Path)
@@ -173,6 +176,8 @@ def _run(args: argparse.Namespace, store: Store) -> int:
                 writer = csv.DictWriter(sys.stdout, rows[0].keys(), lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(rows)
+        case "site":
+            print(site.build(store, preview=args.preview))
         case "build":
             target = store.root / "data" / "chinasemicon.duckdb"
             target.unlink(missing_ok=True)

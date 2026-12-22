@@ -95,6 +95,8 @@ interface-meta==2.0.1
     # via formulaic
 jieba==0.42.1
     # via chinasemicon (pyproject.toml)
+jinja2==3.1.6
+    # via chinasemicon (pyproject.toml)
 joblib==1.6.0
     # via scikit-learn
 jsonschema==4.26.0
@@ -113,6 +115,8 @@ lxml==6.2.1
     #   trafilatura
 markdown-it-py==4.4.0
     # via rich
+markupsafe==3.0.4
+    # via jinja2
 matplotlib==3.11.2
     # via chinasemicon (pyproject.toml)
 mdurl==0.1.2

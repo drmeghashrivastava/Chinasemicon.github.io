@@ -23,3 +23,7 @@ wto,World Trade Organization,,4,https://api.wto.org/,api,en,untested,,API needs 
 academic,Peer-reviewed research,,4,https://doi.org/,web,en/zh,untested,,Record the DOI as the URL
 media,Reputable media and analyst reports,,5,https://www.reuters.com/,web,en/zh,untested,,For leads or corroboration only; record the article URL
 akshare,AKShare aggregated portals,,5,https://akshare.akfamily.xyz/,cross_check_only,zh,untested,,Redistributes third-party portals. Never a primary source.
+cac,Cyberspace Administration of China,国家互联网信息办公室,1,https://www.cac.gov.cn/,web,zh,ok,2026-12-22,Carries policy texts first issued by other ministries
+mof,Ministry of Finance of China,财政部,1,https://www.mof.gov.cn/,web,zh,ok,2026-12-22,Fund announcements. Some pages repeat Xinhua reports; say so in the locator.
+meti,"Ministry of Economy, Trade and Industry of Japan",日本经济产业省,1,https://www.meti.go.jp/english/,web,en/ja,ok,2026-12-22,Export control announcements and white papers. English texts are provisional translations.
+staatscourant,Government Gazette of the Netherlands,荷兰政府公报,1,https://zoek.officielebekendmakingen.nl/,web,nl,ok,2026-12-22,Dutch regulations

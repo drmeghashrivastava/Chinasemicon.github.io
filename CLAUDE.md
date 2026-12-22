@@ -60,6 +60,8 @@ The auditor (`data-verification`) has read-only access. It writes its results to
 - `corroborated`: an independent source gives a consistent figure for the same thing.
 - `flagged` or `rejected`: explain why in the note. Verification never alters the observation.
 
+Policy milestones follow the same rule: `policy_events.csv` is edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
+
 Run `csemi audit` after each batch. Resolve every error before committing; explain or resolve each warning.
 
 ## Architecture
@@ -75,7 +77,12 @@ discover → fetch and archive → extract → normalise → validate → verify
 | `data/inbox/` | Records waiting to be ingested; not in git |
 | `src/chinasemicon/sql/schema.sql` | Tables, constraints and views |
 | `src/chinasemicon/` | `store` (loading and saving), `pipeline` (provenance), `units`, `audit`, `extractors/`, `pdf`, `cli` |
+| `data/tables/policy_events.csv` | Policy milestones, each with its archived document |
+| `site/index.html.j2` | Homepage template and text |
+| `docs/` | The website. `index.html` and `data/` are generated; `assets/` is edited by hand |
 | `.claude/skills/`, `.claude/agents/` | Research skills and subagents |
+
+**Website:** `csemi site` builds the page from verified records and stops if a figure is missing. Never type a figure into the template; read or calculate it in `site.py`. Every chart needs a descriptive title, labelled units, period, source, method note and data table. Mark missing years "Data unavailable". Design tokens are at the top of `docs/assets/css/main.css`. Never commit a `--preview` build. Add a new page or module only when the researcher asks for it.
 
 Prefer an API to scraping. A new extractor belongs in `extractors/`, refuses incomplete responses, and has a test.
 
@@ -100,6 +107,7 @@ csemi audit && csemi status
 csemi sql "SELECT * FROM current_observations LIMIT 5"
 csemi build                                                 # DuckDB file for analysis
 csemi export exports/data.xlsx [--all]
+csemi site [--preview]                                      # Homepage; preview shows unverified figures
 pytest -q
 ```
 

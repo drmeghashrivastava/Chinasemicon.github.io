@@ -2,6 +2,7 @@
 
 A research database in which every figure can be traced to its original source.
 
+- Website: `docs/`, built with `csemi site`
 - Data: `data/tables/` (CSV)
 - Research rules, data standards and commands: [CLAUDE.md](CLAUDE.md)
 - Table definitions: `src/chinasemicon/sql/schema.sql`

@@ -19,7 +19,7 @@ dependencies = [
   "jieba", "opencc-python-reimplemented", "pypinyin", "ftfy", "dateparser",
   # Data and validation
   "duckdb", "pandas", "pyarrow", "sqlalchemy", "pandera", "rapidfuzz",
-  "openpyxl", "xlrd", "pyyaml",
+  "openpyxl", "xlrd", "pyyaml", "jinja2",
   # Analysis and charts
   "scipy", "statsmodels", "scikit-learn", "plotly", "matplotlib",
 ]
