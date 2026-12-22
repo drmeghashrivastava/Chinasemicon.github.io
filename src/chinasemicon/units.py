@@ -20,6 +20,8 @@ for _unit, _factor, _names in [
     ("CNY", 1, "元 人民币元 人民币 cny rmb yuan"),
     ("USD", 1, "美元 usd us$ dollars"),
     ("HKD", 1, "港元 港币 hkd hk$"),
+    ("EUR", 1, "欧元 eur €"),
+    ("JPY", 1, "日元 日圆 円 jpy yen"),
     ("units", 1, "块 只 个 颗 台 套 units pieces"),
     ("wafers", 1, "片 wafers"),
     ("wafers_per_month", 1, "片/月 wafers/month wafers_per_month wpm"),

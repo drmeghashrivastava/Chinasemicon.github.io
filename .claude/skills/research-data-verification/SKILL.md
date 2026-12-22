@@ -5,7 +5,7 @@ description: Verify and audit observations in the semiconductor research databas
 
 # Research data verification and auditing
 
-Never verify a value you extracted yourself. Never change an observation: record a result and leave corrections to the collector.
+Never verify a value you extracted yourself. The auditor has read-only access: it writes results to a CSV file outside the project, and the main session records them. Corrections are left to the collector.
 
 1. Run `csemi audit`. Report every error first.
 2. List the work: `csemi sql "SELECT * FROM current_observations WHERE verification_status = 'unverified'"`.
@@ -18,8 +18,11 @@ Never verify a value you extracted yourself. Never change an observation: record
    - the scope: consolidated, segment or market definition
    - the definition against `variables.csv`
    - the publication date
-5. Look for an independent source for important figures. Common origin is not corroboration: UN Comtrade and China Customs are one source.
-6. Record the result with `csemi verify`. The note says what was compared and where, for example "p.10 table 1, matches; unit 元".
+5. List missing observations, and say whether the source or the collection has the gap.
+6. Look for an independent source for important figures. Common origin is not corroboration: UN Comtrade and China Customs are one source.
+7. Write the result to the CSV file (`observation_id, status, note, evidence_observation_id`). The note says what was compared and where, for example "p.10 table 1, matches; unit 元".
+
+Main session: check that `git status` shows no change made by the auditor, review the file, then run `csemi verify-batch FILE --checker data-verifier`.
 
 | Status | When |
 |---|---|

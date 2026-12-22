@@ -20,3 +20,9 @@ capital_expenditure,companies,Capital expenditure,购建固定资产、无形资
 government_subsidy,companies,Government grants in profit or loss,计入当期损益的政府补助,Company consolidated statements under the accounting standards named in the report. ,CNY,flow,,,
 employees,companies,Employees,在职员工的数量合计,Employees at period end,persons,stock,0,,
 gdp_current_usd,macro,GDP at current US dollars,国内生产总值（现价美元）,World Bank indicator NY.GDP.MKTP.CD,USD,flow,0,,
+revenue_eur,companies,Revenue (EUR reporters),营业收入（欧元列报）,Company consolidated statements presented in euros,EUR,flow,0,,
+revenue_jpy,companies,Revenue (JPY reporters),营业收入（日元列报）,Company consolidated statements presented in Japanese yen,JPY,flow,0,,
+revenue_from_china_usd,equipment,Revenue from China (USD reporters),来自中国大陆的收入（美元）,"Net sales or revenue from customers located in China, as the company defines it.",USD,flow,0,,Period is the fiscal year named by the company; state its end month in notes. Definitions of China differ (some include or exclude Hong Kong and Taiwan)
+revenue_from_china_eur,equipment,Revenue from China (EUR reporters),来自中国大陆的收入（欧元）,"Net sales or revenue from customers located in China, as the company defines it.",EUR,flow,0,,Period is the fiscal year named by the company; state its end month in notes. Definitions of China differ (some include or exclude Hong Kong and Taiwan)
+revenue_from_china_jpy,equipment,Revenue from China (JPY reporters),来自中国大陆的收入（日元）,"Net sales or revenue from customers located in China, as the company defines it.",JPY,flow,0,,Period is the fiscal year named by the company; state its end month in notes. Definitions of China differ (some include or exclude Hong Kong and Taiwan)
+revenue_from_china_share,equipment,China share of revenue,中国大陆收入占比,Share as printed by the company. Do not calculate it here,percent,ratio,0,100,Period is the fiscal year named by the company; state its end month in notes. Definitions of China differ (some include or exclude Hong Kong and Taiwan)

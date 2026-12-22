@@ -298,3 +298,10 @@ CO_HYGON,company,Hygon,海光信息,688041,design,https://www.cninfo.com.cn/new/
 CO_MONTAGE,company,Montage Technology,澜起科技,688008,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_VERISILICON,company,VeriSilicon,芯原股份,688521,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 A79_636,economy,"Rest of America, nes",,,,https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json,"Comtrade partner 636, which shares the label A79 with partner 473"
+CO_ASML,company,ASML Holding,阿斯麦,ASML,equipment_foreign,https://data.sec.gov/submissions/CIK0000937966.json,Name and ticker from SEC EDGAR; annual report is Form 20-F. Reports in EUR
+CO_AMAT,company,Applied Materials,应用材料,AMAT,equipment_foreign,https://data.sec.gov/submissions/CIK0000006951.json,Name and ticker from SEC EDGAR; annual report is Form 10-K. Fiscal year ends in October
+CO_LAM,company,Lam Research,泛林集团,LRCX,equipment_foreign,https://data.sec.gov/submissions/CIK0000707549.json,Name and ticker from SEC EDGAR; annual report is Form 10-K. Fiscal year ends in June
+CO_KLA,company,KLA,科磊,KLAC,equipment_foreign,https://data.sec.gov/submissions/CIK0000319201.json,Name and ticker from SEC EDGAR; annual report is Form 10-K. Fiscal year ends in June
+CO_TEL,company,Tokyo Electron,东京电子,,equipment_foreign,,Reports in JPY; fiscal year ends in March. Confirm the stock code and source before collecting
+CO_ACMR,company,"ACM Research, Inc.",,ACMR,equipment,https://data.sec.gov/submissions/CIK0001680062.json,Name and ticker from SEC EDGAR; annual report is Form 10-K. US parent of ACM Research (Shanghai); do not add the two together
+CO_YMTC,company,Yangtze Memory Technologies,长江存储,,memory,,"No listing found on CNINFO on 2026-12-22, so no routine annual filings; confirm status before collecting"

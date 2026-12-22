@@ -54,6 +54,8 @@ Do not start large-scale collection unless the researcher asks for it. Agree the
 
 An observation starts as `unverified`. Only `source_checked` and `corroborated` observations are exported by default.
 
+The auditor (`data-verification`) has read-only access. It writes its results to a file, and the main session records them with `csemi verify-batch`.
+
 - `source_checked`: a different person or agent reopened the original and confirmed the value, unit, period and definition.
 - `corroborated`: an independent source gives a consistent figure for the same thing.
 - `flagged` or `rejected`: explain why in the note. Verification never alters the observation.
