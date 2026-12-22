@@ -1,0 +1,5 @@
+revision_id,old_observation_id,new_observation_id,reason,operator,revised_at
+X20261222T123805-210fdad2d168,O20261222T122735-3820acd3e785,O20261222T123805-9cb09ecddda2,"Comtrade partner 636 (Rest of America) had been stored under A79, the label it shares with partner 473",trade-analyst,2026-12-22T12:38:05.093543
+X20261222T123806-81b0f78ad9c7,O20261222T122708-92469cd16c4b,O20261222T123806-92a18feb82bd,"Comtrade partner 636 (Rest of America) had been stored under A79, the label it shares with partner 473",trade-analyst,2026-12-22T12:38:06.196721
+X20261222T123808-8144a02dcf85,O20261222T122842-321cff889fbc,O20261222T123808-b9d1b6b5a68b,"Comtrade partner 636 (Rest of America) had been stored under A79, the label it shares with partner 473",trade-analyst,2026-12-22T12:38:08.010422
+X20261222T123809-1e4350e1da54,O20261222T122744-5d6f5c07d3cb,O20261222T123809-c09b80e8bb72,"Comtrade partner 636 (Rest of America) had been stored under A79, the label it shares with partner 473",trade-analyst,2026-12-22T12:38:09.123657

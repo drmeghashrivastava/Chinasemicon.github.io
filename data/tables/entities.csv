@@ -297,3 +297,4 @@ CO_CAMBRICON,company,Cambricon,寒武纪,688256,design,https://www.cninfo.com.cn
 CO_HYGON,company,Hygon,海光信息,688041,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_MONTAGE,company,Montage Technology,澜起科技,688008,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_VERISILICON,company,VeriSilicon,芯原股份,688521,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+A79_636,economy,"Rest of America, nes",,,,https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json,"Comtrade partner 636, which shares the label A79 with partner 473"

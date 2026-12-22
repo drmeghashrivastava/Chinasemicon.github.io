@@ -73,7 +73,8 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
 
     A record repeating a known value from the same source is skipped. A different
     value is an error unless ``revise_reason`` is given; then the new observation
-    supersedes the old one, which stays in the ledger.
+    supersedes the old one, which stays in the ledger. The same applies when an API
+    cell already recorded is now assigned to a different entity, product or basis.
     """
     found = store.query("SELECT * FROM documents WHERE document_id = ?", [document_id])
     if not found:
@@ -82,9 +83,13 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
     operator = store.query("SELECT operator FROM runs WHERE run_id = ?", [run_id])[0]["operator"]
     dictionary = {v["variable_id"]: v["unit"] for v in store.query("SELECT * FROM variables")}
     columns = ", ".join(KEY)
-    known = {tuple(row[k] for k in KEY): (row["observation_id"], row["value"]) for row in store.query(
-        f"SELECT observation_id, value, {columns} FROM current_observations WHERE source_id = ?",
-        [document["source_id"]])}
+    known, api_cells = {}, {}
+    for row in store.query(
+            f"SELECT observation_id, value, locator, extraction_method, {columns} "
+            "FROM current_observations WHERE source_id = ?", [document["source_id"]]):
+        known[tuple(row[k] for k in KEY)] = (row["observation_id"], row["value"])
+        if row["extraction_method"] == "api":
+            api_cells[_cell(row)] = (row["observation_id"], row["value"])
 
     observations: list[dict] = []
     revisions: list[dict] = []
@@ -98,6 +103,8 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
             if old and old[1] == value:
                 unchanged += 1
                 continue
+            if not old and observation["extraction_method"] == "api":
+                old = api_cells.get(_cell(observation))
             if old and not revise_reason:
                 raise ValueError(f"conflicts with {old[0]} ({old[1]:f} recorded, {value:f} now); "
                                  "give a revision reason to supersede it")
@@ -114,6 +121,11 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
     store.insert("revisions", *revisions)
     return {"added": len(observations) - len(revisions), "unchanged": unchanged,
             "revised": len(revisions)}
+
+
+def _cell(record: dict) -> tuple[str, str, str]:
+    """Where an API value was read from; unlike page references, this is unique."""
+    return record["variable_id"], record["period"], record["locator"]
 
 
 def _prepare(run_id: str, document: dict, dictionary: dict[str, str], raw: dict) -> dict:

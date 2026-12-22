@@ -69,6 +69,16 @@ def test_repeat_is_skipped_and_conflict_needs_a_reason(root, add, record):
     assert run_audit(root)[0] == []
 
 
+def test_relabelled_api_cell_supersedes_the_old_record(root, add, record):
+    cell = {**record, "extraction_method": "api", "locator": "data[7].value"}
+    relabelled = {**cell, "entity_id": "CO_AMEC"}
+    add([cell])
+    with pytest.raises(ValueError, match="conflicts with"):
+        add([relabelled])
+    assert add([relabelled], reason="wrong company")["revised"] == 1
+    assert [o["entity_id"] for o in rows(root)] == ["CO_AMEC"]
+
+
 def test_verification_rules(root, add, record):
     add([record])
     add([{**record, "period": "2022"}], source="sse")

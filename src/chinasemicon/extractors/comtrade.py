@@ -14,6 +14,8 @@ RECORD_CAP = 500
 CODES_PER_REQUEST = 6
 EDITIONS = {"H4": "HS2012", "H5": "HS2017", "H6": "HS2022"}
 FLOWS = {"M": "trade_import_value", "X": "trade_export_value"}
+# Comtrade gives partners 473 (LAIA, nes) and 636 (Rest of America, nes) the same label, A79.
+SHARED_LABELS = {636: "A79_636"}
 
 
 class Truncated(ValueError):
@@ -44,11 +46,12 @@ def _records(row: dict) -> Iterator[dict]:
     if edition is None:
         raise ValueError(f"unsupported classification {row['classificationCode']}")
     flow, is_world = row["flowCode"], row["partnerCode"] == 0
+    partner = SHARED_LABELS.get(row["partnerCode"], row["partnerISO"].strip())
 
     def record(variable: str, field: str, unit: str, basis: str, note: str) -> dict:
         return {
             "variable_id": variable, "entity_id": row["reporterISO"].strip(),
-            "counterparty_id": "WLD" if is_world else row["partnerISO"].strip(),
+            "counterparty_id": "WLD" if is_world else partner,
             "hs_edition": edition, "product_code": row["cmdCode"], "period": str(row["period"]),
             "basis": basis, "value_original": json.dumps(row[field]), "unit_original": unit,
             "locator": f"data[reporter={row['reporterCode']},partner={row['partnerCode']},"

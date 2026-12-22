@@ -41,6 +41,12 @@ def test_comtrade_quantities_for_total_imports_only():
         ("trade_import_value", "reported")]
 
 
+def test_comtrade_separates_partners_sharing_a_label():
+    rows = [trade_row(partnerCode=c, partnerISO="A79") for c in (473, 636)]
+    records = comtrade.parse({"error": "", "data": rows}, {"8542"})
+    assert [r["counterparty_id"] for r in records] == ["A79", "A79_636"]
+
+
 def test_comtrade_splits_batches_at_the_cap(root, monkeypatch):
     asked = []
 
