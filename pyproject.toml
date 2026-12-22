@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chinasemicon"
+version = "0.1.0"
+description = "Auditable research database on China's semiconductor industry, 2014-2026"
+requires-python = ">=3.12"
+dependencies = [
+  # APIs
+  "httpx", "tenacity", "comtradeapicall", "wbgapi", "sdmx1",
+  "akshare",            # cross-checking only; see CLAUDE.md
+  # Web
+  "playwright", "trafilatura", "selectolax", "beautifulsoup4", "lxml",
+  # PDF and OCR (pymupdf is AGPL-licensed)
+  "pymupdf", "pdfplumber", "camelot-py", "ocrmypdf",
+  # Chinese text
+  "jieba", "opencc-python-reimplemented", "pypinyin", "ftfy", "dateparser",
+  # Data and validation
+  "duckdb", "pandas", "pyarrow", "sqlalchemy", "pandera", "rapidfuzz",
+  "openpyxl", "xlrd", "pyyaml",
+  # Analysis and charts
+  "scipy", "statsmodels", "scikit-learn", "plotly", "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+csemi = "chinasemicon.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chinasemicon = ["sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

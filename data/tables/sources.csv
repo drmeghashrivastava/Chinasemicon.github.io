@@ -1,0 +1,25 @@
+source_id,name_en,name_zh,tier,url,access_method,language,access_status,status_checked,notes
+nbs,National Bureau of Statistics of China,国家统计局,1,https://www.stats.gov.cn/,web,zh,ok,2026-12-22,Releases are also available through Firecrawl. The data.stats.gov.cn query interface loads but has not been tested for extraction.
+customs,General Administration of Customs of China,中华人民共和国海关总署,1,https://stats.customs.gov.cn/,manual_download,zh,blocked,2026-12-22,Certificate chain is not trusted from this environment. Do not disable TLS verification; use files downloaded by the researcher.
+miit,Ministry of Industry and Information Technology,工业和信息化部,1,https://www.miit.gov.cn/,web,zh,ok,2026-12-22,
+state_council,State Council of China,中国政府网,1,https://www.gov.cn/,web,zh,ok,2026-12-22,Policy documents
+mofcom,Ministry of Commerce of China,商务部,1,https://www.mofcom.gov.cn/,web,zh,ok,2026-12-22,Export control announcements; also available through Firecrawl
+bis,US Bureau of Industry and Security,,1,https://www.bis.gov/,firecrawl,en,partial,2026-12-22,Direct access returned HTTP 503. Use the Federal Register for rule texts.
+federal_register,US Federal Register,,1,https://www.federalregister.gov/,api,en,ok,2026-12-22,Export control rules; API needs no key
+cninfo,CNINFO listed company disclosures,巨潮资讯网,1,https://www.cninfo.com.cn/,firecrawl,zh,ok,2026-12-22,"Find filings with Firecrawl, then fetch the PDF directly. Structured statements cover at most five fiscal years."
+sse,Shanghai Stock Exchange,上海证券交易所,1,https://www.sse.com.cn/,web,zh,ok,2026-12-22,Includes STAR Market prospectuses
+szse,Shenzhen Stock Exchange,深圳证券交易所,1,https://www.szse.cn/,web,zh,ok,2026-12-22,One connection was reset before a successful attempt
+hkex,HKEXnews,披露易,1,https://www.hkexnews.hk/,web,en/zh,ok,2026-12-22,
+sec,US SEC EDGAR,,1,https://data.sec.gov/,api,en,partial,2026-12-22,data.sec.gov responded; www.sec.gov returned HTTP 403 because it asks automated clients for contact details
+company_ir,Company annual reports from investor relations sites,公司年报,2,https://www.cninfo.com.cn/,manual_download,zh/en,untested,,"Use only when the filing is not on CNINFO, an exchange or SEC. Record the exact URL."
+csia,China Semiconductor Industry Association,中国半导体行业协会,3,https://www.csia.net.cn/,manual_download,zh,blocked,2026-12-22,The site resets the connection
+semi,SEMI,国际半导体产业协会,3,https://www.semi.org/,manual_download,en,blocked,2026-12-22,Bot check on direct access; do not bypass. Detailed data need a subscription.
+sia,US Semiconductor Industry Association,,3,https://www.semiconductors.org/,web,en,untested,,
+wsts,World Semiconductor Trade Statistics,,3,https://www.wsts.org/,web,en,untested,,Only free press releases; detailed data need a subscription
+un_comtrade,UN Comtrade,,4,https://comtradeapi.un.org/,api,en,ok,2026-12-22,"Public API without a key: 500 records per request. China figures originate from China Customs, so they do not independently corroborate it."
+world_bank,World Bank Indicators,,4,https://api.worldbank.org/,api,en,ok,2026-12-22,
+oecd,OECD SDMX,,4,https://sdmx.oecd.org/,api,en,ok,2026-12-22,
+wto,World Trade Organization,,4,https://api.wto.org/,api,en,untested,,API needs a free key
+academic,Peer-reviewed research,,4,https://doi.org/,web,en/zh,untested,,Record the DOI as the URL
+media,Reputable media and analyst reports,,5,https://www.reuters.com/,web,en/zh,untested,,For leads or corroboration only; record the article URL
+akshare,AKShare aggregated portals,,5,https://akshare.akfamily.xyz/,cross_check_only,zh,untested,,Redistributes third-party portals. Never a primary source.

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.env
+# Source files may be copyrighted: only their hash, URL and metadata are committed.
+data/raw/*
+!data/raw/.gitkeep
+data/inbox/*
+!data/inbox/.gitkeep
+# Rebuilt from data/tables with `csemi build`.
+data/*.duckdb*
+data/.lock
+exports/

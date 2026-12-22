@@ -1,0 +1,54 @@
+from datetime import date
+
+import pymupdf
+import pytest
+
+from chinasemicon import pdf
+from chinasemicon.extractors import comtrade, worldbank
+
+
+def trade_row(**changes):
+    return {"cmdCode": "8542", "classificationCode": "H6", "flowCode": "M", "period": "2023",
+            "reporterISO": "CHN", "reporterCode": 156, "partnerCode": 0, "partnerISO": "W00",
+            "partner2Code": 0, "motCode": 0, "customsCode": "C00", "isReported": False,
+            "isAggregate": True, "primaryValue": 350138570686.0, **changes}
+
+
+def test_comtrade_keeps_totals_only():
+    [r] = comtrade.parse({"error": "", "data": [trade_row(), trade_row(motCode=1000)]}, "8542")
+    assert r["counterparty_id"] == "WLD" and r["hs_edition"] == "HS2022"
+    assert r["value_original"] == "350138570686.0"
+
+
+@pytest.mark.parametrize("payload, message", [
+    ({"error": "", "data": [trade_row()] * 500}, "cap"),
+    ({"error": "quota", "data": []}, "quota"),
+    ({"error": "", "data": [trade_row(cmdCode="85")]}, "asked for"),
+    ({"error": "", "data": [trade_row(classificationCode="H3")]}, "unsupported")])
+def test_comtrade_refuses_unreliable_responses(payload, message):
+    with pytest.raises(ValueError, match=message):
+        comtrade.parse(payload, "8542")
+
+
+def test_worldbank_keeps_published_digits_and_skips_gaps():
+    row = '{"countryiso3code":"CHN","date":"%s","value":%s}'
+    text = '[{"pages":1,"lastupdated":"2026-12-16"},[%s,%s]]' % (
+        row % ("2023", "18270356654533.2"), row % ("2026", "null"))
+    updated, records = worldbank.parse(text, "NY.GDP.MKTP.CD")
+    assert updated == date(2026, 12, 16)
+    assert [r["value_original"] for r in records] == ["18270356654533.2"]
+
+
+def test_pdf_search_and_chinese_ocr(tmp_path):
+    path = tmp_path / "report.pdf"
+    with pymupdf.open() as doc:
+        lines = ["营业收入 22,079", "主要会计数据和财务指标", "单位：人民币万元"]
+        doc.new_page().insert_text((72, 100), lines, fontname="china-s", fontsize=20)
+        image = doc[0].get_pixmap(dpi=200)
+        scanned = doc.new_page()
+        scanned.insert_image(scanned.rect, pixmap=image)
+        doc.save(path)
+    assert [page for page, _ in pdf.find(path, "营业 收入")] == [1]
+    assert pdf.pages_without_text(path) == [2]
+    text = pdf.page_text(path, 2, ocr=True).replace(" ", "")
+    assert "营业收入" in text and "22,079" in text

@@ -1,0 +1,86 @@
+hs_edition,code,description,segment,exclusivity,source_url
+HS2012,280429,Other,materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,281111,Hydrogen fluoride (hydrofluoric acid),materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,370790,Other,materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,381800,"Chemical elements doped for use in electronics, in the form of discs, wafers or similar forms; chemical compounds doped for use in electronics.",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,8486,"Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor boules or wafers, semiconductor devices, electronic integrated circuits or flat panel displays; machines and apparatus specified in Note 9 (C) to this Chapter; parts and accessories.",equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,848610,Machines and apparatus for the manufacture of boules or wafers,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,848620,Machines and apparatus for the manufacture of semiconductor devices or of electronic integrated circuits,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,848630,Machines and apparatus for the manufacture of flat panel displays,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,848640,Machines and apparatus specified in Note 9 (C) to this Chapter,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,848690,Parts and accessories,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,8541,"Diodes, transistors and similar semiconductor devices; photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light emitting diodes; mounted piezo-electric crystals.",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854110,"Diodes, other than photosensitive or light emitting diodes",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854121,With a dissipation rate of less than 1 W,devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854129,Other,devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854130,"Thyristors, diacs and triacs, other than photosensitive devices",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854140,"Photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light emitting diodes",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854150,Other semiconductor devices,devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854160,Mounted piezo-electric crystals,devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854190,Parts,devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,8542,Electronic integrated circuits.,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854231,"Processors and controllers, whether or not combined with memories, converters, logic circuits, amplifiers, clock and timing circuits, or other circuits",integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854232,Memories,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854233,Amplifiers,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854239,Other,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,854290,Parts,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,903082,For measuring or checking semiconductor wafers or devices,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2012,903141,For inspecting semiconductor wafers or devices or for inspecting photomasks or reticles used in manufacturing semiconductor devices,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H4.json
+HS2017,280429,"Gases, rare; other than argon",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,281111,Hydrogen fluoride (hydrofluoric acid),materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,370790,"Photographic goods; chemical preparations other than sensitised emulsions, put up in measured portions or put up for retail sale in a form ready for use",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,381800,"Chemical elements; doped for use in electronics, in the form of discs, wafers or similar forms; chemical compounds doped for use in electronics",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,8486,"Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor boules or wafers, semiconductor devices, electronic integrated circuits or flat panel displays; machines and apparatus specified in note 9-C to this Chapter",equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,848610,Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor boules or wafers,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,848620,Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor devices or of electronic integrated circuits,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,848630,Machines and apparatus of a kind used solely or principally for the manufacture of flat panel displays,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,848640,"Machines and apparatus of a kind used solely or principally for the manufacture or repair of masks and reticles, assembling semiconductor devices or electronic integrated circuits, or for lifting, handling, loading or unloading items of heading 8486",equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,848690,Machines and apparatus of heading 8486; parts and accessories,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,8541,"Diodes, transistors, similar semiconductor devices; including photovoltaic cells assembled or not in modules or panels, light-emitting diodes (LED), mounted piezo-electric crystals",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854110,"Electrical apparatus; diodes, other than photosensitive or light-emitting diodes (LED)",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854121,"Electrical apparatus; transistors, (other than photosensitive), with a dissipation rate of less than 1W",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854129,"Electrical apparatus; transistors, (other than photosensitive), with a dissipation rate of 1W or more",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854130,"Electrical apparatus; thyristors, diacs and triacs, other than photosensitive devices",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854140,"Electrical apparatus; photosensitive, including photovoltaic cells, whether or not assembled in modules or made up into panels, light-emitting diodes (LED)",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854150,"Electrical apparatus; photosensitive semiconductor devices n.e.c. in heading no. 8541, including photovoltaic cells, whether or not assembled in modules or made up into panels",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854160,Crystals; mounted piezo-electric,devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854190,"Electrical apparatus; parts for diodes, transistors and similar semiconductor devices and photosensitive semiconductor devices",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,8542,Electronic integrated circuits,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854231,"Electronic integrated circuits; processors and controllers, whether or not combined with memories, converters, logic circuits, amplifiers, clock and timing circuits, or other circuits",integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854232,Electronic integrated circuits; memories,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854233,Electronic integrated circuits; amplifiers,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854239,Electronic integrated circuits; n.e.c. in heading no. 8542,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,854290,Parts of electronic integrated circuits,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,903082,Instruments and apparatus; for measuring or checking semiconductor wafers or devices,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2017,903141,"Optical instruments and appliances; for inspecting semiconductor wafers or devices or for inspecting photomasks or reticles used in manufacturing semiconductor devices, n.e.c. in chapter 90",equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H5.json
+HS2022,280429,"Gases, rare; other than argon",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,281111,Hydrogen fluoride (hydrofluoric acid),materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,370790,"Photographic goods; chemical preparations other than sensitised emulsions, put up in measured portions or put up for retail sale in a form ready for use",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,381800,"Chemical elements; doped for use in electronics, in the form of discs, wafers or similar forms; chemical compounds doped for use in electronics",materials,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,8486,"Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor boules or wafers, semiconductor devices, electronic integrated circuits or flat panel displays; machines & apparatus specified in note 11 (C) to this Chapter",equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,848610,Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor boules or wafers,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,848620,Machines and apparatus of a kind used solely or principally for the manufacture of semiconductor devices or of electronic integrated circuits,equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,848630,Machines and apparatus of a kind used solely or principally for the manufacture of flat panel displays,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,848640,"Machines and apparatus of a kind used solely or principally for the manufacture or repair of masks and reticles, assembling semiconductor devices or electronic integrated circuits, or for lifting, handling, loading or unloading items of heading 8486",equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,848690,Machines and apparatus of heading 8486; parts and accessories,equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,8541,"Semiconductor devices (e.g. diodes, transistors, semiconductor based transducers); including photovoltaic cells assembled or not in modules or panels, light-emitting diodes (LED) assembled with other LEDs or not, mounted piezo-electric crystals",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854110,"Electrical apparatus; diodes, other than photosensitive or light-emitting diodes (LED)",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854121,"Electrical apparatus; transistors, (other than photosensitive), with a dissipation rate of less than 1W",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854129,"Electrical apparatus; transistors, (other than photosensitive), with a dissipation rate of 1W or more",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854130,"Electrical apparatus; thyristors, diacs and triacs, other than photosensitive devices",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854141,"Electrical apparatus; photosensitive semiconductor devices, light emitting diodes (LED)",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854142,"Electrical apparatus; photosensitive semiconductor devices, photovoltaic cells not assembled in modules or made up into panels",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854143,"Electrical apparatus; photosensitive semiconductor devices, photovoltaic cells assembled in modules or made up into panels",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854149,"Electrical apparatus; photosensitive semiconductor devices, diodes other than light emitting diodes and photovoltaic cells whether or not assembled in modules or made up into panels",devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854151,"Electrical apparatus; photosensitive semiconductor devices, semiconductor-based transducers",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854159,Electrical apparatus; photosensitive semiconductor devices n.e.c. in heading no. 8541,devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854160,Crystals; mounted piezo-electric,devices,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854190,"Electrical apparatus; parts for diodes, transistors and similar semiconductor devices and photosensitive semiconductor devices",devices,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,8542,Electronic integrated circuits,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854231,"Electronic integrated circuits; processors and controllers, whether or not combined with memories, converters, logic circuits, amplifiers, clock and timing circuits, or other circuits",integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854232,Electronic integrated circuits; memories,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854233,Electronic integrated circuits; amplifiers,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854239,Electronic integrated circuits; n.e.c. in heading no. 8542,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,854290,Parts of electronic integrated circuits,integrated_circuits,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,903082,Instruments and apparatus; for measuring or checking semiconductor wafers or devices (including integrated circuits),equipment,semiconductor_only,https://comtradeapi.un.org/files/v1/app/reference/H6.json
+HS2022,903141,"Optical instruments and appliances; for inspecting semiconductor wafers or devices or for inspecting photomasks or reticles used in manufacturing semiconductor devices, n.e.c. in chapter 90",equipment,mixed_use,https://comtradeapi.un.org/files/v1/app/reference/H6.json

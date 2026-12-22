@@ -1,0 +1,59 @@
+from_edition,from_code,to_edition,to_code,relationship,status,notes
+HS2012,280429,HS2017,280429,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,281111,HS2017,281111,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,370790,HS2017,370790,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,381800,HS2017,381800,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,8486,HS2017,8486,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,848610,HS2017,848610,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,848620,HS2017,848620,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,848630,HS2017,848630,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,848640,HS2017,848640,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,848690,HS2017,848690,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,8541,HS2017,8541,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854110,HS2017,854110,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854121,HS2017,854121,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854129,HS2017,854129,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854130,HS2017,854130,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854140,HS2017,854140,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854150,HS2017,854150,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854160,HS2017,854160,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854190,HS2017,854190,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,8542,HS2017,8542,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854231,HS2017,854231,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854232,HS2017,854232,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854233,HS2017,854233,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854239,HS2017,854239,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,854290,HS2017,854290,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,903082,HS2017,903082,same_code,provisional,Same number in both editions; scope may still have changed
+HS2012,903141,HS2017,903141,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,280429,HS2022,280429,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,281111,HS2022,281111,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,370790,HS2022,370790,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,381800,HS2022,381800,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,8486,HS2022,8486,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,848610,HS2022,848610,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,848620,HS2022,848620,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,848630,HS2022,848630,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,848640,HS2022,848640,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,848690,HS2022,848690,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,8541,HS2022,8541,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854110,HS2022,854110,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854121,HS2022,854121,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854129,HS2022,854129,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854130,HS2022,854130,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854140,HS2022,854141,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854140,HS2022,854142,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854140,HS2022,854143,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854140,HS2022,854149,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854150,HS2022,854151,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854150,HS2022,854159,split,provisional,Inferred from the code lists; confirm against the official WCO/UNSD correlation table
+HS2017,854160,HS2022,854160,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854190,HS2022,854190,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,8542,HS2022,8542,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854231,HS2022,854231,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854232,HS2022,854232,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854233,HS2022,854233,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854239,HS2022,854239,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,854290,HS2022,854290,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,903082,HS2022,903082,same_code,provisional,Same number in both editions; scope may still have changed
+HS2017,903141,HS2022,903141,same_code,provisional,Same number in both editions; scope may still have changed

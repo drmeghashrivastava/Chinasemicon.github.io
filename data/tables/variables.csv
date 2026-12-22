@@ -1,0 +1,22 @@
+variable_id,topic,name_en,name_zh,definition,unit,measure_type,min_value,max_value,notes
+trade_import_value,trade,Import value,进口额,Annual or monthly customs value of imports in one HS code,USD,flow,0,,China reports imports CIF
+trade_export_value,trade,Export value,出口额,Annual or monthly customs value of exports in one HS code,USD,flow,0,,China reports exports FOB
+trade_import_quantity,trade,Import quantity,进口数量,Number of items imported in one HS code,units,flow,0,,
+trade_import_weight,trade,Import net weight,进口净重,Net weight of imports in one HS code,kg,flow,0,,Record whether the source estimated it
+ic_output,production,Integrated circuit output,集成电路产量,"Output of integrated circuits by enterprises in China, as published by NBS",units,flow,0,,NBS revises earlier years; compare its growth rate with the levels
+industry_sales,production,Semiconductor industry sales,集成电路产业销售额,"Sales of the industry segment named by the entity, as defined by the source",CNY,flow,0,,CSIA and WSTS definitions differ; do not join them into one series
+market_size,production,Semiconductor market size,半导体市场规模,"Sales to customers located in the economy, as defined by the source",USD,flow,0,,
+wafer_capacity,production,Wafer capacity,晶圆产能,Installed monthly wafer capacity at period end,wafers_per_month,stock,0,,State wafer size and any 8-inch equivalent conversion in notes
+capacity_utilisation,production,Capacity utilisation,产能利用率,Capacity utilisation as defined by the company,percent,ratio,0,150,
+equipment_sales,equipment,Semiconductor equipment sales,半导体设备销售额,"Equipment sales in the economy, as defined by the source",USD,flow,0,,
+equipment_localisation,equipment,Equipment localisation rate,设备国产化率,"Domestic share of equipment purchases, as defined by the source",percent,ratio,0,100,Definitions vary widely; quote the definition in notes
+material_sales,materials,Semiconductor materials sales,半导体材料销售额,"Materials sales in the economy, as defined by the source",USD,flow,0,,
+material_localisation,materials,Materials localisation rate,材料国产化率,"Domestic share of materials purchases, as defined by the source",percent,ratio,0,100,Definitions vary widely; quote the definition in notes
+revenue,companies,Operating revenue,营业收入,Company consolidated statements under the accounting standards named in the report. Prefer 营业收入 to 营业总收入 and state in notes if only the latter exists.,CNY,flow,0,,Only CNY reporters; add a separate USD variable for USD reporters rather than converting
+revenue_usd,companies,Revenue (USD reporters),营业收入（美元列报）,Company consolidated statements under the accounting standards named in the report. For reports presented in US dollars.,USD,flow,0,,
+net_profit_parent,companies,Net profit attributable to shareholders,归属于上市公司股东的净利润,Company consolidated statements under the accounting standards named in the report. ,CNY,flow,,,Before the deduction of non-recurring items
+rnd_expenditure,companies,R&D expenditure,研发投入,"Company consolidated statements under the accounting standards named in the report. Total R&D investment, including the capitalised part.",CNY,flow,0,,研发费用 is the expensed part only and is a different measure
+capital_expenditure,companies,Capital expenditure,购建固定资产、无形资产和其他长期资产支付的现金,"Company consolidated statements under the accounting standards named in the report. Cash paid for fixed, intangible and other long-term assets.",CNY,flow,0,,
+government_subsidy,companies,Government grants in profit or loss,计入当期损益的政府补助,Company consolidated statements under the accounting standards named in the report. ,CNY,flow,,,
+employees,companies,Employees,在职员工的数量合计,Employees at period end,persons,stock,0,,
+gdp_current_usd,macro,GDP at current US dollars,国内生产总值（现价美元）,World Bank indicator NY.GDP.MKTP.CD,USD,flow,0,,

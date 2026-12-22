@@ -1,0 +1,7 @@
+run_id,started_at,extractor,code_version,operator,parameters
+R20261222T121154-80329b14,2026-12-22T12:11:54.863721,comtrade,0.1.0,trade-analyst,"{""cmdCode"": ""8542"", ""customsCode"": ""C00"", ""flowCode"": ""M"", ""includeDesc"": ""true"", ""motCode"": 0, ""partner2Code"": 0, ""partnerCode"": 0, ""period"": 2023, ""reporterCode"": 156}"
+R20261222T121159-deb530bc,2026-12-22T12:11:59.709994,comtrade,0.1.0,trade-analyst,"{""cmdCode"": ""8486"", ""customsCode"": ""C00"", ""flowCode"": ""M"", ""includeDesc"": ""true"", ""motCode"": 0, ""partner2Code"": 0, ""partnerCode"": 0, ""period"": 2023, ""reporterCode"": 156}"
+R20261222T121203-5036ea7b,2026-12-22T12:12:03.747696,comtrade,0.1.0,trade-analyst,"{""cmdCode"": ""8542"", ""customsCode"": ""C00"", ""flowCode"": ""M"", ""includeDesc"": ""true"", ""motCode"": 0, ""partner2Code"": 0, ""partnerCode"": 0, ""period"": 2023, ""reporterCode"": 156}"
+R20261222T121229-67d48e55,2026-12-22T12:12:29.835699,worldbank,0.1.0,trade-analyst,"{""country"": ""CHN"", ""end"": 2023, ""indicator"": ""NY.GDP.MKTP.CD"", ""start"": 2022}"
+R20261222T121235-8c9dce03,2026-12-22T12:12:35.280871,fetch,0.1.0,company-analyst,"{""url"": ""https://static.cninfo.com.cn/finalpage/2024-04-30/1219908921.PDF""}"
+R20261222T121406-12eb5281,2026-12-22T12:14:06.826499,ingest,0.1.0,company-analyst,"{""document_id"": ""Db1258c4333c0beab988b"", ""records"": 4}"
