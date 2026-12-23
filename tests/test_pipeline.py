@@ -182,8 +182,22 @@ def test_audit_checks_the_amount_against_the_quotation(root, add, record):
     assert "I901: the quotation does not contain 60,000.00" in run_audit(root)[0]
 
 
+def test_payments_by_year_must_add_up_to_the_amount(root, add, record):
+    millions = {"amount_original": "600.00", "unit_original": "百万元",
+                "quote_original": "大基金 600.00"}
+    add_investment(root, add, record, **millions, paid_by_year="2015: 500.00; 2016: 100.00")
+    assert run_audit(root)[0] == []
+    path = root / "data/tables/investments.csv"
+    path.write_text(path.read_text(encoding="utf-8").replace("2016: 100.00", "2016: 90.00"),
+                    encoding="utf-8")
+    assert any("payments by year add up to" in e for e in run_audit(root)[0])
+
+
 @pytest.mark.parametrize("change", [
-    {"currency": None}, {"counted": False}, {"agreed_on": None}, {"checked_by": "main-session"}])
+    {"currency": None}, {"counted": False}, {"agreed_on": None}, {"checked_by": "main-session"},
+    # Only documented payments are counted, and a price needs a number of shares.
+    {"stage": "agreed"}, {"stage": "part_paid"}, {"price_original": "0.60"},
+    {"shares_original": "100", "price_original": "0.60"}, {"paid_by_year": "in parts"}])
 def test_incomplete_investments_are_refused(root, add, record, change):
     with pytest.raises(ValueError, match="CHECK"):
         add_investment(root, add, record, **change)

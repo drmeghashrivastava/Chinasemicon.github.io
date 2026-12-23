@@ -194,6 +194,22 @@ CREATE TABLE substitution_barriers (
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 
+-- What outside research found, each with its quotation, published once checked.
+CREATE TABLE findings (
+    finding_id     VARCHAR PRIMARY KEY,
+    position       INTEGER NOT NULL UNIQUE,
+    topic          VARCHAR NOT NULL,
+    title_en       VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Policy & Progress page. These four tables are edited and checked in the same way: each row
 -- cites an archived document and is published once someone else has checked it.
 
@@ -242,8 +258,15 @@ CREATE TABLE investments (
     amount_original VARCHAR,
     unit_original   VARCHAR,
     currency        VARCHAR CHECK (currency IN ('CNY', 'USD', 'HKD')),
+    -- Used only when the source prints shares and a price but no total.
+    shares_original VARCHAR,
+    price_original  VARCHAR,
     agreed_on       VARCHAR,
     completed_on    VARCHAR,
+    -- Used when a filing prints the payments of each year, for one investor or for several
+    -- investors in the same recipient together: '2018: 565.0; 2019: 317.0'.
+    paid_by_year    VARCHAR CHECK (regexp_full_match(paid_by_year,
+                      '20\d\d: [\d,.]+(; 20\d\d: [\d,.]+)*')),
     stage           VARCHAR NOT NULL CHECK (stage IN ('agreed', 'part_paid', 'completed')),
     counted         BOOLEAN NOT NULL,
     overlap_note    VARCHAR,
@@ -255,8 +278,11 @@ CREATE TABLE investments (
     checked_by      VARCHAR,
     check_note      VARCHAR,
     CHECK ((amount_original IS NULL) = (unit_original IS NULL)),
-    CHECK ((amount_original IS NULL) = (currency IS NULL)),
-    CHECK (NOT counted OR amount_original IS NOT NULL),
+    CHECK ((shares_original IS NULL) = (price_original IS NULL)),
+    CHECK (amount_original IS NULL OR shares_original IS NULL),
+    CHECK ((coalesce(amount_original, shares_original) IS NULL) = (currency IS NULL)),
+    -- Only money documented as paid is counted. A commitment has its own row, not counted.
+    CHECK (NOT counted OR (stage = 'completed' AND currency IS NOT NULL)),
     CHECK (counted OR overlap_note IS NOT NULL),
     CHECK (coalesce(agreed_on, completed_on) IS NOT NULL),
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))

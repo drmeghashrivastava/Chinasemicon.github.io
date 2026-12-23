@@ -24,7 +24,7 @@ PERIODS = [(2014, 2017), (2018, 2021), (2022, 2026)]  # Filters for the list of 
 SITE_PAGES = [
     {"file": "index.html", "name": "Home", "template": "index.html.j2"},
     {"file": "policy-progress.html", "name": "Policy & Progress",
-     "template": "placeholder.html.j2"},
+     "template": "policy-progress.html.j2"},
     {"file": "post-shock-period.html", "name": "Post-Shock Period",
      "template": "placeholder.html.j2"},
     {"file": "legacy-memory-chips.html", "name": "Legacy and Memory Chip Industry",
@@ -108,13 +108,14 @@ def _require_complete(name: str, series: dict[int, dict], last: int) -> None:
 
 
 def _line(name: str, rows: dict[int, dict | list[dict]], scale: int = 1,
-          base: dict[int, dict] | None = None, percent_of: dict[int, dict] | None = None) -> dict:
+          base: dict[int, dict] | None = None, percent_of: dict[int, dict] | None = None,
+          years: list[int] = YEARS) -> dict:
     """One series over all years: values, None where nothing was found, and the source links.
 
     ``base`` turns values into an index (first year = 100) and ``percent_of`` into shares.
     """
     values, links = [], []
-    for year in YEARS:
+    for year in years:
         found = rows.get(year)
         found = found if isinstance(found, list) else [found] if found else []
         if not found:
@@ -131,9 +132,9 @@ def _line(name: str, rows: dict[int, dict | list[dict]], scale: int = 1,
     return {"name": name, "values": values, "links": links}
 
 
-def _latest(line: dict) -> dict:
+def _latest(line: dict, years: list[int] = YEARS) -> dict:
     """The first and last figures of a series, with their years."""
-    known = [(y, v, k) for y, v, k in zip(YEARS, line["values"], line["links"], strict=True)
+    known = [(y, v, k) for y, v, k in zip(years, line["values"], line["links"], strict=True)
              if v is not None]
     if not known:
         raise ValueError(f"{line['name']}: no verified figure")
@@ -147,10 +148,11 @@ def _chart(kind: str, title: str, lines: list[dict], unit: str = "", places: int
     columns = list(zip(*(line["values"] for line in lines), strict=True))
     top = top or max(sum(v or 0 for v in c) if kind == "stack" else max(v or 0 for v in c)
                      for c in columns)
-    size = 10 ** math.floor(math.log10(top / 4))
-    step = next(size * n for n in (1, 2, 2.5, 5, 10) if size * n * 5 >= top)
+    low = min(0, *(v or 0 for c in columns for v in c))
+    size = 10 ** math.floor(math.log10((top - low) / 4))
+    step = next(size * n for n in (1, 2, 2.5, 5, 10) if size * n * 5 >= top - low)
     return {"kind": kind, "title": title, "unit": unit, "places": places, "step": step,
-            "max": step * math.ceil(top / step),
+            "min": step * math.floor(low / step), "max": step * math.ceil(top / step),
             "series": [{k: line[k] for k in ("name", "values")} for line in lines]}
 
 
@@ -381,9 +383,12 @@ def build(store: Store, preview: bool = False) -> Path:
                        "title_original", "source_url", "publication_date", "locator", "checked_by"]
     _write_csv(docs / "data" / "barriers.csv", barrier_columns, page["barriers"])
 
-    # "<" is escaped so that no value can close the script element.
-    chart_data = json.dumps({"years": YEARS, "charts": page["charts"]}, ensure_ascii=False,
-                            separators=(",", ":")).replace("<", "\\u003c")
+    # The policy page has its own collector, which uses the helpers above.
+    from . import policy_page
+    policy = policy_page.collect(store, preview)
+    _write_csv(docs / "data" / "policy-progress-observations.csv", columns, policy["used"])
+    for name, rows in policy["downloads"].items():
+        _write_csv(docs / "data" / f"{name}.csv", list(rows[0]), rows)
 
     env = Environment(loader=FileSystemLoader(store.root / "site"), autoescape=True,
                       undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
@@ -391,14 +396,24 @@ def build(store: Store, preview: bool = False) -> Path:
     env.filters["decimals"] = lambda v, places: f"{_rounded(v, places):,}"
     env.filters["short"] = lambda v: _one_decimal(v).removesuffix(".0")
     env.filters["whole"] = lambda v: f"{_rounded(v, 0):,}"
+    env.filters["pairs"] = lambda values: [(v, v) for v in values]
     env.filters["day"] = lambda d: f"{d.day} {d:%B %Y}"
-    shared = {**page, "site_pages": SITE_PAGES, "tracks": TRACKS, "chart_data": chart_data,
-              "all_years": YEARS, "periods": [f"{a}–{b}" for a, b in PERIODS]}
+    home = {**page, "tracks": TRACKS, "all_years": YEARS,
+            "periods": [f"{a}–{b}" for a, b in PERIODS]}
     for item in SITE_PAGES:
+        values = policy if item["template"] == "policy-progress.html.j2" else home
         html = env.get_template(item["template"]).render(
-            **shared, current=item["file"], name=item["name"])
+            **values | {"site_pages": SITE_PAGES, "published": page["published"],
+                        "chart_data": _json(values["all_years"], values["charts"]),
+                        "current": item["file"], "name": item["name"]})
         (docs / item["file"]).write_text(html, encoding="utf-8")
     return docs / "index.html"
+
+
+def _json(years: list[int], charts: dict) -> str:
+    """Chart data for the page. "<" is escaped so that no value can close the script element."""
+    return json.dumps({"years": years, "charts": charts}, ensure_ascii=False,
+                      separators=(",", ":")).replace("<", "\\u003c")
 
 
 def _rounded(value: float, places: int) -> Decimal:

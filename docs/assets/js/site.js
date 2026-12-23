@@ -39,19 +39,20 @@
     if (!W || !H) return;
     var years = data.years.filter(function (year) { return year <= o.last; });
     var bars = o.kind !== 'line', count = years.length, last = years[count - 1], span = count - 1;
-    var m = o.compact ? { t: 10, r: 8, b: 20, l: 26 } : { t: 22, r: 12, b: 26, l: o.max >= 1000 ? 44 : 34 };
+    var low = o.min || 0, axis = o.step % 1 ? 1 : 0;
+    var m = o.compact ? { t: 10, r: 8, b: 20, l: Math.max(26, 12 + 7 * Math.max(format(o.max, axis).length, format(low, axis).length)) } : { t: 22, r: 12, b: 26, l: o.max >= 1000 ? 44 : 34 };
     var slot = (W - m.l - m.r) / (bars ? count : span);
     var x = function (year) { return m.l + (year - years[0]) * slot + (bars ? slot / 2 : 0); };
-    var y = function (v) { return H - m.b - v / o.max * (H - m.t - m.b); };
+    var y = function (v) { return H - m.b - (v - low) / (o.max - low) * (H - m.t - m.b); };
     var grid = o.dark ? 'rgba(248,243,236,.2)' : colour('--rule');
     var surface = o.dark ? colour('--burgundy') : getComputedStyle(box.closest('section')).backgroundColor;
     if (surface === 'rgba(0, 0, 0, 0)') surface = colour('--ivory');
     var s = svg(box, 'svg', { viewBox: '0 0 ' + W + ' ' + H, tabindex: 0, role: 'img',
       'aria-label': o.title + '. Use the left and right arrow keys to read each year. The same figures are in the table below.' });
 
-    for (var v = 0; v <= o.max; v += o.step) {
+    for (var v = low; v <= o.max; v += o.step) {
       svg(s, 'line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? grid : (o.dark ? 'rgba(248,243,236,.5)' : colour('--rule-strong')) });
-      svg(s, 'text', { x: m.l - 7, y: y(v) + 4, 'text-anchor': 'end' }, format(v, 0));
+      svg(s, 'text', { x: m.l - 7, y: y(v) + 4, 'text-anchor': 'end' }, format(v, axis));
     }
     // Year labels: every year if they fit, otherwise every second or fourth.
     var every = o.compact ? span : [1, 2, 4].find(function (n) { return slot * n >= 38; }) || 4;
@@ -181,12 +182,21 @@
       complete: chart.kind === 'stack' ? data.years[data.years.findIndex(function (_, i) {
         return chart.series.every(function (one) { return one.values[i] !== null; }); })] : 0 }, chart, {
       series: chart.series.map(function (one, i) {
-        return Object.assign({ colour: SERIES[i] }, one, (labels[name] || [])[i]);
+        return Object.assign({ colour: SERIES[i] }, one, (labels[name] || [])[i], (chart.labels || [])[i]);
       }) });
   }
   function drawAll() {
     document.querySelectorAll('.chart[data-chart]').forEach(function (box) { draw(box, options(box.dataset.chart)); });
     document.querySelectorAll('[data-multiples]').forEach(drawMultiples);
+    document.querySelectorAll('[data-small]').forEach(drawSmall);
+  }
+
+  // A small chart with its own scale. One in a hidden block is drawn when the block is shown.
+  function drawSmall(box) {
+    var chart = data.charts[box.dataset.small], one = chart.series[0];
+    if (one.values.every(function (v) { return v === null; })) { box.textContent = 'Data unavailable'; return; }
+    draw(box, Object.assign({}, chart, { compact: true, last: data.years[data.years.length - 1],
+      series: [Object.assign({ colour: SERIES[0] }, one)] }));
   }
 
   // One small chart for each country or company, all on the same scale.
@@ -210,8 +220,10 @@
   // The first panel can show the origin of machines, of all chips or of memory chips.
   var products = document.querySelectorAll('[data-product]');
   var heading = document.querySelector('[data-title-for]'), unit = document.querySelector('[data-unit-for]');
-  products[0].dataset.title = heading.textContent;
-  products[0].dataset.unit = unit.textContent;
+  if (products.length) {
+    products[0].dataset.title = heading.textContent;
+    products[0].dataset.unit = unit.textContent;
+  }
   products.forEach(function (b) {
     b.addEventListener('click', function () {
       var box = document.querySelector('[data-switch]');
@@ -222,6 +234,42 @@
       document.querySelectorAll('[data-reading]').forEach(function (note) { note.hidden = note.dataset.reading !== b.dataset.product; });
       drawMultiples(box);
     });
+  });
+
+  // Lists with menus above them: a row is shown if it fits every menu.
+  document.querySelectorAll('[data-explorer]').forEach(function (box) {
+    var menus = box.querySelectorAll('select[data-key]'), rows = box.querySelectorAll('[data-row]');
+    var note = box.querySelector('[data-count]'), names = note.dataset.count.split('|');
+    function update() {
+      var shown = 0, sum = 0, year = box.querySelector('select[data-key="year"]');
+      // A payment made over several years has a sum for each of them.
+      function amount(row) {
+        var years = JSON.parse(row.dataset.amounts || '{}');
+        return Object.keys(years).reduce(function (all, y) { return !year || !year.value || year.value === y ? all + years[y] : all; }, 0);
+      }
+      function matches(row, menu) {
+        var value = row.dataset[menu.dataset.key];
+        return !menu.value || (menu === year ? value.split(' ').indexOf(menu.value) >= 0 : value === menu.value);
+      }
+      rows.forEach(function (row) {
+        row.hidden = Array.prototype.some.call(menus, function (menu) { return !matches(row, menu); });
+        if (!row.hidden) { shown += 1; sum += amount(row); }
+      });
+      note.textContent = shown + ' ' + names[shown === 1 ? 0 : 1] + (note.dataset.sum ? ', ' + note.dataset.sum.replace('{}', format(sum, 2)) : '');
+    }
+    menus.forEach(function (menu) { menu.addEventListener('change', update); });
+    box.addEventListener('showall', function () { menus.forEach(function (menu) { menu.value = ''; }); update(); });
+    update();
+  });
+  document.querySelectorAll('[data-company-choice]').forEach(function (menu) {
+    function choose() {
+      menu.closest('[data-dossier]').querySelectorAll('.dossier').forEach(function (one) {
+        one.hidden = one.dataset.company !== menu.value;
+        if (!one.hidden) one.querySelectorAll('[data-small]').forEach(drawSmall);
+      });
+    }
+    menu.addEventListener('change', choose);
+    choose();
   });
 
   // Milestones: filter by year, and open the one chosen in the year grid.
@@ -236,7 +284,10 @@
   function openTarget() {
     var item = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (!item || !item.classList.contains('timeline__item')) return;
-    if (item.hidden) filter('all');
+    if (item.hidden) {
+      var list = item.closest('[data-explorer]');
+      if (list) list.dispatchEvent(new Event('showall')); else filter('all');
+    }
     item.querySelector('details').open = true;
     item.scrollIntoView({ block: 'center' });
     item.querySelector('summary').focus({ preventScroll: true });

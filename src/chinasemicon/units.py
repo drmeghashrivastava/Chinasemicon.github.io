@@ -79,3 +79,8 @@ def convert(value_original: str, unit_original: str, target_unit: str) -> Decima
     if unit != target_unit:
         raise ValueError(f"{unit_original!r} is {unit}, but the variable requires {target_unit}")
     return parse_number(value_original) * factor
+
+
+def paid_by_year(text: str) -> dict[int, str]:
+    """Split ``2018: 565.0; 2019: 317.0`` into years and printed figures."""
+    return {int(year): value for year, value in re.findall(r"(20\d\d): ([\d,.]+)", text)}

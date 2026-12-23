@@ -1,0 +1,598 @@
+{# The Policy & Progress page. Built by `csemi site`; edit this file, not docs/policy-progress.html. #}
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import link, table, plain_table, reading, bars with context %}
+{# A menu that filters the rows of the list below it. #}
+{% macro choice(key, label, values, all='All') %}
+<label class="choice"><span>{{ label }}</span><select data-key="{{ key }}"><option value="">{{ all }}</option>{% for v, name in values %}<option value="{{ v }}">{{ name }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro grade(value, name) %}<span class="grade grade--{{ value }}">{{ name }}</span>{% endmacro %}
+{% block title %}Policy & Progress, 2014–2022 | China’s Semiconductor Industry{% endblock %}
+{% block description %}State investment, industrial policy and the expansion of China’s semiconductor industry, 2014–2022: policies, documented state payments, company results and technology milestones, with a source for every figure.{% endblock %}
+{% block main %}
+{% set growth_2021 = lines.index[0]['values'][last.index.year - first] / 100 %}
+{% set world_2021 = lines.index[1]['values'][last.index.year - first] / 100 %}
+{% set capital = funds | sum(attribute='capital') %}
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="title">
+  <div class="hero__field">
+    <h1 class="hero__name" id="title"><span class="hero__line">Policy &amp;</span> <span class="hero__line">Progress</span> <span class="hero__years">2014–2022</span></h1>
+    <div class="hero__card">
+      <p class="hero__role">State Investment, Industrial Policy and the Expansion of China’s Semiconductor Industry, 2014–2022</p>
+      <p class="hero__place">What the state provided, how the industry grew, and what technology it gained. The three are measured separately before they are compared.</p>
+      <div class="hero__links">
+        <a class="hero__link" href="#assessment">Read the assessment</a>
+        <a class="hero__link" href="data/state-investments.csv" download>Investment data <span class="hero__meta">CSV</span></a>
+      </div>
+    </div>
+  </div>
+  <figure class="hero__figure">
+    <figcaption>
+      <h2 class="hero__finding">Sales of China’s chip industry in {{ last.index.year }} were {{ growth_2021 | num }} times their 2014 level. World semiconductor sales in that year were {{ world_2021 | num }} times the level of 2014. How much of this growth did policy bring about?</h2>
+      <p class="hero__unit">Index of sales, 2014 = 100, annual, 2014–{{ last.world_index.year }}</p>
+    </figcaption>
+    <div class="chart chart--hero" data-chart="index"></div>
+    {% call reading('dark') %}<p>The industry in China grew faster than the world market. This shows expansion. It does not show its cause, or how advanced the chips were.</p>{% endcall %}
+    <p class="hero__source">China’s figure is in yuan and adds design, manufacturing and packaging. It includes foreign-owned plants in China. The world figure is in US dollars and covers all semiconductors. The lines therefore compare growth and not size. No figure on the same basis was found for China in 2022. Sources: {{ link(last.index.url, 'China Semiconductor Industry Association') }} and {{ link(last.world_index.url, 'world sales statistics') }}, as quoted in annual reports of listed companies (in Chinese).</p>
+  </figure>
+</section>
+
+<nav class="page-contents" aria-label="On this page">
+  <div class="page-contents__inner">
+    <p class="page-contents__label">On this page</p>
+    <ul>
+      <li><a href="#policies">Policy landscape</a></li>
+      <li><a href="#mobilisation">Government investment</a></li>
+      <li><a href="#destinations">Where it went</a></li>
+      <li><a href="#expansion">Industrial expansion</a></li>
+      <li><a href="#segments">Segments</a></li>
+      <li><a href="#companies">Companies</a></li>
+      <li><a href="#mapping">Policy to outcome</a></li>
+      <li><a href="#assessment">Assessment</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="about-text" id="question" aria-labelledby="question-heading">
+  <div class="about-text__inner">
+    <h2 class="about-text__label" id="question-heading">The research question</h2>
+    <div class="about-text__body">
+      <p class="question">To what extent did Chinese government policies, state-backed financial investment and institutional support contribute to the expansion and technological development of China’s semiconductor industry between 2014 and 2022?</p>
+      <p>Money spent, output gained and technology mastered are often reported as one success or one failure. This page keeps them apart. It then links them only where a document does so.</p>
+      <dl class="distinctions">
+        <div><dt>State resources</dt><dd>What governments, public funds and state-owned companies planned, promised and paid.</dd></div>
+        <div><dt>Industrial expansion</dt><dd>Growth in sales, plants, capacity and companies, whatever its cause.</dd></div>
+        <div><dt>Technological capability</dt><dd>What companies could make, at which level, and whether customers were buying it.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band band--parchment" id="policies" aria-labelledby="policies-heading">
+  <div class="band__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="policies-heading">Policy landscape</h2>
+      <a class="text-link" href="data/policies.csv" download>Download the policies (CSV)</a>
+    </header>
+    <h3 class="panel__title">{{ policies | length }} policy documents, by date of issue and type, {{ first }}–{{ final }}</h3>
+    <p class="panel__unit">Each mark is one document. Select a mark to open its record.</p>
+    <div class="matrix matrix--short" role="group" aria-label="Policies by year and type">
+      <div class="matrix__years" aria-hidden="true"><span></span>{% for y in all_years %}<span>{{ y }}</span>{% endfor %}</div>
+      {% for key, kind in kinds.items() %}
+      <div class="matrix__row matrix__row--{{ kind.colour }}">
+        <p class="matrix__name">{{ kind.name }}</p>
+        {% for y in all_years %}
+        <div class="matrix__cell">
+          {% for p in policies if p.kind == key and p.issued_on.year == y %}
+          <a href="#{{ p.policy_id }}" data-event title="{{ p.issued_on | day }}: {{ p.title_en }}"><span class="visually-hidden">{{ p.issued_on | day }}: {{ p.title_en }}</span></a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% call reading() %}<p>Goals and a national fund came first, in 2014. Tax relief tied to the process technology of a plant followed in 2018 and became wider in 2020. Cities acted as well: Beijing’s policy is older than the national guidelines. A policy document shows intention, not that the measure was carried out or that it worked.</p>{% endcall %}
+    <div data-explorer>
+      <div class="choices" role="group" aria-label="Filter the policies">
+        {{ choice('kind', 'Type', kind_names) }}
+        {{ choice('year', 'Year', all_years | pairs) }}
+        <p class="choices__count" data-count="policy|policies" aria-live="polite"></p>
+      </div>
+      <ol class="timeline">
+        {% for p in policies %}
+        <li class="timeline__item timeline__item--{{ kinds[p.kind].colour }}" id="{{ p.policy_id }}" data-row data-kind="{{ p.kind }}" data-year="{{ p.issued_on.year }}">
+          <details>
+            <summary>
+              <span class="timeline__date">{{ p.issued_on | day }}</span>
+              <span class="timeline__type">{{ p.place if p.kind == 'local' else kinds[p.kind].name }}</span>
+              <span class="timeline__title">{{ p.title_en }}</span>
+            </summary>
+            <div class="timeline__body">
+              <p>{{ p.significance }}.</p>
+              <dl class="record">
+                <div><dt>Issued by</dt><dd>{{ p.issuer }}</dd></div>
+                <div><dt>Objectives</dt><dd>{{ p.objectives }}</dd></div>
+                <div><dt>Segments</dt><dd>{{ p.segments }}</dd></div>
+                <div><dt>Mechanism</dt><dd>{{ p.mechanism }}</dd></div>
+                <div><dt>Money</dt><dd>{{ p.financial_commitment }}</dd></div>
+                <div><dt>Beneficiaries</dt><dd>{{ p.beneficiaries }}</dd></div>
+              </dl>
+              <p class="timeline__meta">Source: <a href="{{ p.page_url }}" rel="noopener" lang="zh">{{ p.title_original }}</a>{% if p.document_number %}, <span lang="zh">{{ p.document_number }}</span>{% endif %}{% if p.published_on %}, published {{ p.published_on | day }}{% endif %}. Passage: {{ p.locator }}.{% if p.source_note %} {{ p.source_note }}.{% endif %}</p>
+            </div>
+          </details>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <p class="chart-note">This is a selection of the main national documents and of city policies for which an official text could be opened. The policies of Hefei, Chengdu and Nanjing are missing because their official pages could not be reached. Export controls of other countries are left out here, since they are the subject of the next page.</p>
+  </div>
+</section>
+
+<section class="evidence" id="mobilisation" aria-labelledby="mobilisation-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="mobilisation-heading">Government investment and financial mobilisation</h2>
+      <p class="section-head__text">How much money was gathered, and how much of it can be followed to a company.</p>
+    </header>
+
+    <div class="evidence__pair">
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">The two national funds were founded with far more capital than can be traced to named companies</h3>
+          <p class="panel__unit">National Integrated Circuit Industry Investment Fund, RMB billion</p>
+        </figcaption>
+        {% for f in funds %}
+        <p class="bars__group">{{ f.name }}</p>
+        {{ bars([{'name': 'Registered capital, ' ~ f.year, 'value': f.capital},
+                 {'name': 'Total assets, ' ~ f.assets_period, 'value': f.assets},
+                 {'name': 'Payments traced here, 2014–2022', 'value': f.paid}], 250, '') }}
+        {% endfor %}
+        {% call reading() %}<p>The size of a fund is not the amount it spent. The gap here does not mean that the money stayed unused: it means that no document read for this page shows where it went. The payments traced are therefore a minimum.</p>{% endcall %}
+        <p class="chart-note">Registered capital is what shareholders undertake to pay in. Total assets are the value of what the fund holds, including gains on its shares. Payments traced are cash paid to companies ({% for f in funds %}{{ f.payments }} by {{ f.name }}{{ ' and ' if not loop.last }}{% endfor %}). The three must not be added. Assets of {{ funds[1].name }} are not audited. On the size of {{ funds[0].name }}:{% for f in findings if f.topic == 'fund_size' %} {{ f.summary }} ({{ link(f.source_url, 'OECD, 2019') }}, {{ f.locator }}){% endfor %}</p>
+        <p class="chart-source">Sources: company filings that describe the funds as shareholders: {% for f in funds %}{{ link(f.capital_url, f.name ~ ' capital') }}, {{ link(f.assets_url, f.name ~ ' assets') }}{{ '; ' if not loop.last }}{% endfor %} (in Chinese).</p>
+      </figure>
+
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">Documented state payments to chip companies add up to RMB {{ totals.paid | num }} billion</h3>
+          <p class="panel__unit">Cash paid by public funds and state-owned investors, RMB billion, by year of payment and segment, {{ first }}–{{ final }}</p>
+        </figcaption>
+        <ul class="legend">{% for l in lines.paid %}<li class="legend__{{ loop.index }}">{{ l.name }}</li>{% endfor %}</ul>
+        <div class="chart" data-chart="paid"></div>
+        {% call reading() %}<p>The payments come in a few large steps, and the largest follow single companies: Yangtze Memory in 2017, and SMIC in 2018 and 2020. Where a segment has no bar in a year, no payment was found. This does not mean that none was made.</p>{% endcall %}
+        <p class="chart-note">Counts {{ totals.payments }} payments whose completion and amount are documented. Dollar amounts are converted at the World Bank’s average rate for the year. Payments made over several years are divided as the filings print them. The filings give these yearly sums for two investors together, and each is assumed to have paid in the same proportion. Where only the end is known, the whole sum is placed in that year. Where a filing prints only shares and a price, the two are multiplied. Commitments are not counted: {{ totals.pledges }} were found that no filing shows as fully paid by the end of 2022, for RMB {{ totals.pledged | num }} billion, of which the total here includes the RMB {{ totals.pledged_paid | num }} billion documented as paid. A further {{ totals.not_counted }} transactions are left out because they brought no new money to the company, could be counted twice, cannot be placed in a year, or came from a fund whose state ownership no filing shows.</p>
+        <p class="chart-source">Source: company filings, linked in the <a href="#payments">list of investments</a>.</p>
+        {{ plain_table('Documented state payments, RMB billion, by year of completion', lines.paid) }}
+      </figure>
+
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">National funds paid the largest part of the documented money</h3>
+          <p class="panel__unit">Documented payments by type of investor, RMB billion, {{ first }}–{{ final }}</p>
+        </figcaption>
+        {{ bars(by_level, by_level[0].value, '') }}
+        {% call reading() %}<p>The central state did not act alone. Cities, provinces and state-owned companies often invested in the same projects as the national funds. The share of cities is understated: most of what Hefei paid to Nexchip before 2020, for example, is left out because the prospectus does not say in which years it was paid.</p>{% endcall %}
+        <p class="chart-note">Other state-owned investors are mainly the Tsinghua Unigroup company behind the Wuhan memory project, Datang Telecom and its parent, and the China Investment Corporation. The classes follow what company filings say. A fund is counted only where a filing shows state ownership or control.</p>
+        <p class="chart-source">Source: company filings, linked in the <a href="#payments">list of investments</a>.</p>
+      </figure>
+
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">Government grants to {{ panel.grant_members | length }} listed companies reached RMB {{ last.grants.value | num }} billion in {{ last.grants.year }}</h3>
+          <p class="panel__unit">Government grants recorded in company accounts, RMB billion, annual, {{ first }}–{{ final }}</p>
+        </figcaption>
+        <div class="chart" data-chart="grants"></div>
+        {% call reading() %}<p>Grants grew, but so did the companies. They were about {{ panel.grants_share[0] | num }} per cent of revenue in {{ first }} and {{ panel.grants_share[-1] | num }} per cent in {{ final }}. For most of these companies, grants were small beside sales. This says nothing of cheap loans or tax relief, which the accounts do not show in this line.</p>{% endcall %}
+        <p class="chart-note">Companies: {{ panel.grant_members | join(', ') }}. They are the ones with figures for every year. Grants are those listed among non-recurring items; at Hua Hong they are the grants shown as other income, converted from US dollars. SMIC is not included, because its figure was found only from 2017.</p>
+        <p class="chart-source">Source: annual reports, linked under <a href="#companies">Companies</a>.</p>
+        {{ plain_table('Government grants of ' ~ panel.grant_members | length ~ ' listed companies, RMB billion', lines.grants, places=2) }}
+      </figure>
+    </div>
+
+    <div class="panel panel--wide">
+      <h3 class="panel__title">What outside research finds</h3>
+      <p class="panel__unit">Findings of the Organisation for Economic Co-operation and Development (OECD), December 2019, for 2014–2018. Estimates.</p>
+      <ul class="findings">
+        {% for f in findings if f.topic != 'fund_size' %}
+        <li><h4>{{ f.title_en }}</h4><p>{{ f.summary }}</p><p class="findings__source">{{ link(f.source_url, 'OECD Trade Policy Paper 234') }}, {{ f.locator }}</p></li>
+        {% endfor %}
+      </ul>
+      {% call reading() %}<p>Chinese filings show who paid and how much. The OECD estimates the benefit: how much better the terms were than those of the market. The two views agree that capital, more than grants, was the main channel for the Chinese firms studied. They cannot be added.</p>{% endcall %}
+      <p class="chart-note"><strong>Tax and duty relief</strong> is a further form of support. The rules are listed above, but no official total for the chip industry was found, so none is shown.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="destinations" aria-labelledby="destinations-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="destinations-heading">Where did the investment go?</h2>
+      <a class="text-link" href="data/state-investments.csv" download>Download the investments (CSV)</a>
+    </header>
+    <div class="evidence__pair">
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">SMIC and Yangtze Memory received most of the documented money</h3>
+          <p class="panel__unit">Documented payments by company, including its subsidiaries and projects, RMB billion, {{ first }}–{{ final }}</p>
+        </figcaption>
+        {{ bars(by_group, by_group[0].value, '') }}
+        {% call reading() %}<p>The money went mainly to companies that build and run chip plants, which need the most capital. The order partly reflects disclosure: listed companies publish such payments, while private ones often do not.</p>{% endcall %}
+        <p class="chart-note">Money paid by listed companies out of their own funds is not included. For JCET and Tongfu, most of the early payments bought plants from foreign owners.</p>
+        <p class="chart-source">Source: company filings, linked in the list below.</p>
+      </figure>
+      <div>
+        <figure class="panel">
+          <figcaption>
+            <h3 class="panel__title">Chip plants took {{ ((by_segment[0].value + by_segment[1].value) / totals.paid * 100) | whole }} per cent of it</h3>
+            <p class="panel__unit">Documented payments by segment, RMB billion, {{ first }}–{{ final }}</p>
+          </figcaption>
+          {{ bars(by_segment, by_segment[0].value, '') }}
+          <p class="chart-note">Foundry and memory are both chip manufacturing. For chip design, the only transaction found was a purchase of existing shares in GigaDevice, which brought the company no money.</p>
+        </figure>
+        <figure class="panel panel--next">
+          <figcaption>
+            <h3 class="panel__title">A few cities host the documented projects</h3>
+            <p class="panel__unit">Documented payments by city of the project, RMB billion, {{ first }}–{{ final }}</p>
+          </figcaption>
+          {{ bars(by_city, by_city[0].value, '') }}
+          <p class="chart-note">The city is that of the plant or company that received the money. It is not recorded where a payment went to a parent company with plants in several cities.</p>
+        </figure>
+        {% call reading() %}<p>Support was concentrated: projects and companies in Shanghai, Wuhan and Beijing received more than half of it. Equipment and materials, where dependence on imports is a concern, received much less of the money that can be traced.</p>{% endcall %}
+      </div>
+    </div>
+
+    <div class="panel panel--wide" id="payments" data-explorer>
+      <h3 class="panel__title">State-backed investments, {{ first }}–{{ final }}</h3>
+      <p class="panel__unit">One row for each transaction. Amounts as printed, and converted to RMB billion at the average rate of the year.</p>
+      <div class="choices" role="group" aria-label="Filter the investments">
+        {{ choice('year', 'Year', all_years | pairs) }}
+        {{ choice('segment', 'Segment', segments | map(attribute='name') | list | pairs) }}
+        {{ choice('company', 'Company', investments | map(attribute='group') | unique | sort | pairs) }}
+        {{ choice('investor', 'Investor type', investments | map(attribute='level_name') | unique | sort | pairs) }}
+        {{ choice('status', 'Status', ['Paid', 'Commitment', 'Not counted'] | pairs) }}
+        <p class="choices__count" data-count="transaction|transactions" data-sum="RMB {} billion paid" aria-live="polite"></p>
+      </div>
+      <div class="data-table__scroll data-table data-table--open data-table--tall" tabindex="0" role="region" aria-label="State-backed investments">
+        <table class="is-text">
+          <caption class="visually-hidden">State-backed investments in Chinese chip companies</caption>
+          <thead><tr><th scope="col">Recipient</th><th scope="col">Investor</th><th scope="col">Year</th><th scope="col">Purpose</th><th scope="col">Amount as printed</th><th scope="col">RMB billion</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+          {% for r in investments | sort(attribute='year') %}
+          <tr data-row data-year="{{ r.yuan_by_year | join(' ') or r.year }}" data-segment="{{ r.segment_name }}" data-company="{{ r.group }}" data-investor="{{ r.level_name }}" data-status="{{ r.status }}" data-amounts='{{ r.amounts | tojson }}'>
+            <th scope="row">{{ r.recipient }}<span class="data-table__unit">{{ r.segment_name }}{{ ', ' ~ r.city if r.city }}</span></th>
+            <td>{{ r.investor }}</td>
+            <td>{{ r.years }}</td>
+            <td>{{ r.project }}<span class="data-table__unit">{{ r.form_name }}</span></td>
+            <td class="is-figure"><a href="{{ r.source_url }}" rel="noopener" title="{{ r.locator }}" lang="zh">{{ r.printed or 'Not printed' }}</a></td>
+            <td class="is-figure">{{ (r.yuan / 1000000000) | float | decimals(2) if r.yuan is not none else '–' }}</td>
+            <td>{{ r.status }}{% if r.overlap_note or r.notes %}<span class="data-table__unit">{{ r.overlap_note or r.notes }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="chart-note"><strong>Paid</strong>: the filing shows that new money reached the company. <strong>Commitment</strong>: signed, but full payment by the end of 2022 is not shown; payments made under it have rows of their own. <strong>Not counted</strong>: no new money for the company, a risk of counting the same money twice, no year of payment, or no proof that the investor is state-owned. The list is not complete. Known gaps are named under <a href="#limits">Limits</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="expansion" aria-labelledby="expansion-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="expansion-heading">Expansion of China’s domestic semiconductor industry</h2>
+      <p class="section-head__text">How far sales, capacity and output grew. These figures describe the industry in China, whoever owns it.</p>
+    </header>
+    <div class="evidence__pair">
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">Industry sales passed RMB 1 trillion in {{ last.industry_total.year }}, with growth in all three parts</h3>
+          <p class="panel__unit">Sales of the integrated circuit industry in China, RMB billion, current prices, annual, {{ first }}–{{ last.industry_total.year }}</p>
+        </figcaption>
+        <ul class="legend">{% for l in lines.industry %}<li class="legend__{{ loop.index }}">{{ l.name }}</li>{% endfor %}</ul>
+        <div class="chart" data-chart="industry"></div>
+        {% call reading() %}<p>Design and manufacturing grew faster than packaging, the part in which China was strongest at the start. The industry therefore became larger and also broader.</p>{% endcall %}
+        <p class="chart-note">The association adds the sales of the three stages, so a chip designed, made and packaged in China is counted at each stage. Foreign-owned plants in China are included. The figure for 2022 was not found in a source that could be opened.</p>
+        <p class="chart-source">Source: China Semiconductor Industry Association, quoted in {{ link(last.industry_total.url, 'annual reports of listed companies') }} (in Chinese).</p>
+        {{ table('Sales of the integrated circuit industry in China, RMB billion', lines.industry + lines.industry_total) }}
+      </figure>
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">SMIC and Hua Hong together more than doubled their capacity</h3>
+          <p class="panel__unit">Capacity at year end, thousand wafers a month in 8-inch equivalents, {{ first }}–{{ final }}</p>
+        </figcaption>
+        <div class="chart" data-chart="capacity"></div>
+        {% call reading() %}<p>Capacity is the outcome that state capital could affect most directly, because it paid for plants. It counts wafers, not how advanced they are.</p>{% endcall %}
+        <p class="chart-note">SMIC’s figures for 2016 and 2017 include a plant in Italy, and its 2014 figure leaves out a plant in Shenzhen that was not yet in volume production. No year-end figure was found for SMIC in the missing years.</p>
+        <p class="chart-source">Source: company annual reports and results, linked in the table.</p>
+        {{ table('Wafer capacity at year end, thousand 8-inch equivalent wafers a month', lines.capacity, places=0) }}
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="segments" aria-labelledby="segments-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="segments-heading">Segment-wise industrial development</h2>
+      <a class="text-link" href="data/technology-milestones.csv" download>Download the milestones (CSV)</a>
+    </header>
+    <figure class="panel">
+      <figcaption>
+        <h3 class="panel__title">Dated technology and production milestones in six segments</h3>
+        <p class="panel__unit">Each mark is one documented event, {{ first }}–{{ final }}. A filled mark is commercial production; an outline is an earlier stage. Select a mark to read it.</p>
+      </figcaption>
+      <div class="matrix matrix--short matrix--plain" role="group" aria-label="Milestones by year and segment">
+        <div class="matrix__years" aria-hidden="true"><span></span>{% for y in all_years %}<span>{{ y }}</span>{% endfor %}</div>
+        {% for s in segments %}
+        <div class="matrix__row">
+          <p class="matrix__name">{{ s.name }}</p>
+          {% for y in all_years %}
+          <div class="matrix__cell">
+            {% for m in s.milestones if m.year == y %}
+            <a href="#{{ m.milestone_id }}" data-event{% if m.stage != 'commercial_production' %} class="is-open"{% endif %} title="{{ m.company }}, {{ m.period }}: {{ m.title_en }}"><span class="visually-hidden">{{ m.company }}, {{ m.period }}: {{ m.title_en }}</span></a>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% call reading() %}<p>Progress did not reach the same point everywhere. SMIC began volume production at 14 nm. Most of the equipment and materials recorded were in use at 28 nm and older. AMEC’s etching tools, used on lines down to 5 nm, are the main exception. Passing a customer’s test is not the same as large sales: the ArF photoresist, for example, had small orders.</p>{% endcall %}
+      <p class="chart-note">Most entries are statements by the companies themselves in filings. The list is a selection, so the number of marks in a row does not measure progress. No dated milestone was recorded for packaging. A statement without a date is placed in the year of the prospectus that contains it.</p>
+    </figure>
+    <div data-explorer>
+      <div class="choices" role="group" aria-label="Filter the milestones">
+        {{ choice('segment', 'Segment', segments | map(attribute='name') | list | pairs) }}
+        {{ choice('company', 'Company', milestones | map(attribute='company') | unique | sort | pairs) }}
+        {{ choice('stage', 'Stage', milestones | map(attribute='stage_name') | unique | sort | pairs) }}
+        <p class="choices__count" data-count="milestone|milestones" aria-live="polite"></p>
+      </div>
+      <ol class="timeline timeline--milestones">
+        {% for m in milestones %}
+        <li class="timeline__item" id="{{ m.milestone_id }}" data-row data-segment="{{ m.segment_name }}" data-company="{{ m.company }}" data-stage="{{ m.stage_name }}">
+          <details>
+            <summary>
+              <span class="timeline__date">{{ m.period }}</span>
+              <span class="timeline__type">{{ m.stage_name }}</span>
+              <span class="timeline__title">{{ m.company }}: {{ m.title_en }}</span>
+            </summary>
+            <div class="timeline__body">
+              <p>{{ m.segment_name }}. {{ m.notes or '' }}</p>
+              <p class="timeline__meta">Source: <a href="{{ m.source_url }}" rel="noopener" lang="zh">{{ m.document_title }}</a>, {{ m.locator }}.</p>
+            </div>
+          </details>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="evidence__pair evidence__pair--next">
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">Newer processes brought SMIC {{ last.node.value | short }} per cent of its wafer revenue in {{ last.node.year }}</h3>
+          <p class="panel__unit">Share of SMIC’s wafer revenue from processes of 28 nm and more advanced, per cent, annual, {{ first }}–{{ final }}</p>
+        </figcaption>
+        <div class="chart" data-chart="node"></div>
+        {% call reading() %}<p>SMIC moved to finer processes, and the share they earned rose. Still, in {{ last.node.year }} more than four fifths of its wafer revenue came from older ones.</p>{% endcall %}
+        <p class="chart-note">No annual figure was found for the years marked.</p>
+        <p class="chart-source">Source: {{ link(last.node.url, 'SMIC results announcements') }}, HKEXnews.</p>
+        {{ table('Share of SMIC’s wafer revenue from 28 nm and below, per cent', lines.node) }}
+      </figure>
+      <div class="panel">
+        <h3 class="panel__title">Money and growth by segment</h3>
+        <p class="panel__unit">Documented state payments, RMB billion, {{ first }}–{{ final }}, beside the revenue growth of the listed companies studied</p>
+        <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Money and growth by segment">
+          <table>
+            <caption class="visually-hidden">Documented payments and company growth by segment</caption>
+            <thead><tr><th scope="col">Segment</th><th scope="col">State payments</th><th scope="col">Companies studied</th><th scope="col">Revenue growth, lowest to highest</th></tr></thead>
+            <tbody>
+            {% for s in segments %}
+            <tr><th scope="row">{{ s.name }}</th><td>{{ s.paid | num if s.paid else 'None recorded' }}</td><td>{{ s.companies | length or 'None' }}</td>
+              <td>{% if s.companies %}{{ s.companies | map(attribute='growth') | min | num }} to {{ s.companies | map(attribute='growth') | max | num }} times{% else %}<span class="is-missing">Data unavailable</span>{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% call reading() %}<p>Growth does not follow the money in a simple way. Companies grew in segments that received little documented state capital. This does not show that support had no effect, because young companies often grow fast from a small base.</p>{% endcall %}
+        <p class="chart-note">Growth is revenue in {{ final }} divided by revenue in the first year found for each company, so the periods differ. Yangtze Memory and CXMT publish no accounts for these years.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="companies" aria-labelledby="companies-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="companies-heading">Corporate expansion and performance</h2>
+      <a class="text-link" href="data/policy-progress-observations.csv" download>Download company data (CSV)</a>
+    </header>
+    <figure class="panel">
+      <figcaption>
+        <h3 class="panel__title">Revenue of {{ panel.members | length }} listed companies rose from RMB {{ last.panel_total.first | whole }} billion to RMB {{ last.panel_total.value | whole }} billion</h3>
+        <p class="panel__unit">Combined revenue by segment, RMB billion, current prices, annual, {{ first }}–{{ final }}</p>
+      </figcaption>
+      <div class="multiples multiples--five" data-multiples="panel"></div>
+      <div class="panel__text">
+        {% call reading() %}<p>All five groups are larger than in {{ first }}, but part of the growth was bought. The large steps in packaging and in design follow the purchase of STATS ChipPAC, of AMD’s plants and of OmniVision. Buying a foreign company adds sales and know-how at once. It is not the same as developing technology at home.</p>{% endcall %}
+        <div>
+          <p class="chart-note">Companies with figures for every year: {{ panel.members | join(', ') }}. SMIC and Hua Hong report in US dollars, converted at the average rate of each year. Newer companies ({{ panel.outside | join(', ') }}) are left out here so that the total does not rise merely because a company starts to publish. All figures are for the whole company.</p>
+          <p class="chart-source">Source: annual reports, linked below.</p>
+        </div>
+      </div>
+      {{ plain_table('Combined revenue of ' ~ panel.members | length ~ ' listed companies, RMB billion', lines.panel + lines.panel_total) }}
+    </figure>
+
+    <div class="panel panel--wide" data-dossier>
+      <div class="panel__head">
+        <div>
+          <h3 class="panel__title">Look at one company</h3>
+          <p class="panel__unit">Revenue, profit, research, capital expenditure and grants, in the company’s own currency, millions, {{ first }}–{{ final }}</p>
+        </div>
+        <label class="choice"><span>Company</span><select data-company-choice>{% for s in segments if s.companies %}<optgroup label="{{ s.name }}">{% for c in s.companies %}<option value="{{ c.code }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+      </div>
+      {% for c in companies %}
+      <div class="dossier" data-company="{{ c.code }}"{% if not loop.first %} hidden{% endif %}>
+        <h4 class="dossier__name">{{ c.name }}<span>{{ c.segment_name }}, {{ c.currency }} million</span></h4>
+        <div class="dossier__charts">
+          {% for l in c.lines %}<div><p class="multiples__name">{{ l.name }}</p><div class="multiples__plot" data-small="{{ c.code }}-{{ loop.index0 }}"></div></div>{% endfor %}
+        </div>
+        <p class="chart-note">{{ c.note }} Documented state payments to the company and its projects: {{ 'RMB ' ~ c.invested | decimals(2) ~ ' billion' if c.invested else 'none recorded' }}.</p>
+        {{ table(c.name ~ ', ' ~ c.currency ~ ' million', c.lines, 'View the data for ' ~ c.name) }}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel panel--wide">
+      <h3 class="panel__title">The {{ companies | length }} companies side by side</h3>
+      <p class="panel__unit">Revenue in millions of the reporting currency; shares in per cent of revenue</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Comparison of companies">
+        <table>
+          <caption class="visually-hidden">Growth, research and grants of {{ companies | length }} companies</caption>
+          <thead><tr><th scope="col">Company</th><th scope="col">Revenue, first year</th><th scope="col">Revenue, {{ final }}</th><th scope="col">Growth</th><th scope="col">Research share, {{ final }}</th><th scope="col">Grants, share of revenue over the years found</th><th scope="col">State payments, RMB billion</th></tr></thead>
+          <tbody>
+          {% for c in companies %}
+          <tr><th scope="row">{{ c.name }}<span class="data-table__unit">{{ c.segment_name }}</span></th>
+            <td>{{ c.currency }} {{ c.revenue_first | whole }}<span class="data-table__unit">{{ c.first_year }}</span></td>
+            <td>{{ c.currency }} {{ c.revenue_last | whole }}</td>
+            <td>{{ c.growth | num }} times</td><td>{{ c.research_share | num }}%</td>
+            <td>{{ c.grants_share | num }}%<span class="data-table__unit">{{ c.grants_first_year }}–{{ final }}</span></td>
+            <td>{{ c.invested | decimals(2) if c.invested else 'None recorded' }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel__text">
+        {% call reading() %}<p>Grants weighed most at makers of equipment and materials, and little at packaging companies. Research took a larger share of revenue in equipment and design than in packaging. High growth from a tiny first year, as at Hwatsing and Piotech, should not be read as a large contribution to supply.</p>{% endcall %}
+        <p class="chart-note">First years differ, so the growth figures are not a ranking. Research spending includes the part recorded as an asset. Grants are those listed among non-recurring items, except at SMIC and Hua Hong, whose accounts follow other rules.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="mapping" aria-labelledby="mapping-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="mapping-heading">Policy-to-industrial outcome mapping</h2>
+      <a class="text-link" href="data/policy-links.csv" download>Download the links (CSV)</a>
+    </header>
+    <h3 class="panel__title">{{ totals.links }} chains from policy to outcome, each step graded by the evidence for it</h3>
+    <dl class="distinctions distinctions--grades">
+      <div><dt>{{ grade('confirmed', grades.confirmed) }}</dt><dd>Documents show the money, or tie it to a project whose result is recorded. This is not proof of cause.</dd></div>
+      <div><dt>{{ grade('contextual', grades.contextual) }}</dt><dd>The link is plausible, but no document read here states it.</dd></div>
+      <div><dt>{{ grade('not_shown', grades.not_shown) }}</dt><dd>No result was found, or the result came before the money.</dd></div>
+    </dl>
+    {% call reading() %}<p>The funding step is documented in {{ totals.funding_confirmed }} of {{ totals.links }} chains, the outcome in only {{ totals.outcome_confirmed }}. The documented outcomes are mostly plants and purchases. Links to a new technology are weaker, because companies seldom say which money paid for it.</p>{% endcall %}
+    <div data-explorer>
+      <div class="choices" role="group" aria-label="Filter the chains">
+        {{ choice('policy', 'Policy', links | map(attribute='policy') | map(attribute='title_en') | unique | list | pairs) }}
+        {{ choice('company', 'Company', links | map(attribute='beneficiary') | unique | list | pairs) }}
+        {{ choice('funding', 'Funding', grades.values() | list | pairs) }}
+        {{ choice('outcome', 'Outcome', grades.values() | list | pairs) }}
+        <p class="choices__count" data-count="chain|chains" aria-live="polite"></p>
+      </div>
+      <ul class="chains">
+        {% for r in links %}
+        <li class="chain" data-row data-policy="{{ r.policy.title_en }}" data-company="{{ r.beneficiary }}" data-funding="{{ r.funding }}" data-outcome="{{ r.result }}">
+          <ol class="chain__steps">
+            <li><span>Policy</span><a href="#{{ r.policy_id }}" data-event>{{ r.policy.title_en }}</a></li>
+            <li><span>Mechanism</span>{{ r.mechanism }}</li>
+            <li><span>Institution</span>{{ r.institution }}</li>
+            <li class="is-company"><span>Company</span>{{ r.beneficiary }}</li>
+            <li><span>Project</span>{{ r.project }}</li>
+            <li><span>Outcome</span>{{ r.outcome }}</li>
+          </ol>
+          <div class="chain__why">
+            <p class="chain__grades">Funding {{ grade(r.funding_grade, r.funding) }} Outcome {{ grade(r.outcome_grade, r.result) }}</p>
+            <p>{{ r.reasoning }}{% if r.evidence %} <span class="chain__evidence">Records: {{ r.evidence }}.</span>{% endif %}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <p class="chart-note">Record numbers beginning with I are investments and those beginning with M are milestones. Both can be found in the files on this page.</p>
+  </div>
+</section>
+
+<section class="evidence" id="assessment" aria-labelledby="assessment-heading">
+  <div class="evidence__inner">
+    <header class="section-head">
+      <h2 class="section-head__title" id="assessment-heading">What changed between 2014 and 2022?</h2>
+      <p class="section-head__text">An overall assessment. It rests on the records above and goes no further than they do.</p>
+    </header>
+    <div class="panel">
+      <h3 class="panel__title">The start and the end of the period compared</h3>
+      <p class="panel__unit">Last year found where 2022 is missing</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Indicators in 2014 and 2022">
+        <table class="is-text">
+          <caption class="visually-hidden">Indicators at the start and at the end of the period</caption>
+          <thead><tr><th scope="col">Indicator</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">What it does not show</th></tr></thead>
+          {% macro row(name, l, unit, places, limit) %}<tr><th scope="row">{{ name }}<span class="data-table__unit">{{ unit }}</span></th><td class="is-figure">{{ l.first | decimals(places) }}<span class="data-table__unit">{{ l.first_year }}</span></td><td class="is-figure">{{ l.value | decimals(places) }}<span class="data-table__unit">{{ l.year }}</span></td><td>{{ limit }}</td></tr>{% endmacro %}
+          <tbody>
+            <tr class="is-group"><th scope="rowgroup" colspan="4">State resources</th></tr>
+            <tr><th scope="row">Registered capital of the national funds<span class="data-table__unit">RMB billion</span></th><td class="is-figure">{{ funds[0].capital | num }}<span class="data-table__unit">Fund I</span></td><td class="is-figure">{{ capital | num }}<span class="data-table__unit">Funds I and II</span></td><td>How much was paid out</td></tr>
+            <tr><th scope="row">Documented state payments<span class="data-table__unit">RMB billion, sum over the years</span></th><td class="is-figure">{{ totals.early | num }}<span class="data-table__unit">2014–2018</span></td><td class="is-figure">{{ totals.late | num }}<span class="data-table__unit">2019–2022</span></td><td>Payments that were not published</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="is-group"><th scope="rowgroup" colspan="4">Industrial expansion</th></tr>
+            {{ row('Sales of the chip industry in China', last.industry_total, 'RMB billion', 0, 'Who owns the plants; sales are counted at each stage') }}
+            {{ row('Chips produced in China', last.output, 'Billion units, as first published', 0, 'Value or technology of the chips') }}
+            {{ row('SMIC capacity', last.capacity, 'Thousand 8-inch wafers a month', 0, 'How advanced the wafers are') }}
+            {{ row('Hua Hong capacity', last.hua_hong_capacity, 'Thousand 8-inch wafers a month', 0, 'How advanced the wafers are') }}
+          </tbody>
+          <tbody>
+            <tr class="is-group"><th scope="rowgroup" colspan="4">Technological capability and dependence</th></tr>
+            {{ row('SMIC revenue from 28 nm and below', last.node, 'Per cent of wafer revenue', 1, 'Progress at other companies') }}
+            {{ row('Imports of chips', last.chips, 'US$ billion', 0, 'Purchases by foreign-owned factories in China are included') }}
+            {{ row('Imports of chipmaking machines', last.machines, 'US$ billion', 1, 'Whether Chinese machines could have replaced them') }}
+          </tbody>
+        </table>
+      </div>
+      <p class="chart-source">Sources: sections above; {{ link(last.output.url, 'National Bureau of Statistics of China') }}; China Customs data reported to {{ link(last.chips.url, 'UN Comtrade') }} (HS 8542 and 8486.20).</p>
+    </div>
+
+    <div class="findings findings--three">
+      <div><h3>State resources: large and documented in part</h3><p>Two national funds were founded with RMB {{ capital | num }} billion of registered capital. RMB {{ totals.paid | num }} billion of payments by national, provincial, city and state-owned investors can be followed to named companies. Tax relief came on top, without a published total.</p></div>
+      <div><h3>Expansion: clear, with several causes</h3><p>Industry sales grew {{ growth_2021 | num }} times by {{ last.index.year }}, faster than the world market. For the plants of SMIC in Shanghai and Hua Hong in Wuxi, filings tie public capital to new production lines. World demand, the companies’ own money, foreign partners and purchases abroad also played a part.</p></div>
+      <div><h3>Capability: real gains, uneven depth</h3><p>SMIC began 14 nm production in 2019, and Yangtze Memory introduced advanced flash memory in 2022. Chinese equipment and materials entered use mainly at 28 nm and older, with AMEC’s etching tools as the main exception. China’s yearly imports of chipmaking machines in {{ last.machines.year }} were {{ (last.machines.value / last.machines.first) | num }} times those of {{ last.machines.first_year }}. They include purchases by foreign-owned plants, but show that expansion still drew on foreign tools.</p></div>
+    </div>
+
+    <div class="about-text__body about-text__body--answer">
+      <p class="question">The evidence supports a real contribution of policy to expansion. It does not show how large that contribution was, and it is weaker for technology.</p>
+      <p>State capital is documented at the companies and plants where much of the growth took place, and in several cases the filings name the project that it paid for. This is stronger than a coincidence in time. Yet no document shows what these companies would have done without it, and no comparison group was available to test this.</p>
+      <p>For technology, the records mostly show money and progress in the same companies, not one leading to the other. In three cases a result came before the national fund’s money: the first DDR4 memory of CXMT, the 28 nm tools of NAURA, and the customer tests of Nata’s photoresist. Several large gains in revenue were bought abroad.</p>
+      <p>Between 2014 and 2022 China therefore built a larger and broader chip industry with substantial public capital. The records do not show that it had become independent of foreign technology by the end of 2022.</p>
+    </div>
+
+    <div class="evidence__pair evidence__pair--next" id="limits">
+      <div class="panel">
+        <h3 class="panel__title">Limits of the evidence</h3>
+        <ul class="plain-list">
+          <li>The list of payments is a minimum. It covers what listed companies and prospectuses disclose.</li>
+          <li>Many milestones are statements by the companies about themselves.</li>
+          <li>Chinese and foreign sources measure different things. Filings record cash and shares, while the OECD estimates the benefit of support.</li>
+          <li>Amounts in dollars were converted at average yearly rates, and nothing was adjusted for inflation.</li>
+          <li>Some facts about 2014–2022 come from prospectuses published later. No development after 2022 is used as evidence.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="panel__title">What is still missing</h3>
+        <ul class="plain-list">
+          <li>The full list of payments by both national funds, and the total raised by city and provincial funds.</li>
+          <li>The value of tax and duty relief.</li>
+          <li>Accounts for Yangtze Memory and CXMT for this period, and figures for HiSilicon, UNISOC and the lithography maker SMEE.</li>
+          <li>Prices or dates of some state purchases: Piotech before its listing, AMEC in 2016 and 2017, RMB {{ gap_nexchip | num }} billion paid to Nexchip by Hefei between 2015 and 2019, and later rounds and the second phase of Yangtze Memory.</li>
+          <li>Payments by Big Fund II in 2021 to SMIC’s plants in Shenzhen and Shanghai Lin-Gang, which changes in shareholdings suggest but no filing states.</li>
+          <li>Proof of ownership for some investors that may be state-owned: the Suzhou Industrial Park fund, which paid Tongfu RMB {{ gap_suzhou | num }} billion in 2022, and others in share issues of JCET in 2018 and of NAURA and Huatian in 2021. Brokers, insurers and fund managers are left out on purpose.</li>
+          <li>Industry association sales for 2022, and year-end capacity of SMIC for 2015 and 2018 to 2020.</li>
+          <li>The official chip policies of Hefei, Chengdu and Nanjing.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="chart-note">Downloads: <a href="data/policies.csv" download>policies</a>, <a href="data/state-investments.csv" download>investments</a>, <a href="data/technology-milestones.csv" download>milestones</a>, <a href="data/policy-links.csv" download>policy links</a> and <a href="data/policy-progress-observations.csv" download>all figures</a>. Every record names its document and page, and was checked against the original by someone other than the person who recorded it.</p>
+  </div>
+</section>
+
+</main>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ chart_data | safe }}</script>
+<script src="assets/js/site.js" defer></script>
+{% endblock %}

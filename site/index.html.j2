@@ -1,49 +1,6 @@
 {# The homepage. Built by `csemi site`; edit this file, not docs/index.html. #}
 {% extends "base.html.j2" %}
-{% macro link(url, label) %}
-<a href="{{ url }}" rel="noopener">{{ label }}</a>
-{%- endmacro %}
-{% macro figure(value, places) %}
-{{ value | whole if places == 0 else value | short if places == 'short' else value | decimals(places) }}
-{%- endmacro %}
-{# Every figure in a table links to the document it comes from. #}
-{% macro table(caption, group, label='View the data', places=1, first='Year') %}
-<details class="data-table">
-  <summary>{{ label }}</summary>
-  <div class="data-table__scroll" tabindex="0" role="region" aria-label="{{ caption }}">
-  <table>
-    <caption>{{ caption }}. Each figure links to its source.</caption>
-    <thead><tr><th scope="col">{{ first }}</th>{% for c in group %}<th scope="col">{{ c.name }}</th>{% endfor %}</tr></thead>
-    <tbody>
-    {% for y in all_years %}
-    <tr><th scope="row">{{ y }}</th>
-      {% for c in group %}
-      {% set v = c['values'][y - all_years[0]] %}
-      {% if v is none %}<td class="is-missing">Data unavailable</td>
-      {% else %}{% set k = c['links'][y - all_years[0]] %}<td><a href="{{ k.url }}" rel="noopener"{% if k.published %} title="Published {{ k.published | day }}"{% endif %}>{{ figure(v, places) }}</a></td>{% endif %}
-      {% endfor %}
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-</details>
-{%- endmacro %}
-{# Interpretation of the figure above it, kept apart from the data and the method note. #}
-{% macro reading(kind='') %}
-<div class="reading{{ ' reading--' ~ kind if kind }}">
-  <p class="reading__label">What it means</p>
-  {{ caller() }}
-</div>
-{%- endmacro %}
-{# Bars drawn in the page itself, with the figure beside each one. #}
-{% macro bars(items, top=100, suffix='%') %}
-<ul class="bars">
-  {% for b in items %}
-  <li><span class="bars__name">{{ b.name }}</span><span class="bars__track"><span class="bars__bar{{ ' is-forecast' if b.basis | default('') == 'forecast' }}" style="width: {{ (b.value / top * 100) | round(2) }}%"></span></span><span class="bars__value">{{ b.value | short }}{{ suffix }}</span></li>
-  {% endfor %}
-</ul>
-{%- endmacro %}
+{% from "macros.html.j2" import link, table, reading, bars with context %}
 {% block title %}China’s Semiconductor Industry, 2014–2026 | A Data-Driven Assessment{% endblock %}
 {% block description %}A research database on China’s semiconductor industry, 2014–2026: dependence on foreign suppliers, domestic production and barriers to substitution, with a source for every figure.{% endblock %}
 {% block main %}

@@ -63,11 +63,25 @@ def audit(store: Store) -> tuple[list[str], list[str]]:
 
     # Investments: the printed amount must be in the quotation (PDF text may break it up).
     for i in store.query("SELECT * FROM investments"):
-        quote, amount = _squash(i["quote_original"]), _squash(i["amount_original"] or "")
-        if amount not in quote:
-            errors.append(f"{i['investment_id']}: the quotation does not contain {i['amount_original']}")
+        quote = _squash(i["quote_original"])
+        for figure in ("amount_original", "shares_original", "price_original"):
+            if _squash(i[figure] or "") not in quote:
+                errors.append(f"{i['investment_id']}: the quotation does not contain {i[figure]}")
         if i["unit_original"] and units.parse_unit(i["unit_original"])[0] != i["currency"]:
             errors.append(f"{i['investment_id']}: {i['unit_original']} is not in {i['currency']}")
+
+    # Payments by year are printed for all investors in a recipient, so they must add up to them.
+    for g in store.query("""
+            SELECT recipient, paid_by_year, max(currency) AS currency,
+                   list(investment_id ORDER BY investment_id) AS ids,
+                   list(amount_original) AS amounts, list(unit_original) AS units_original
+            FROM investments WHERE paid_by_year IS NOT NULL GROUP BY ALL"""):
+        total = sum(units.convert(a, u, g["currency"])
+                    for a, u in zip(g["amounts"], g["units_original"], strict=True))
+        by_year = sum(units.convert(v, f"million {g['currency']}", g["currency"])
+                      for v in units.paid_by_year(g["paid_by_year"]).values())
+        if total != by_year:
+            errors.append(f"{', '.join(g['ids'])}: payments by year add up to {by_year}, not {total}")
 
     # Policy links: every investment or milestone named as evidence must exist.
     known = {r["id"] for r in store.query(

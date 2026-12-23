@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 import shutil
@@ -6,7 +7,7 @@ from datetime import date
 import pytest
 from conftest import ROOT
 
-from chinasemicon import pipeline, site
+from chinasemicon import pipeline, policy_page, site
 from chinasemicon.store import open_store
 
 YEARS = range(2014, 2017)
@@ -87,6 +88,20 @@ def filled(root, add):
             row | {"status": "source_checked", "note": "matches"}
             for row in store.query("SELECT observation_id FROM current_observations")])
     return root
+
+
+@pytest.fixture(scope="module")
+def policy():
+    """The Policy & Progress page from the real tables. Unchecked rows may be included."""
+    with open_store(ROOT) as store:
+        return policy_page.collect(store, preview=True)
+
+
+@pytest.fixture
+def buildable(filled, policy, monkeypatch):
+    """The made-up homepage beside the real second page, which needs far more data."""
+    monkeypatch.setattr(policy_page, "collect", lambda *_: copy.deepcopy(policy) | {"preview": False})
+    return filled
 
 
 def _collect(root, **options):
@@ -189,33 +204,33 @@ def test_revised_base_is_reported_but_never_stored(filled):
     assert page["chained_output"] == pytest.approx(1.1 * 1.3)
 
 
-def test_build_writes_page_and_data(filled):
-    with open_store(filled) as store:
+def test_build_writes_page_and_data(buildable):
+    with open_store(buildable) as store:
         target = site.build(store)
     html = target.read_text("utf-8")
     assert "Preview." not in html
     data = json.loads(re.search(r'id="chart-data">(.*?)</script>', html, re.S)[1])
     assert data["years"] == list(range(2014, 2027))
     assert "Data unavailable" in html
-    rows = (filled / "docs/data/home-observations.csv").read_text("utf-8").splitlines()
-    with open_store(filled) as store:
+    rows = (buildable / "docs/data/home-observations.csv").read_text("utf-8").splitlines()
+    with open_store(buildable) as store:
         assert len(rows) == 1 + len(store.query("SELECT 1 FROM current_observations"))
     assert all("source_checked" in r for r in rows[1:])
 
 
-def test_every_page_has_the_same_five_menu_items(filled):
-    with open_store(filled) as store:
+def test_every_page_has_the_same_five_menu_items(buildable):
+    with open_store(buildable) as store:
         site.build(store)
     names = ["Home", "Policy &amp; Progress", "Post-Shock Period",
              "Legacy and Memory Chip Industry", "Case Studies"]
     for item in site.SITE_PAGES:
-        html = (filled / "docs" / item["file"]).read_text("utf-8")
+        html = (buildable / "docs" / item["file"]).read_text("utf-8")
         menu = re.search(r'<nav class="site-nav".*?</nav>', html, re.S)[0]
         links = re.findall(r'<a href="([^"#]+)"( aria-current="page")?>(.*?)</a>', menu)
         assert [name for _, _, name in links] == names and menu.count("<a ") == 5
         assert [file for file, current, _ in links if current] == [item["file"]]
         for file, _, _ in links:
-            assert (filled / "docs" / file).is_file()
+            assert (buildable / "docs" / file).is_file()
 
 
 def test_rounding_matches_the_browser():
