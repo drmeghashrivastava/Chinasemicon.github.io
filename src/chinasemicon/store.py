@@ -18,8 +18,8 @@ import pyarrow as pa
 
 REFERENCE_TABLES = ["sources", "variables", "entities", "hs_codes", "hs_concordance"]
 LEDGER_TABLES = ["runs", "documents", "observations", "revisions", "verifications"]
-# Edited by hand like the reference tables, but its rows cite documents, so it loads last.
-TABLES = [*REFERENCE_TABLES, *LEDGER_TABLES, "policy_events"]
+# Edited by hand like the reference tables, but their rows cite documents, so they load last.
+TABLES = [*REFERENCE_TABLES, *LEDGER_TABLES, "policy_events", "substitution_barriers"]
 
 
 def find_root() -> Path:

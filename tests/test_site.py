@@ -26,25 +26,62 @@ def _trade(variable, year, value, product, partner="WLD"):
             "locator": "row 1", "extraction_method": "api"}
 
 
+def _figure(variable, entity, period, value, unit, partner=None):
+    return {"variable_id": variable, "entity_id": entity, "counterparty_id": partner,
+            "period": str(period), "basis": "reported", "value_original": str(value),
+            "unit_original": unit, "text_original": f"row | {value}", "locator": "p. 1",
+            "extraction_method": "pdf_text"}
+
+
 @pytest.fixture
 def filled(root, add):
-    """Three years of made-up figures, all of them verified."""
+    """Made-up figures for every part of the page, all of them verified."""
     shutil.copytree(ROOT / "site", root / "site")
     trade, output = [], []
     for i, year in enumerate(YEARS):
         trade += [_trade("trade_import_value", year, 1000 + i, "8542"),
                   _trade("trade_export_value", year, 500 + i, "8542"),
+                  _trade("trade_import_value", year, 400, "854232"),
+                  _trade("trade_export_value", year, 200, "854232"),
                   _trade("trade_import_value", year, 200 * (i + 1), "848620"),
-                  _trade("trade_import_value", year, 50, "848620", "USA"),
-                  _trade("trade_import_value", year, 100, "854231", "KOR"),
-                  _trade("trade_import_value", year, 150, "854232", "KOR")]
+                  _trade("trade_import_value", year, 100, "854231", "KOR")]
+        trade += [_trade("trade_import_value", year, 50, product, partner)
+                  for product in ("848620", "854232") for partner in site.PARTNERS[product]]
+        trade += [_trade("trade_import_value", year, 10, "854231", partner)
+                  for partner in site.PARTNERS["8542"] if partner != "KOR"]
         output.append({"variable_id": "ic_output", "entity_id": "CHN", "period": str(year),
                        "basis": "preliminary", "value_original": str(1000 + 100 * i),
                        "unit_original": "亿块",
                        "text_original": f"集成电路 | 亿块 | {1000 + 100 * i} | {[5, 10, 30][i]}.0",
                        "locator": "table 1", "extraction_method": "html_table"})
+    # NAURA has published for longer than the others, which start in 2015.
+    makers = [_figure(variable, code, year, value, "亿元") for code in site.MAKERS
+              for variable, value in (("revenue", 10), ("rnd_expenditure", 2))
+              for year in (YEARS if code == "CO_NAURA" else YEARS[1:])]
+    makers += [_figure("equipment_units_produced", "CO_PIOTECH", 2016, 12, "台"),
+               _figure("equipment_units_sold", "CO_PIOTECH", 2016, 9, "台")]
+    foreign = [_figure("revenue_from_china_share", code, 2016, 20, "%")
+               for code in site.FOREIGN if code != "CO_TEL"]
+    foreign += [_figure("revenue_from_china_jpy", "CO_TEL", 2015, 100, "百万円"),
+                _figure("equipment_segment_sales_jpy", "CO_TEL", 2015, 400, "百万円"),
+                _figure("revenue_jpy", "CO_TEL", 2016, 1000, "百万円")]
+    foreign += [_figure("revenue_from_china_jpy", "CO_TEL", f"2016-Q{q}", 100, "百万円")
+                for q in range(1, 5)]
+    other = [_figure(v, "CHN", 2022, 10, "%") for v in site.CAPACITY]
+    other += [_figure("fab_capacity_share", "CHN", 2015, 12, "%"),
+              _figure("equipment_sales", "CHN", 2015, 49, "亿美元"),
+              _figure("node_revenue_share_28nm", "CO_SMIC", 2015, 1.5, "%"),
+              _figure("dram_market_share", "CO_CXMT", "2025-Q4", 7, "%")]
+    other += [_figure("eda_market_share", code, 2020, 20, "%", "CHN")
+              for code in site.DESIGN_SOFTWARE]
+    other += [_figure(v, code, 2015, value, unit) for code in site.FOUNDRIES
+              for v, value, unit in (("wafer_capacity", 1000, "wafers/month"),
+                                     ("capacity_utilisation", 90, "%"))]
     add(trade, source="un_comtrade", content=b"trade")
     add(output, source="nbs", content=b"output")
+    add(makers, source="cninfo", content=b"makers")
+    add(foreign, source="tel_ir", content=b"foreign")
+    add(other, source="sia", content=b"other")
     with open_store(root) as store:
         pipeline.verify(store, "checker", [
             row | {"status": "source_checked", "note": "matches"}
@@ -57,17 +94,44 @@ def _collect(root, **options):
         return site.collect(store, **options)
 
 
-def test_shares_use_partner_subheadings_and_gaps_stay_empty(filled):
+def _values(page, group, name):
+    """The figures for 2014, 2015 and 2016."""
+    return next(line for line in page["lines"][group] if line["name"] == name)["values"][:3]
+
+
+def test_shares_use_partner_subheadings(filled):
     page = _collect(filled)
-    chips = {s["code"]: s["values"] for s in page["shares"]["chips"]}
-    assert chips["KOR"][0] == pytest.approx(25)  # (100 + 150) / 1000
-    assert chips["JPN"] == [None, None, None]  # no record is not a zero
-    usa = next(s for s in page["shares"]["equipment"] if s["code"] == "USA")
-    assert usa["values"] == pytest.approx([25, 12.5, 50 / 6])
-    assert page["equipment_index"] == pytest.approx([100, 200, 300])
+    # The heading 8542 is the sum of its subheadings: (100 + 50) of 1000.
+    assert _values(page, "origin_chips", "South Korea")[0] == pytest.approx(15)
+    assert _values(page, "origin_machines", "United States") == pytest.approx([25, 12.5, 50 / 6])
+    assert _values(page, "index", "Machine imports") == pytest.approx([100, 200, 300])
 
 
-def test_unverified_or_missing_figure_stops_the_build(filled):
+def test_totals_need_every_company(filled):
+    page = _collect(filled)
+    assert _values(page, "revenue", "AMEC") == [None, 1, 1]  # a gap is not a zero
+    assert page["totals"]["revenue"]["values"][:3] == [None, 5, 5]
+    assert page["intensity"] == {2015: pytest.approx(20), 2016: pytest.approx(20)}
+
+
+def test_tokyo_electron_share_uses_segment_then_quarters(filled):
+    page = _collect(filled)
+    assert _values(page, "foreign", "Tokyo Electron") == [None, pytest.approx(25), pytest.approx(40)]
+    with open_store(filled) as store:
+        row = store.query("SELECT observation_id FROM current_observations WHERE period = '2016-Q2'")
+        pipeline.verify(store, "checker", [row[0] | {"status": "flagged", "note": "doubtful"}])
+    # A year with a missing quarter is left out, not calculated from three.
+    assert _values(_collect(filled), "foreign", "Tokyo Electron") == [None, pytest.approx(25), None]
+
+
+def test_unchecked_figure_stops_the_build(filled, add):
+    add([_figure("equipment_sales", "CHN", 2016, 64.6, "亿美元")], source="cninfo", content=b"new")
+    with pytest.raises(ValueError, match="not yet verified for .'2016'."):
+        _collect(filled)
+    assert _values(_collect(filled, preview=True), "demand", "Purchases") == [None, 4.9, 6.46]
+
+
+def test_missing_trade_or_output_figure_stops_the_build(filled):
     with open_store(filled) as store:
         row = store.query("SELECT observation_id FROM current_observations "
                           "WHERE variable_id = 'ic_output' AND period = '2015'")[0]
@@ -89,11 +153,31 @@ def test_milestone_is_published_only_after_an_independent_check(filled, add):
             return site.collect(store)["events"]
 
     assert save() == []
-    assert [e["phase"] for e in save(checked_by="checker", check_note="matches")] == ["1"]
+    assert [e["period"] for e in save(checked_by="checker", check_note="matches")] == ["2014–2017"]
     with pytest.raises(Exception, match="CHECK"):
         save(checked_by="editor", check_note="checked my own work")
     with pytest.raises(Exception, match="CHECK"):
         save(checked_by="checker")
+
+
+def test_barrier_is_published_only_after_an_independent_check(filled):
+    barrier = {"barrier_id": "B1", "position": 1, "area": "Etching", "title_en": "A barrier",
+               "summary": "Few suppliers.", "quote_original": "壁垒", "locator": "p. 1",
+               "recorded_by": "editor", "checked_by": None, "check_note": None}
+
+    def save(**changes):
+        with open_store(filled) as store:
+            document = store.query("SELECT document_id FROM documents LIMIT 1")[0]["document_id"]
+            row = barrier | {"document_id": document} | changes
+            store.con.execute(
+                f"INSERT INTO substitution_barriers ({', '.join(row)}) "
+                f"VALUES ({', '.join('?' * len(row))})", list(row.values()))
+            return [b["barrier_id"] for b in site.collect(store)["barriers"]]
+
+    assert save() == []
+    assert save(checked_by="checker", check_note="matches") == ["B1"]
+    with pytest.raises(Exception, match="CHECK"):
+        save(checked_by="editor", check_note="checked my own work")
 
 
 def test_revised_base_is_reported_but_never_stored(filled):
@@ -101,7 +185,7 @@ def test_revised_base_is_reported_but_never_stored(filled):
     page = _collect(filled)
     assert [(b["year"], b["published"], round(b["implied"], 1)) for b in page["implied_base"]] == [
         (2015, 110.0, 92.3)]
-    assert page["output"] == [100.0, 110.0, 120.0]
+    assert _values(page, "output", "Output") == [100.0, 110.0, 120.0]
     assert page["chained_output"] == pytest.approx(1.1 * 1.3)
 
 
@@ -111,10 +195,11 @@ def test_build_writes_page_and_data(filled):
     html = target.read_text("utf-8")
     assert "Preview." not in html
     data = json.loads(re.search(r'id="chart-data">(.*?)</script>', html, re.S)[1])
-    assert data["years"] == list(YEARS)
+    assert data["years"] == list(range(2014, 2027))
     assert "Data unavailable" in html
     rows = (filled / "docs/data/home-observations.csv").read_text("utf-8").splitlines()
-    assert len(rows) == 1 + 6 * 3 + 3
+    with open_store(filled) as store:
+        assert len(rows) == 1 + len(store.query("SELECT 1 FROM current_observations"))
     assert all("source_checked" in r for r in rows[1:])
 
 

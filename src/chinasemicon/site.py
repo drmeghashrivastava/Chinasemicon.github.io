@@ -1,11 +1,12 @@
 """Build the public website in ``docs/`` from verified records.
 
 Every figure on the page is read from the database here; none is typed into the template.
-Derived figures (shares, index numbers) are calculated here and described on the page.
+Derived figures (shares, totals, index numbers) are calculated here and described on the page.
 """
 
 import csv
 import json
+import math
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -14,22 +15,11 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from .store import Store
 
 FIRST, LAST = 2014, 2026
+YEARS = list(range(FIRST, LAST + 1))
 FAB_EQUIPMENT = "848620"  # Machines for making semiconductor devices and integrated circuits
 CHIPS = "8542"
-PHASES = [
-    {"id": "1", "numeral": "I", "start": 2014, "end": 2017,
-     "title": "Industrial expansion before major restrictions",
-     "text": "Domestic capacity-building, foreign dependence and integration into global "
-             "supply chains before large-scale US technology restrictions."},
-    {"id": "2", "numeral": "II", "start": 2018, "end": 2021,
-     "title": "The emergence of geopolitical and technological restrictions",
-     "text": "The US–China technology conflict, restrictions on Chinese technology firms, "
-             "early export controls and the first supply-chain restructuring."},
-    {"id": "3", "numeral": "III", "start": 2022, "end": 2026,
-     "title": "Intensified restrictions and the drive for self-reliance",
-     "text": "The period after the October 2022 controls. Domestic substitution, technological "
-             "progress, restructuring and continuing dependence are examined."},
-]
+MEMORY = "854232"
+PERIODS = [(2014, 2017), (2018, 2021), (2022, 2026)]  # Filters for the list of milestones
 TRACKS = {
     "china_industrial": "Chinese industrial policy",
     "us_measure": "US measures",
@@ -40,10 +30,24 @@ TRACKS = {
 PARTNERS = {
     FAB_EQUIPMENT: ["NLD", "JPN", "SGP", "MYS", "USA", "KOR"],
     CHIPS: ["S19", "KOR", "CHN", "JPN", "USA", "MYS"],
+    MEMORY: ["KOR", "S19", "CHN", "JPN", "SGP", "MYS"],
 }
 PARTNER_NAMES = {"NLD": "Netherlands", "JPN": "Japan", "SGP": "Singapore", "MYS": "Malaysia",
                  "USA": "United States", "KOR": "South Korea", "S19": "Taiwan*",
                  "CHN": "China (re-imports)"}
+# Chinese equipment makers, largest first, and foreign equipment makers.
+MAKERS = {"CO_NAURA": "NAURA", "CO_AMEC": "AMEC", "CO_ACMR_SH": "ACM Research (Shanghai)",
+          "CO_PIOTECH": "Piotech", "CO_HWATSING": "Hwatsing"}
+FOREIGN = {"CO_AMAT": "Applied Materials", "CO_LAM": "Lam Research", "CO_TEL": "Tokyo Electron",
+           "CO_KLA": "KLA", "CO_ASML": "ASML"}
+FOUNDRIES = {"CO_SMIC": "SMIC", "CO_HUAHONG": "Hua Hong"}
+DESIGN_SOFTWARE = {"CO_CADENCE": "Cadence (United States)", "CO_SYNOPSYS": "Synopsys (United States)",
+                   "CO_EMPYREAN": "Empyrean (China)"}
+CAPACITY = {"fab_capacity_share_logic_28": "Logic chips, 28 nm and above (legacy)",
+            "fab_capacity_share_nand": "NAND flash memory",
+            "fab_capacity_share_dram": "DRAM memory",
+            "fab_capacity_share_logic_10_22": "Logic chips, 10–22 nm",
+            "fab_capacity_share_logic_10": "Logic chips, below 10 nm"}
 
 
 class _Reader:
@@ -51,32 +55,40 @@ class _Reader:
 
     def __init__(self, store: Store, preview: bool):
         self.store = store
-        self.view = "current_observations" if preview else "publishable_observations"
+        self.preview = preview
         self.used: dict[str, dict] = {}
 
-    def _rows(self, condition: str, params: list) -> list[dict]:
-        rows = self.store.query(
+    def rows(self, condition: str, params: list, entity: str = "CHN",
+             period: str = r"\d{4}") -> list[dict]:
+        """Matching observations. An unchecked one stops the build; a flagged one is left out."""
+        found = self.store.query(
             "SELECT o.*, s.name_en AS source_name, d.title_original AS document_title "
-            f"FROM {self.view} o JOIN sources s USING (source_id) JOIN documents d USING (document_id) "
-            f"WHERE entity_id = 'CHN' AND length(period) = 4 AND {condition} "
-            "ORDER BY period, product_code", params)
-        self.used |= {r["observation_id"]: r for r in rows}
-        return rows
+            "FROM current_observations o JOIN sources s USING (source_id) "
+            "JOIN documents d USING (document_id) "
+            f"WHERE entity_id = ? AND regexp_full_match(period, ?) AND {condition} "
+            "ORDER BY period, product_code", [entity, period, *params])
+        if not self.preview:
+            if waiting := [r["period"] for r in found if r["verification_status"] == "unverified"]:
+                raise ValueError(f"{entity} {params}: not yet verified for {sorted(set(waiting))}")
+            found = [r for r in found
+                     if r["verification_status"] in ("source_checked", "corroborated")]
+        self.used |= {r["observation_id"]: r for r in found}
+        return found
 
-    def series(self, variable: str, product: str | None = None,
-               partner: str | None = None) -> dict[int, dict]:
-        return {r["reporting_year"]: r for r in self._rows(
+    def series(self, variable: str, product: str | None = None, partner: str | None = None,
+               entity: str = "CHN") -> dict[int, dict]:
+        return {r["reporting_year"]: r for r in self.rows(
             "variable_id = ? AND product_code IS NOT DISTINCT FROM ? "
-            "AND counterparty_id IS NOT DISTINCT FROM ?", [variable, product, partner])}
+            "AND counterparty_id IS NOT DISTINCT FROM ?", [variable, product, partner], entity)}
 
-    def imports_from(self, partner: str, product: str) -> dict[int, Decimal]:
+    def imports_from(self, partner: str, product: str) -> dict[int, list[dict]]:
         """Imports from one partner. The source is read by subheading, so a heading is a sum."""
-        totals: dict[int, Decimal] = {}
-        for r in self._rows(
+        found: dict[int, list[dict]] = {}
+        for r in self.rows(
                 "variable_id = 'trade_import_value' AND counterparty_id = ? "
                 "AND starts_with(product_code, ?) AND length(product_code) = 6", [partner, product]):
-            totals[r["reporting_year"]] = totals.get(r["reporting_year"], Decimal(0)) + r["value"]
-        return totals
+            found.setdefault(r["reporting_year"], []).append(r)
+        return found
 
 
 def _require_complete(name: str, series: dict[int, dict], last: int) -> None:
@@ -84,65 +96,232 @@ def _require_complete(name: str, series: dict[int, dict], last: int) -> None:
         raise ValueError(f"{name}: no verified figure for {missing}")
 
 
+def _line(name: str, rows: dict[int, dict | list[dict]], scale: int = 1,
+          base: dict[int, dict] | None = None, percent_of: dict[int, dict] | None = None) -> dict:
+    """One series over all years: values, None where nothing was found, and the source links.
+
+    ``base`` turns values into an index (first year = 100) and ``percent_of`` into shares.
+    """
+    values, links = [], []
+    for year in YEARS:
+        found = rows.get(year)
+        found = found if isinstance(found, list) else [found] if found else []
+        if not found:
+            values.append(None)
+            links.append(None)
+            continue
+        value = sum((r["value"] for r in found), Decimal(0))
+        if percent_of:
+            value = value / percent_of[year]["value"] * 100
+        elif base:
+            value = value / base[FIRST]["value"] * 100
+        values.append(float(value / scale))
+        links.append({"url": found[0]["source_url"], "published": found[0]["publication_date"]})
+    return {"name": name, "values": values, "links": links}
+
+
+def _latest(line: dict) -> dict:
+    """The first and last figures of a series, with their years."""
+    known = [(y, v, k) for y, v, k in zip(YEARS, line["values"], line["links"], strict=True)
+             if v is not None]
+    if not known:
+        raise ValueError(f"{line['name']}: no verified figure")
+    return {"first_year": known[0][0], "first": known[0][1],
+            "year": known[-1][0], "value": known[-1][1], "url": known[-1][2]["url"]}
+
+
+def _chart(kind: str, title: str, lines: list[dict], unit: str = "", places: int = 1,
+           top: float | None = None) -> dict:
+    """What the browser needs to draw a chart, with a round scale."""
+    columns = list(zip(*(line["values"] for line in lines), strict=True))
+    top = top or max(sum(v or 0 for v in c) if kind == "stack" else max(v or 0 for v in c)
+                     for c in columns)
+    size = 10 ** math.floor(math.log10(top / 4))
+    step = next(size * n for n in (1, 2, 2.5, 5, 10) if size * n * 5 >= top)
+    return {"kind": kind, "title": title, "unit": unit, "places": places, "step": step,
+            "max": step * math.ceil(top / step),
+            "series": [{k: line[k] for k in ("name", "values")} for line in lines]}
+
+
+def _total(lines: list[dict]) -> dict:
+    """The sum of several series in the years for which all of them have a figure."""
+    values = [None if None in c else sum(c)
+              for c in zip(*(line["values"] for line in lines), strict=True)]
+    return {"name": "Total", "values": values, "links": [None if v is None else {"url": ""}
+                                                       for v in values]}
+
+
+def _tokyo_electron(read: _Reader) -> dict[int, dict]:
+    """China's share of Tokyo Electron's equipment sales, calculated for each fiscal year.
+
+    Until fiscal 2023 the company printed annual sales of its equipment segment by region.
+    Since then it has one segment and prints sales by region for each quarter.
+    """
+    entity = "CO_TEL"
+    annual = read.series("revenue_from_china_jpy", entity=entity)
+    segment = read.series("equipment_segment_sales_jpy", entity=entity)
+    whole = read.series("revenue_jpy", entity=entity)
+    quarters: dict[int, list[dict]] = {}
+    for r in read.rows("variable_id = ?", ["revenue_from_china_jpy"], entity, r"\d{4}-Q[1-4]"):
+        quarters.setdefault(r["reporting_year"], []).append(r)
+    result = {}
+    for year in YEARS:
+        if year in annual and year in segment:
+            china, total, row = annual[year]["value"], segment[year]["value"], annual[year]
+        elif len(quarters.get(year, [])) == 4 and year in whole:
+            row = quarters[year][0]
+            china, total = sum(r["value"] for r in quarters[year]), whole[year]["value"]
+        else:
+            continue
+        result[year] = {"china": row | {"value": china}, "share": row | {"value": china / total * 100}}
+    return result
+
+
 def collect(store: Store, preview: bool = False) -> dict:
     """Everything the page shows, with the observations behind it."""
     read = _Reader(store, preview)
+
+    # Trade and output: complete series, so a gap is an error.
     output = read.series("ic_output")
     imports = read.series("trade_import_value", CHIPS, "WLD")
     exports = read.series("trade_export_value", CHIPS, "WLD")
-    equipment = read.series("trade_import_value", FAB_EQUIPMENT, "WLD")
-    latest = max(equipment)
+    machines = read.series("trade_import_value", FAB_EQUIPMENT, "WLD")
+    memory = read.series("trade_import_value", MEMORY, "WLD")
+    memory_exports = read.series("trade_export_value", MEMORY, "WLD")
+    latest = max(machines)
     for name, series in [("ic_output", output), ("chip imports", imports),
-                         ("chip exports", exports), ("equipment imports", equipment)]:
+                         ("chip exports", exports), ("equipment imports", machines),
+                         ("memory imports", memory), ("memory exports", memory_exports)]:
         _require_complete(name, series, latest)
-    years = list(range(FIRST, latest + 1))
 
-    def values(series: dict[int, dict], scale: int) -> list[float]:
-        return [float(series[y]["value"] / scale) for y in years]
+    def partners(product: str, world: dict[int, dict]) -> list[dict]:
+        # A year without a row means that the source records no trade, not zero trade.
+        return [_line(PARTNER_NAMES[code], read.imports_from(code, product), percent_of=world)
+                for code in PARTNERS[product]]
 
-    def index(series: dict[int, dict]) -> list[float]:
-        return [float(series[y]["value"] / series[FIRST]["value"] * 100) for y in years]
+    lines = {
+        "index": [_line("Machine imports", machines, base=machines),
+                  _line("Chip output", output, base=output)],
+        "origin_machines": partners(FAB_EQUIPMENT, machines),
+        "origin_chips": partners(CHIPS, imports),
+        "origin_memory": partners(MEMORY, memory),
+        "trade": [_line("Imports", imports, 10**9), _line("Exports", exports, 10**9)],
+        "memory": [_line("Imports", memory, 10**9), _line("Exports", memory_exports, 10**9)],
+        "machines": [_line("Imports", machines, 10**9)],
+        "output": [_line("Output", output, 10**9)],
+        "node": [_line("SMIC", read.series("node_revenue_share_28nm", entity="CO_SMIC"))],
+        "capacity": [_line(name, read.series("wafer_capacity", entity=code), 1000)
+                     for code, name in FOUNDRIES.items()],
+        "utilisation": [_line(name, read.series("capacity_utilisation", entity=code))
+                        for code, name in FOUNDRIES.items()],
+        "world_capacity": [_line("Mainland China", read.series("fab_capacity_share"))],
+        "demand": [_line("Purchases", read.series("equipment_sales"), 10**9)],
+        "revenue": [_line(name, read.series("revenue", entity=code), 10**9)
+                    for code, name in MAKERS.items()],
+        "research": [_line(name, read.series("rnd_expenditure", entity=code), 10**9)
+                     for code, name in MAKERS.items()],
+    }
+    tokyo = _tokyo_electron(read)
+    lines["foreign"] = [
+        _line(name, {y: v["share"] for y, v in tokyo.items()} if code == "CO_TEL"
+              else read.series("revenue_from_china_share", entity=code))
+        for code, name in FOREIGN.items()]
+    lines["foreign_sales"] = [
+        _line(f"{FOREIGN[code]}, {unit}", {y: v["china"] for y, v in tokyo.items()}
+              if code == "CO_TEL" else read.series("revenue_from_china_usd", entity=code), 10**9)
+        for code, unit in [("CO_AMAT", "US$ billion"), ("CO_LAM", "US$ billion"),
+                           ("CO_TEL", "¥ billion"), ("CO_KLA", "US$ billion")]]
+    for name, group in lines.items():
+        for line in group:
+            if name != "foreign_sales":
+                _latest(line)  # Stops the build if a series is empty.
 
-    def shares(product: str, world: dict[int, dict]) -> list[dict]:
-        result = []
-        for code in PARTNERS[product]:
-            partner = read.imports_from(code, product)
-            # A year without a row means that the source records no trade, not zero trade.
-            result.append({"code": code, "name": PARTNER_NAMES[code], "values": [
-                float(partner[y] / world[y]["value"] * 100) if y in partner else None
-                for y in years]})
-        return result
+    totals = {k: _total(lines[k]) for k in ("revenue", "research")}
+    both = [y for y, a, b in zip(YEARS, totals["revenue"]["values"], totals["research"]["values"],
+                                 strict=True) if a and b]
+    intensity = {y: totals["research"]["values"][y - FIRST] / totals["revenue"]["values"][y - FIRST]
+                 * 100 for y in both}
+    dram = read.rows("variable_id = 'dram_market_share'", [], "CO_CXMT", r"\d{4}-Q[1-4]")
+    if not dram:
+        raise ValueError("dram_market_share: no verified figure")
 
-    events = store.query(
-        "SELECT * FROM policy_events" + ("" if preview else " WHERE checked_by IS NOT NULL")
-        + " ORDER BY event_date")
+    def bar(name: str, row: dict) -> dict:
+        return {"name": name, "value": float(row["value"]), "url": row["source_url"],
+                "year": row["reporting_year"]}
+
+    unchecked = "" if preview else " WHERE checked_by IS NOT NULL"
+    events = store.query(f"SELECT * FROM policy_events{unchecked} ORDER BY event_date")
     for event in events:
         event["track_name"] = TRACKS[event["track"]]
-        event["phase"] = next(p["id"] for p in PHASES
-                              if p["start"] <= event["event_date"].year <= p["end"])
+        event["period"] = next(f"{a}–{b}" for a, b in PERIODS
+                               if a <= event["event_date"].year <= b)
+    barriers = store.query(
+        "SELECT b.*, d.source_url, d.title_original, d.publication_date FROM substitution_barriers b "
+        f"JOIN documents d USING (document_id){unchecked} ORDER BY position")
 
-    counts = store.query(
-        "SELECT count(*) FILTER (verification_status IN ('source_checked', 'corroborated')) AS verified, "
-        "count(*) FILTER (verification_status = 'flagged') AS flagged, "
-        "count(DISTINCT document_id) FILTER (verification_status IN ('source_checked', "
-        "'corroborated')) AS documents FROM current_observations")[0]
+    charts = {
+        "index": _chart("line", "Index of chip output and of chipmaking machine imports",
+                        lines["index"], places=0),
+        "trade": _chart("line", "China’s imports and exports of integrated circuits",
+                        lines["trade"], " billion"),
+        "memory": _chart("line", "China’s imports and exports of memory chips",
+                         lines["memory"], " billion"),
+        "machines": _chart("bar", "China’s imports of chipmaking machines", lines["machines"],
+                           " billion"),
+        "output": _chart("bar", "Integrated circuits produced in China", lines["output"], " billion"),
+        "node": _chart("bar", "SMIC’s revenue from 28 nm and below", lines["node"], "%"),
+        "capacity": _chart("line", "Wafer capacity of SMIC and Hua Hong", lines["capacity"],
+                           " thousand", places=0),
+        "demand": _chart("bar", "Purchases of chipmaking equipment in China", lines["demand"],
+                         " billion"),
+        "revenue": _chart("stack", "Revenue of five Chinese equipment makers", lines["revenue"],
+                          " billion", places=2),
+        "research": _chart("line", "R&D spending", lines["research"], " billion", places=2),
+        # The basis of Tokyo Electron's share changes after fiscal 2023, so its line is cut there.
+        "foreign": _chart("line", "China’s share of sales in per cent", lines["foreign"], "%")
+                   | {"breaks": {FOREIGN["CO_TEL"]: 2024}},
+        **{k: _chart("line", "Share of imports in per cent", lines[k], "%", top=40)
+           for k in ("origin_machines", "origin_chips", "origin_memory")},
+    }
     return {
-        "preview": preview, "years": years, "latest": latest,
-        "output": values(output, 10**9),
-        "imports": values(imports, 10**9), "exports": values(exports, 10**9),
-        "equipment": values(equipment, 10**9),
-        "output_index": index(output), "equipment_index": index(equipment),
-        "shares": {"equipment": shares(FAB_EQUIPMENT, equipment), "chips": shares(CHIPS, imports)},
+        "preview": preview, "latest": latest, "lines": lines, "charts": charts,
+        "last": {k: _latest(v[0]) for k, v in lines.items() if k != "foreign_sales"}
+                | {"exports": _latest(lines["trade"][1]),
+                   "memory_exports": _latest(lines["memory"][1]),
+                   "revenue_total": _latest(totals["revenue"]),
+                   "research_total": _latest(totals["research"]),
+                   "foreign_all": {code: _latest(line) for code, line in
+                                   zip(FOREIGN, lines["foreign"], strict=True)}},
+        "totals": totals, "intensity": intensity,
+        "world_capacity": [bar(str(y), r) | {"basis": r["basis"]}
+                           for y, r in read.series("fab_capacity_share").items()],
+        "technology": [bar(name, r) for variable, name in CAPACITY.items()
+                       for r in read.series(variable).values()],
+        "software": [bar(name, r) for code, name in DESIGN_SOFTWARE.items()
+                     for r in read.series("eda_market_share", partner="CHN", entity=code).values()],
+        "localisation": [bar(str(y), r) for y, r in read.series("equipment_localisation").items()],
+        "dram": bar("CXMT", dram[-1]) | {"period": dram[-1]["period"]},
+        "units": _units(read),
         "implied_base": _implied_bases(output), "chained_output": _chained_growth(output),
-        "sources": {"output": _links(output), "imports": _links(imports),
-                    "exports": _links(exports), "equipment": _links(equipment)},
-        "events": events, "counts": counts, "used": list(read.used.values()),
+        "published": imports[latest]["publication_date"],
+        "events": events, "barriers": barriers, "used": list(read.used.values()),
     }
 
 
-def _links(series: dict[int, dict]) -> dict[int, dict]:
-    return {y: {"url": r["source_url"], "published": r["publication_date"]}
-            for y, r in series.items()}
+def _units(read: _Reader) -> dict:
+    """Machines, or process chambers, produced and sold by each Chinese equipment maker."""
+    makers = []
+    for code, name in MAKERS.items():
+        for kind, label in (("units", "machines"), ("chambers", "process chambers")):
+            made = read.series(f"equipment_{kind}_produced", entity=code)
+            sold = read.series(f"equipment_{kind}_sold", entity=code)
+            if made:
+                makers.append({"name": name, "unit": label, "made": made, "sold": sold})
+    if not makers:
+        raise ValueError("equipment_units_produced: no verified figure")
+    first = min(min(m["made"]) for m in makers)
+    last = max(max(m["made"]) for m in makers)
+    return {"makers": makers, "years": list(range(first, last + 1))}
 
 
 def _growth(row: dict) -> Decimal:
@@ -187,29 +366,36 @@ def build(store: Store, preview: bool = False) -> Path:
                      "title_en", "title_original", "summary", "segments", "page_url", "locator",
                      "checked_by"]
     _write_csv(docs / "data" / "policy-milestones.csv", event_columns, page["events"])
+    barrier_columns = ["barrier_id", "area", "title_en", "summary", "quote_original",
+                       "title_original", "source_url", "publication_date", "locator", "checked_by"]
+    _write_csv(docs / "data" / "barriers.csv", barrier_columns, page["barriers"])
 
-    chart_keys = ["years", "output", "imports", "exports", "output_index", "equipment_index",
-                  "shares"]
     # "<" is escaped so that no value can close the script element.
-    chart_data = json.dumps({k: page[k] for k in chart_keys} | {"last": LAST, "phases": [
-        {k: p[k] for k in ("numeral", "start", "end")} for p in PHASES]},
-        ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    chart_data = json.dumps({"years": YEARS, "charts": page["charts"]}, ensure_ascii=False,
+                            separators=(",", ":")).replace("<", "\\u003c")
 
     env = Environment(loader=FileSystemLoader(store.root / "site"), autoescape=True,
                       undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     env.filters["num"] = _one_decimal
+    env.filters["decimals"] = lambda v, places: f"{_rounded(v, places):,}"
+    env.filters["short"] = lambda v: _one_decimal(v).removesuffix(".0")
+    env.filters["whole"] = lambda v: f"{_rounded(v, 0):,}"
     env.filters["day"] = lambda d: f"{d.day} {d:%B %Y}"
     html = env.get_template("index.html.j2").render(
-        **page, phases=PHASES, tracks=TRACKS, chart_data=chart_data,
-        all_years=list(range(FIRST, LAST + 1)))
+        **page, tracks=TRACKS, chart_data=chart_data, all_years=YEARS,
+        periods=[f"{a}–{b}" for a, b in PERIODS])
     target = docs / "index.html"
     target.write_text(html, encoding="utf-8")
     return target
 
 
+def _rounded(value: float, places: int) -> Decimal:
+    """Round halves up, as the browser does, so the text and the charts agree."""
+    return Decimal(repr(value)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
+
+
 def _one_decimal(value: float) -> str:
-    """Round half up, as browsers do, so that the text and the charts agree."""
-    return f"{Decimal(repr(value)).quantize(Decimal('0.1'), ROUND_HALF_UP):,}"
+    return f"{_rounded(value, 1):,}"
 
 
 def _write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:

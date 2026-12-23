@@ -60,7 +60,7 @@ The auditor (`data-verification`) has read-only access. It writes its results to
 - `corroborated`: an independent source gives a consistent figure for the same thing.
 - `flagged` or `rejected`: explain why in the note. Verification never alters the observation.
 
-Policy milestones follow the same rule: `policy_events.csv` is edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
+Policy milestones and barriers to substitution follow the same rule: `policy_events.csv` and `substitution_barriers.csv` are edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
 
 Run `csemi audit` after each batch. Resolve every error before committing; explain or resolve each warning.
 
@@ -78,6 +78,7 @@ discover → fetch and archive → extract → normalise → validate → verify
 | `src/chinasemicon/sql/schema.sql` | Tables, constraints and views |
 | `src/chinasemicon/` | `store` (loading and saving), `pipeline` (provenance), `units`, `audit`, `extractors/`, `pdf`, `cli` |
 | `data/tables/policy_events.csv` | Policy milestones, each with its archived document |
+| `data/tables/substitution_barriers.csv` | Barriers to replacing foreign technology, each with its archived document |
 | `site/index.html.j2` | Homepage template and text |
 | `docs/` | The website. `index.html` and `data/` are generated; `assets/` is edited by hand |
 | `.claude/skills/`, `.claude/agents/` | Research skills and subagents |

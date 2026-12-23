@@ -177,6 +177,23 @@ CREATE TABLE policy_events (
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 
+-- Barriers to replacing foreign technology: edited and checked in the same way as milestones.
+
+CREATE TABLE substitution_barriers (
+    barrier_id     VARCHAR PRIMARY KEY,
+    position       INTEGER NOT NULL UNIQUE,
+    area           VARCHAR NOT NULL,
+    title_en       VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Views
 
 CREATE VIEW current_observations AS

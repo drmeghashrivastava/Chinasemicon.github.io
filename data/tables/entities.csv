@@ -305,3 +305,6 @@ CO_KLA,company,KLA,科磊,KLAC,equipment_foreign,https://data.sec.gov/submission
 CO_TEL,company,Tokyo Electron,东京电子,,equipment_foreign,,Reports in JPY; fiscal year ends in March. Confirm the stock code and source before collecting
 CO_ACMR,company,"ACM Research, Inc.",,ACMR,equipment,https://data.sec.gov/submissions/CIK0001680062.json,Name and ticker from SEC EDGAR; annual report is Form 10-K. US parent of ACM Research (Shanghai); do not add the two together
 CO_YMTC,company,Yangtze Memory Technologies,长江存储,,memory,,"No listing found on CNINFO on 2026-12-22, so no routine annual filings; confirm status before collecting"
+CO_SYNOPSYS,company,Synopsys,新思科技,,design software,,
+CO_CADENCE,company,Cadence Design Systems,楷登电子,,design software,,
+CO_EMPYREAN,company,Empyrean Technology,华大九天,301269.SZ,design software,,

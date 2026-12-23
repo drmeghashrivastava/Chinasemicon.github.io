@@ -27,3 +27,6 @@ cac,Cyberspace Administration of China,国家互联网信息办公室,1,https://
 mof,Ministry of Finance of China,财政部,1,https://www.mof.gov.cn/,web,zh,ok,2026-12-22,Fund announcements. Some pages repeat Xinhua reports; say so in the locator.
 meti,"Ministry of Economy, Trade and Industry of Japan",日本经济产业省,1,https://www.meti.go.jp/english/,web,en/ja,ok,2026-12-22,Export control announcements and white papers. English texts are provisional translations.
 staatscourant,Government Gazette of the Netherlands,荷兰政府公报,1,https://zoek.officielebekendmakingen.nl/,web,nl,ok,2026-12-22,Dutch regulations
+kla_ir,KLA investor relations,,1,https://ir.kla.com/,web,en,ok,2026-12-23,The company's own copies of its annual reports filed with the SEC.
+tel_ir,Tokyo Electron investor relations,东京电子投资者关系,2,https://www.tel.com/ir/,web,en,ok,2026-12-23,"Year-end financial statements and results-briefing transcripts, in English."
+asml_ir,ASML annual reports,阿斯麦年度报告,2,https://ourbrand.asml.com/,web,en,partial,2026-12-23,Only the 2024 and 2025 strategic report sections print the share of sales in China as text. Earlier Form 20-F filings could not be opened from this environment.

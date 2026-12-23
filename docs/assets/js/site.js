@@ -25,20 +25,27 @@
     return value.toLocaleString('en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
   }
 
-  // One chart. Options: series [{name, values, colour}], max, step, unit (text after a value),
-  // bars, compact (small multiple), dark (on burgundy), labels.
+  // A figure with its unit. Shares printed as whole numbers keep no decimal.
+  function reading(value, chart) {
+    return chart.unit === '%' ? value.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '%' : format(value, chart.places) + chart.unit;
+  }
+
+  // One chart. Options: kind (line, bar or stack), series [{name, values, colour}], max, step,
+  // places and unit (for the tooltip), first and last year, compact (small multiple), dark (on
+  // burgundy), complete (first year in which a stack has every part).
   function draw(box, o) {
     box.replaceChildren();
     var W = box.clientWidth, H = box.clientHeight;
     if (!W || !H) return;
-    var years = data.years, last = o.compact ? years[years.length - 1] : data.last;
-    var span = last - years[0];
+    var years = data.years.filter(function (year) { return year <= o.last; });
+    var bars = o.kind !== 'line', count = years.length, last = years[count - 1], span = count - 1;
     var m = o.compact ? { t: 10, r: 8, b: 20, l: 26 } : { t: 22, r: 12, b: 26, l: o.max >= 1000 ? 44 : 34 };
-    var slot = (W - m.l - m.r) / (o.bars ? span + 1 : span);
-    var x = function (year) { return m.l + (year - years[0]) * slot + (o.bars ? slot / 2 : 0); };
+    var slot = (W - m.l - m.r) / (bars ? count : span);
+    var x = function (year) { return m.l + (year - years[0]) * slot + (bars ? slot / 2 : 0); };
     var y = function (v) { return H - m.b - v / o.max * (H - m.t - m.b); };
     var grid = o.dark ? 'rgba(248,243,236,.2)' : colour('--rule');
-    var surface = o.dark ? colour('--burgundy') : colour('--ivory');
+    var surface = o.dark ? colour('--burgundy') : getComputedStyle(box.closest('section')).backgroundColor;
+    if (surface === 'rgba(0, 0, 0, 0)') surface = colour('--ivory');
     var s = svg(box, 'svg', { viewBox: '0 0 ' + W + ' ' + H, tabindex: 0, role: 'img',
       'aria-label': o.title + '. Use the left and right arrow keys to read each year. The same figures are in the table below.' });
 
@@ -51,42 +58,60 @@
     for (var year = years[0]; year <= last; year += every) {
       svg(s, 'text', { x: x(year), y: H - 6, 'text-anchor': o.compact ? (year === last ? 'end' : 'start') : 'middle' }, year);
     }
-    // The start of phases II and III.
-    if (!o.compact) data.phases.forEach(function (p, i) {
-      var px = o.bars ? x(p.start) - slot / 2 : x(p.start);
-      if (i) svg(s, 'line', { x1: px, x2: px, y1: 14, y2: H - m.b, stroke: o.dark ? 'rgba(248,243,236,.38)' : colour('--rule-strong') });
-      svg(s, 'text', { x: px + (i ? 6 : 2), y: 11 }, 'Phase ' + p.numeral);
-    });
+
+    // Years without any figure are marked, each bar on its own and each gap in a line once.
+    var empty = years.map(function (_, i) { return o.series.every(function (series) { return series.values[i] === null; }); });
+    if (!o.compact) for (var from = 0; from < count; from++) {
+      if (!empty[from]) continue;
+      var to = from;
+      while (!bars && empty[to + 1]) to++;
+      var middle = (x(years[from]) + x(years[to])) / 2 + (bars ? 4 : to === span ? -4 : 4);
+      svg(s, 'text', { transform: 'translate(' + middle + ' ' + (H - m.b - 8) + ') rotate(-90)' }, 'Data unavailable');
+      from = to;
+    }
 
     var marks = [];
-    if (o.bars) {
-      var width = Math.min(24, slot - 4), values = o.series[0].values;
+    function bar(yr, bottom, value, fill, round) {
+      var width = Math.min(24, slot - 4), left = x(yr) - width / 2, top = y(bottom + value), base = y(bottom);
+      var r = round ? Math.min(4, base - top) : 0;
+      return svg(s, 'path', { fill: fill,
+        d: 'M' + left + ' ' + base + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (width - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + base + 'z' });
+    }
+    function total(i) { return o.series.reduce(function (sum, series) { return sum + (series.values[i] || 0); }, 0); }
+    if (bars) {
+      var known = years.map(function (_, i) { return i; }).filter(function (i) { return !empty[i]; });
+      var labelled = [o.complete ? o.complete - years[0] : known[0], known[known.length - 1]];
       years.forEach(function (yr, i) {
-        var top = y(values[i]), left = x(yr) - width / 2, base = y(0), r = Math.min(4, base - top);
-        marks[i] = svg(s, 'path', { fill: o.series[0].colour,
-          d: 'M' + left + ' ' + base + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (width - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + base + 'z' });
-        if (i === 0 || i === years.length - 1) svg(s, 'text', { x: x(yr), y: top - 7, 'text-anchor': 'middle', 'class': 'label' }, format(values[i], 1));
+        if (empty[i]) return;
+        var group = svg(s, 'g', {}), bottom = 0, parts = o.series.filter(function (series) { return series.values[i]; });
+        parts.forEach(function (series, n) {
+          group.appendChild(bar(yr, bottom, series.values[i], series.colour, n === parts.length - 1));
+          bottom += series.values[i];
+          // A thin line in the background colour separates the parts of a stack.
+          if (n < parts.length - 1) svg(group, 'line', { x1: x(yr) - 13, x2: x(yr) + 13, y1: y(bottom), y2: y(bottom), stroke: surface, 'stroke-width': 1.5 });
+        });
+        marks[i] = group;
+        if (labelled.indexOf(i) >= 0) svg(s, 'text', { x: x(yr), y: y(bottom) - 7, 'text-anchor': 'middle', 'class': 'label' }, format(total(i), 1));
       });
     } else {
       o.series.forEach(function (series) {
-        var path = '', open = false;
-        series.values.forEach(function (value, i) {
+        var path = '', open = false, end = -1;
+        series.values.slice(0, count).forEach(function (value, i) {
           if (value === null) { open = false; return; }
+          if (years[i] === (o.breaks || {})[series.name]) open = false;
           path += (open ? 'L' : 'M') + x(years[i]).toFixed(1) + ' ' + y(value).toFixed(1);
+          // A figure with no neighbour would otherwise be invisible.
+          if (!open && (i === span || series.values[i + 1] === null)) svg(s, 'circle', { cx: x(years[i]), cy: y(value), r: 3, fill: series.colour });
           open = true;
+          end = i;
         });
         svg(s, 'path', { d: path, fill: 'none', stroke: series.colour, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
-        var end = series.values.length - 1, ex = x(years[end]), ey = y(series.values[end]);
-        svg(s, 'circle', { cx: ex, cy: ey, r: 4.5, fill: series.colour, stroke: surface, 'stroke-width': 2 });
+        svg(s, 'circle', { cx: x(years[end]), cy: y(series.values[end]), r: 4.5, fill: series.colour, stroke: surface, 'stroke-width': 2 });
         if (!o.compact) {
           var at = series.labelYear - years[0];
           svg(s, 'text', { x: x(series.labelYear), y: y(series.values[at]) + series.labelShift, 'text-anchor': series.labelAnchor || 'end', 'class': 'label', stroke: surface }, series.name);
         }
       });
-    }
-    if (last > years[years.length - 1]) {
-      var gap = o.bars ? x(last) : x(last) + 3;
-      svg(s, 'text', { transform: 'translate(' + gap + ' ' + (H - m.b - 8) + ') rotate(-90)' }, 'Data unavailable');
     }
 
     var hair = svg(s, 'line', { y1: m.t - 4, y2: H - m.b, stroke: o.dark ? colour('--gold-lt') : colour('--burgundy'), visibility: 'hidden' });
@@ -94,19 +119,24 @@
     tip.hidden = true;
     var current = -1;
     function show(i) {
-      current = Math.max(0, Math.min(years.length - 1, i));
+      current = Math.max(0, Math.min(count - 1, i));
       tip.replaceChildren();
       element(tip, 'b', '', years[current]);
       o.series.forEach(function (series) {
         var row = element(tip, 'span');
         if (o.series.length > 1) element(row, 'i').style.background = series.tipColour || series.colour;
         var value = series.values[current];
-        element(row, 'strong', '', value === null ? 'Data unavailable' : format(value, 1) + (o.unit || ''));
+        element(row, 'strong', '', value === null ? 'Data unavailable' : reading(value, o));
         if (!o.compact) row.appendChild(document.createTextNode(series.name));
       });
+      if (o.kind === 'stack' && years[current] >= o.complete) {
+        var sum = element(tip, 'span');
+        element(sum, 'strong', '', reading(total(current), o));
+        sum.appendChild(document.createTextNode('Total'));
+      }
       tip.hidden = false;
       var px = x(years[current]);
-      if (!o.bars) { hair.setAttribute('x1', px); hair.setAttribute('x2', px); hair.setAttribute('visibility', 'visible'); }
+      if (!bars) { hair.setAttribute('x1', px); hair.setAttribute('x2', px); hair.setAttribute('visibility', 'visible'); }
       marks.forEach(function (mark, j) { mark.setAttribute('opacity', j === current ? 1 : .55); });
       var left = px + 12 + tip.offsetWidth > box.clientWidth ? px - 12 - tip.offsetWidth : px + 12;
       tip.style.left = Math.max(-8, left) + 'px';
@@ -118,7 +148,7 @@
     }
     s.addEventListener('pointermove', function (e) {
       var px = e.clientX - s.getBoundingClientRect().left;
-      show(Math.round((px - m.l - (o.bars ? slot / 2 : 0)) / slot));
+      show(Math.round((px - m.l - (bars ? slot / 2 : 0)) / slot));
     });
     s.addEventListener('pointerleave', hide);
     s.addEventListener('blur', hide);
@@ -127,60 +157,78 @@
       var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      show(current < 0 ? (step > 0 ? 0 : years.length - 1) : current + step);
+      show(current < 0 ? (step > 0 ? 0 : count - 1) : current + step);
     });
   }
 
-  var ONE = colour('--series-1'), TWO = colour('--series-2');
-  var charts = {
-    index: { title: 'Index of chip output and of chipmaking machine imports', dark: true, max: 800, step: 200, series: [
-      { name: 'Machine imports', values: data.equipment_index, colour: colour('--gold-lt'), tipColour: TWO, labelYear: 2021, labelShift: -14 },
-      { name: 'Chip output', values: data.output_index, colour: colour('--ivory'), tipColour: ONE, labelYear: 2022, labelShift: 24, labelAnchor: 'start' }] },
-    trade: { title: 'China’s imports and exports of integrated circuits', max: 500, step: 100, series: [
-      { name: 'Imports', values: data.imports, colour: ONE, labelYear: 2020, labelShift: -14 },
-      { name: 'Exports', values: data.exports, colour: TWO, labelYear: 2020, labelShift: -14 }] },
-    output: { title: 'Integrated circuits produced in China', bars: true, max: 500, step: 100, unit: ' billion', series: [
-      { name: 'produced', values: data.output, colour: ONE }] }
+  var SERIES = [1, 2, 3, 4, 5].map(function (n) { return colour('--series-' + n); });
+  // Where each line's name is written, and the colours of the chart on burgundy.
+  var labels = {
+    index: [{ colour: colour('--gold-lt'), tipColour: SERIES[1], labelYear: 2021, labelShift: -14 },
+      { colour: colour('--ivory'), tipColour: SERIES[0], labelYear: 2022, labelShift: 24, labelAnchor: 'start' }],
+    trade: [{ labelYear: 2020, labelShift: -14 }, { labelYear: 2020, labelShift: -14 }],
+    memory: [{ labelYear: 2017, labelShift: -10 }, { labelYear: 2020, labelShift: 24, labelAnchor: 'start' }],
+    capacity: [{ labelYear: 2023, labelShift: -14 }, { labelYear: 2022, labelShift: 24, labelAnchor: 'start' }]
   };
+  function lastYear(series) {
+    return Math.max.apply(null, series.map(function (one) {
+      return data.years[one.values.reduce(function (found, value, i) { return value === null ? found : i; }, 0)];
+    }));
+  }
+  function options(name) {
+    var chart = data.charts[name];
+    return Object.assign({ dark: name === 'index', last: name === 'index' ? lastYear(chart.series) : data.years[data.years.length - 1],
+      complete: chart.kind === 'stack' ? data.years[data.years.findIndex(function (_, i) {
+        return chart.series.every(function (one) { return one.values[i] !== null; }); })] : 0 }, chart, {
+      series: chart.series.map(function (one, i) {
+        return Object.assign({ colour: SERIES[i] }, one, (labels[name] || [])[i]);
+      }) });
+  }
   function drawAll() {
-    document.querySelectorAll('.chart[data-chart]').forEach(function (box) { draw(box, charts[box.dataset.chart]); });
-    drawShares();
+    document.querySelectorAll('.chart[data-chart]').forEach(function (box) { draw(box, options(box.dataset.chart)); });
+    document.querySelectorAll('[data-multiples]').forEach(drawMultiples);
   }
 
-  // Shares by partner: one small chart each, all on the same scale.
-  var product = 'equipment';
-  var heading = {
-    equipment: [document.querySelector('[data-title-for]').textContent, document.querySelector('[data-unit-for]').textContent],
-    chips: ['Taiwan and South Korea remain the main recorded origins of imported chips',
-      'Share of China’s imports of integrated circuits (HS 8542), per cent of value, 2014–' + data.years[data.years.length - 1]]
-  };
-  function drawShares() {
-    var box = document.querySelector('[data-chart="shares"]');
+  // One small chart for each country or company, all on the same scale.
+  function drawMultiples(box) {
+    var chart = data.charts[box.dataset.multiples], last = lastYear(chart.series);
     box.replaceChildren();
-    document.querySelector('[data-title-for]').textContent = heading[product][0];
-    document.querySelector('[data-unit-for]').textContent = heading[product][1];
-    data.shares[product].forEach(function (partner) {
+    chart.series.forEach(function (one) {
+      var known = data.years.filter(function (_, i) { return one.values[i] !== null; });
+      var at = function (year) { return reading(one.values[year - data.years[0]], chart); };
       var cell = element(box, 'div');
-      element(cell, 'p', 'multiples__name', partner.name);
-      element(cell, 'p', 'multiples__change', format(partner.values[0], 1) + '% to ' + format(partner.values[partner.values.length - 1], 1) + '%');
-      draw(element(cell, 'div', 'multiples__plot'), { title: partner.name + ', share of imports in per cent', compact: true,
-        max: 40, step: 20, unit: '%', series: [{ name: partner.name, values: partner.values, colour: ONE }] });
+      element(cell, 'p', 'multiples__name', one.name);
+      element(cell, 'p', 'multiples__change', known[0] + ': ' + at(known[0]));
+      element(cell, 'p', 'multiples__change', known[known.length - 1] + ': ' + at(known[known.length - 1]));
+      draw(element(cell, 'div', 'multiples__plot'), Object.assign({}, chart, { title: one.name + ', ' + chart.title.toLowerCase(),
+        compact: true, last: last, step: chart.max / 2, series: [Object.assign({ colour: SERIES[0] }, one)] }));
     });
   }
   function press(buttons, active) {
     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === active)); });
   }
+  // The first panel can show the origin of machines, of all chips or of memory chips.
   var products = document.querySelectorAll('[data-product]');
+  var heading = document.querySelector('[data-title-for]'), unit = document.querySelector('[data-unit-for]');
+  products[0].dataset.title = heading.textContent;
+  products[0].dataset.unit = unit.textContent;
   products.forEach(function (b) {
-    b.addEventListener('click', function () { product = b.dataset.product; press(products, b); drawShares(); });
+    b.addEventListener('click', function () {
+      var box = document.querySelector('[data-switch]');
+      heading.textContent = b.dataset.title;
+      unit.textContent = b.dataset.unit;
+      box.dataset.multiples = b.dataset.product;
+      press(products, b);
+      drawMultiples(box);
+    });
   });
 
-  // Milestones: filter by phase, and open the one chosen in the year grid.
+  // Milestones: filter by year, and open the one chosen in the year grid.
   var filters = document.querySelectorAll('[data-filter]');
-  function filter(phase) {
-    filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === phase)); });
+  function filter(period) {
+    filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === period)); });
     document.querySelectorAll('.timeline__item').forEach(function (item) {
-      item.hidden = phase !== 'all' && item.dataset.phase !== phase;
+      item.hidden = period !== 'all' && item.dataset.period !== period;
     });
   }
   filters.forEach(function (b) { b.addEventListener('click', function () { filter(b.dataset.filter); }); });
