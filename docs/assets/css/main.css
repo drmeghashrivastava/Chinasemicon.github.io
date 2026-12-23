@@ -179,6 +179,18 @@ main:focus { outline: none; }
 .chart--hero .label { fill: var(--ivory); }
 .chart-note { margin-top: 1rem; font-size: .9375rem; line-height: 1.5; color: var(--slate); max-width: 78ch; }
 .chart-source { margin-top: .5rem; font-size: .9375rem; line-height: 1.5; }
+/* Interpretation of a figure, set apart from the data by its tint and its serif label */
+.reading { max-width: 41rem; margin-top: 1.25rem; padding: 1rem 1.2rem 1.1rem; background: var(--rose-tint); }
+.reading__label { font: italic 500 1.3rem/1.15 var(--serif); color: var(--burgundy); }
+.reading p:not(.reading__label) { margin-top: .35rem; font: 400 1.0625rem/1.55 var(--reading); max-width: 62ch; text-wrap: pretty; }
+.band--parchment .reading { background: var(--ivory); }
+.reading--dark { background: rgba(248, 243, 236, .09); }
+.reading--dark .reading__label { color: var(--gold-lt); }
+.reading--card { margin-top: 1rem; padding: .8rem 0 0; background: none; border-top: 1px solid var(--rose); }
+.reading--card p:not(.reading__label) { font-size: 1rem; line-height: 1.5; }
+.panel__text { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem clamp(2rem, 4vw, 3.5rem); align-items: start; }
+.panel__text .reading { margin-top: 0; }
+.panel__text .chart-note:first-child { margin-top: 0; }
 .multiples { margin-top: 1.75rem; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
 .multiples__name { font: 600 .9375rem/1.2 var(--ui); }
 .multiples__change { margin-top: .2rem; font: 500 .875rem/1.3 var(--ui); color: var(--slate); }
@@ -263,7 +275,7 @@ main:focus { outline: none; }
   .hero__years { font-size: clamp(2.2rem, 9vw, 4.5rem); }
   .about-text__inner { grid-template-columns: 1fr; }
   .showcase__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .evidence__pair, .barriers__item { grid-template-columns: 1fr; }
+  .evidence__pair, .barriers__item, .panel__text { grid-template-columns: 1fr; }
   .evidence__pair { gap: 3.5rem; }
   .matrix__years, .matrix__row { grid-template-columns: repeat(13, minmax(0, 1fr)); }
   .matrix__years span:first-child { display: none; }

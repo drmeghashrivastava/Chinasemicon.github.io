@@ -206,3 +206,35 @@ def test_build_writes_page_and_data(filled):
 def test_rounding_matches_the_browser():
     assert site._one_decimal(101.55) == "101.6"
     assert site._one_decimal(1234.0) == "1,234.0"
+
+
+def test_interpretation_notes_still_fit_the_data():
+    """The "What it means" notes put some quantities in words. If this fails after a data
+    update, rewrite the note concerned before publishing."""
+    with open_store(ROOT) as store:
+        page = site.collect(store)
+    lines = {k: {line["name"]: line["values"] for line in v} for k, v in page["lines"].items()}
+    end = page["latest"] - site.FIRST
+    trade, memory = lines["trade"], lines["memory"]
+    gap = [a - b for a, b in zip(trade["Imports"][:end + 1], trade["Exports"])]
+    memory_gap = [a - b for a, b in zip(memory["Imports"][:end + 1], memory["Exports"])]
+    assert gap[end] > gap[0] and memory_gap[end] < memory_gap[0]
+    assert 1.9 < trade["Imports"][end] / trade["Exports"][end] < 2.2
+    assert .25 < memory["Imports"][end] / trade["Imports"][end] < .33
+    machines = lines["origin_machines"]
+    assert machines["United States"][end] < machines["United States"][0] / 2
+    assert sorted(machines, key=lambda n: -machines[n][end])[:2] == ["Netherlands", "Japan"]
+    assert lines["origin_chips"]["Taiwan*"][end] + lines["origin_chips"]["South Korea"][end] > 50
+    for year in range(end + 1):
+        shares = {n: v[year] for n, v in lines["origin_memory"].items()}
+        assert max(shares, key=shares.get) == "South Korea"
+    for name, values in lines["foreign"].items():
+        known = [v for v in values[2024 - site.FIRST:] if v is not None]
+        assert known[-1] < known[0], name
+    assert lines["revenue"]["NAURA"][end] > page["totals"]["revenue"]["values"][end] / 2
+    pairs = []
+    for maker in page["units"]["makers"]:
+        made, sold = maker["made"], maker["sold"]
+        assert made[max(made)]["value"] > made[min(made)]["value"], maker["name"]
+        pairs += [made[y]["value"] > sold[y]["value"] for y in made]
+    assert sum(pairs) > len(pairs) / 2

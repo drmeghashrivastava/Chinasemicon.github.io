@@ -219,6 +219,7 @@
       unit.textContent = b.dataset.unit;
       box.dataset.multiples = b.dataset.product;
       press(products, b);
+      document.querySelectorAll('[data-reading]').forEach(function (note) { note.hidden = note.dataset.reading !== b.dataset.product; });
       drawMultiples(box);
     });
   });
