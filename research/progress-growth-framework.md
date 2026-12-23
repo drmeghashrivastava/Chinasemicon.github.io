@@ -1,6 +1,6 @@
 # Progress & Growth, 2014–2018: audit and indicator framework
 
-Status: **proposed, awaiting the researcher's approval.** No data have been collected for this page yet. Figures quoted below are leads seen while testing sources. They are not in the database and must not be cited from this document.
+Status: **on hold.** To be replaced by `policy-progress-framework.md` (2014–2022), if the researcher approves that framework. No data have been collected for this page yet. Figures quoted below are leads seen while testing sources. They are not in the database and must not be cited from this document.
 
 ## 1. Audit of the existing site and data
 
