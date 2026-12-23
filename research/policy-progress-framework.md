@@ -59,7 +59,10 @@ The page measures three things separately before connecting them.
 | YMTC prospectus (August 2026, application version) | On the Shanghai Stock Exchange site | Closes the largest gap in the earlier plan: YMTC's history |
 | CSIA, SEMI | Refuse access from here | Used only as quoted in filings, and labelled so |
 | MIIT | Refuses access from here | State Council copies used instead |
-| City governments, NDRC, OECD | Not allowed by this environment | Need the researcher's permission |
+| Beijing, Shanghai, Shenzhen, Wuhan and Wuxi governments, NDRC | Open, after the researcher allowed them | Local policies can be linked to original texts |
+| Nanjing government | Homepage opens; the policy itself not yet found | To be searched |
+| Chengdu and Hefei governments | Allowed, but the sites did not answer | Other official copies to be sought; otherwise shown as a gap |
+| OECD | Allowed, but shows a bot check, which is not bypassed | Its study of state support to chip firms (2019) can be used only if the researcher downloads and supplies it |
 
 ## 3. Database A: policy and investment
 
@@ -81,10 +84,10 @@ About 25 documents. "Archived" means already in the database. The document numbe
 | National | Import duty relief for the IC industry, 2021 | To be opened |
 | National | 14th Five-Year Plan, 2021 | Archived |
 | National | National Science and Technology Major Project for chip equipment and processes | Company filings that report grants from it |
-| Beijing | Software and IC policies, 2014 (No. 6) | Located |
-| Shanghai | IC and software policies for the new period, 2021 | Located |
-| Shenzhen | IC action plan 2019–2023, and IC measures, 2019 | Located |
-| Wuhan | IC policies, 2020 (No. 18) | Located |
+| Beijing | Software and IC policies, 2014 (No. 6) | Opens |
+| Shanghai | IC and software policies for the new period, 2021 | Opens |
+| Shenzhen | IC action plan 2019–2023, and IC measures, 2019 | Action plan opens; measures located |
+| Wuhan | IC policies, 2020 (No. 18) | Opens |
 | Wuxi | IC policy and fund, 2016–2017 | Located |
 | Nanjing | IC action plan, 2019 (No. 13) | Located |
 | Chengdu | IC project policies, 2018 (No. 47) | Named in an official note; text not found yet |
@@ -238,4 +241,4 @@ A record is published only after a different agent has reopened the source and c
 1. **Framework.** Approve the indicators, the 19 companies and the period rules, or name changes.
 2. **Big Fund I split by segment.** Recommended: leave out the media figures and show documented investments. Alternative: show them as well, labelled "reported by media, no official source found".
 3. **Firecrawl credits.** About 95 of the approved 100 are used. Listing the annual reports of the new companies would cost about 50 to 70. Recommended: raise the cap to 200. Without it, reports are found through ordinary search, which is slower and may miss some years.
-4. **Access to ten public websites:** Beijing, Shanghai, Shenzhen, Wuhan, Wuxi, Nanjing, Chengdu and Hefei city governments, the NDRC and the OECD. Without them, local policies cannot be linked to original texts.
+4. **OECD study.** Optional: download "Measuring distortions in international markets: The semiconductor value chain" (OECD Trade Policy Paper 234, 2019) in a browser and supply the file. It estimates state support to SMIC, Hua Hong, JCET and Tsinghua Unigroup for 2014–2018, and would be the only independent check on support to companies.
