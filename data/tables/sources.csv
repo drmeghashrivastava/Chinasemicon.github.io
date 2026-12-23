@@ -6,7 +6,7 @@ state_council,State Council of China,中国政府网,1,https://www.gov.cn/,web,z
 mofcom,Ministry of Commerce of China,商务部,1,https://www.mofcom.gov.cn/,web,zh,ok,2026-12-22,Export control announcements; also available through Firecrawl
 bis,US Bureau of Industry and Security,,1,https://www.bis.gov/,firecrawl,en,partial,2026-12-22,Direct access returned HTTP 503. Use the Federal Register for rule texts.
 federal_register,US Federal Register,,1,https://www.federalregister.gov/,api,en,ok,2026-12-22,Export control rules; API needs no key
-cninfo,CNINFO listed company disclosures,巨潮资讯网,1,https://www.cninfo.com.cn/,firecrawl,zh,ok,2026-12-22,"Find filings with Firecrawl, then fetch the PDF directly. Structured statements cover at most five fiscal years."
+cninfo,CNINFO listed company disclosures,巨潮资讯网,1,https://www.cninfo.com.cn/,web,zh,ok,2026-12-23,"The site’s own announcement search lists filings by company and date, and the PDFs open directly. Firecrawl is not needed."
 sse,Shanghai Stock Exchange,上海证券交易所,1,https://www.sse.com.cn/,web,zh,ok,2026-12-22,Includes STAR Market prospectuses
 szse,Shenzhen Stock Exchange,深圳证券交易所,1,https://www.szse.cn/,web,zh,ok,2026-12-22,One connection was reset before a successful attempt
 hkex,HKEXnews,披露易,1,https://www.hkexnews.hk/,web,en/zh,ok,2026-12-22,
@@ -30,3 +30,10 @@ staatscourant,Government Gazette of the Netherlands,荷兰政府公报,1,https:/
 kla_ir,KLA investor relations,,1,https://ir.kla.com/,web,en,ok,2026-12-23,The company's own copies of its annual reports filed with the SEC.
 tel_ir,Tokyo Electron investor relations,东京电子投资者关系,2,https://www.tel.com/ir/,web,en,ok,2026-12-23,"Year-end financial statements and results-briefing transcripts, in English."
 asml_ir,ASML annual reports,阿斯麦年度报告,2,https://ourbrand.asml.com/,web,en,partial,2026-12-23,Only the 2024 and 2025 strategic report sections print the share of sales in China as text. Earlier Form 20-F filings could not be opened from this environment.
+ndrc,National Development and Reform Commission of China,国家发展和改革委员会,1,https://www.ndrc.gov.cn/,web,zh,ok,2026-12-23,Five-Year Plan texts
+beijing_gov,Beijing Municipal People’s Government,北京市人民政府,1,https://www.beijing.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
+shanghai_gov,Shanghai Municipal People’s Government,上海市人民政府,1,https://www.shanghai.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
+shenzhen_gov,Shenzhen Municipal People’s Government,深圳市人民政府,1,https://www.sz.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
+wuhan_gov,Wuhan Municipal People’s Government,武汉市人民政府,1,https://www.wuhan.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
+wuxi_gov,Wuxi Municipal People’s Government,无锡市人民政府,1,https://www.wuxi.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
+oecd_paper,OECD Trade Policy Papers,,4,https://doi.org/10.1787/8fe4491d-en,manual_download,en,partial,2026-12-23,The website shows a bot check to automated clients. The researcher supplied the PDF. Excerpts may be used with acknowledgement.

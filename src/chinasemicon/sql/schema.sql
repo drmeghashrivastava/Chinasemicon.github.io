@@ -18,7 +18,7 @@ CREATE TABLE sources (
 CREATE TABLE variables (           -- the data dictionary
     variable_id  VARCHAR PRIMARY KEY,
     topic        VARCHAR NOT NULL CHECK (topic IN
-                   ('equipment', 'materials', 'trade', 'companies', 'production', 'macro')),
+                   ('equipment', 'materials', 'trade', 'companies', 'production', 'macro', 'policy')),
     name_en      VARCHAR NOT NULL,
     name_zh      VARCHAR NOT NULL,
     definition   VARCHAR NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE variables (           -- the data dictionary
 
 CREATE TABLE entities (
     entity_id   VARCHAR PRIMARY KEY,
-    entity_type VARCHAR NOT NULL CHECK (entity_type IN ('economy', 'aggregate', 'company', 'industry')),
+    entity_type VARCHAR NOT NULL CHECK (entity_type IN ('economy', 'aggregate', 'company', 'industry', 'fund', 'state_investor')),
     name_en     VARCHAR NOT NULL,
     name_zh     VARCHAR,
     stock_code  VARCHAR,
@@ -191,6 +191,113 @@ CREATE TABLE substitution_barriers (
     recorded_by    VARCHAR NOT NULL,
     checked_by     VARCHAR,
     check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
+-- Policy & Progress page. These four tables are edited and checked in the same way: each row
+-- cites an archived document and is published once someone else has checked it.
+
+CREATE TABLE policies (
+    policy_id            VARCHAR PRIMARY KEY,
+    issued_on            DATE NOT NULL,
+    published_on         DATE,
+    level                VARCHAR NOT NULL CHECK (level IN ('central', 'municipal')),
+    place                VARCHAR NOT NULL,
+    category             VARCHAR NOT NULL CHECK (category IN
+                           ('framework', 'five_year_plan', 'tax_and_duty', 'investment_fund', 'local_policy')),
+    issuer               VARCHAR NOT NULL,
+    title_en             VARCHAR NOT NULL,
+    title_original       VARCHAR NOT NULL,
+    document_number      VARCHAR,
+    objectives           VARCHAR NOT NULL,
+    segments             VARCHAR NOT NULL,
+    financial_commitment VARCHAR NOT NULL,
+    mechanism            VARCHAR NOT NULL,
+    beneficiaries        VARCHAR NOT NULL,
+    significance         VARCHAR NOT NULL,
+    document_id          VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator              VARCHAR NOT NULL,
+    page_url             VARCHAR NOT NULL CHECK (page_url LIKE 'http%'),
+    source_note          VARCHAR,
+    recorded_by          VARCHAR NOT NULL,
+    checked_by           VARCHAR,
+    check_note           VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
+-- One row per investment by one state-backed investor. The amount stays as printed. "counted"
+-- is false where the money is already in another row, was never paid in cash, or left the firm.
+CREATE TABLE investments (
+    investment_id   VARCHAR PRIMARY KEY,
+    investor_id     VARCHAR NOT NULL REFERENCES entities (entity_id),
+    recipient       VARCHAR NOT NULL,
+    group_id        VARCHAR REFERENCES entities (entity_id),
+    segment         VARCHAR NOT NULL CHECK (segment IN
+                      ('foundry', 'memory', 'equipment', 'materials', 'design', 'packaging')),
+    city            VARCHAR,
+    project         VARCHAR NOT NULL,
+    form            VARCHAR NOT NULL CHECK (form IN
+                      ('capital_contribution', 'share_subscription', 'share_purchase',
+                       'convertible_securities', 'share_exchange', 'disposal')),
+    amount_original VARCHAR,
+    unit_original   VARCHAR,
+    currency        VARCHAR CHECK (currency IN ('CNY', 'USD', 'HKD')),
+    agreed_on       VARCHAR,
+    completed_on    VARCHAR,
+    stage           VARCHAR NOT NULL CHECK (stage IN ('agreed', 'part_paid', 'completed')),
+    counted         BOOLEAN NOT NULL,
+    overlap_note    VARCHAR,
+    document_id     VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator         VARCHAR NOT NULL,
+    quote_original  VARCHAR NOT NULL,
+    notes           VARCHAR,
+    recorded_by     VARCHAR NOT NULL,
+    checked_by      VARCHAR,
+    check_note      VARCHAR,
+    CHECK ((amount_original IS NULL) = (unit_original IS NULL)),
+    CHECK ((amount_original IS NULL) = (currency IS NULL)),
+    CHECK (NOT counted OR amount_original IS NOT NULL),
+    CHECK (counted OR overlap_note IS NOT NULL),
+    CHECK (coalesce(agreed_on, completed_on) IS NOT NULL),
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
+CREATE TABLE milestones (
+    milestone_id   VARCHAR PRIMARY KEY,
+    entity_id      VARCHAR NOT NULL REFERENCES entities (entity_id),
+    segment        VARCHAR NOT NULL CHECK (segment IN
+                     ('foundry', 'memory', 'equipment', 'materials', 'design', 'packaging')),
+    period         VARCHAR NOT NULL,
+    stage          VARCHAR NOT NULL CHECK (stage IN
+                     ('founded', 'construction', 'verification', 'product_launch', 'commercial_production')),
+    title_en       VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    notes          VARCHAR,
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
+-- Policy to outcome. "evidence" lists the investment and milestone rows that support the link.
+CREATE TABLE policy_links (
+    link_id      VARCHAR PRIMARY KEY,
+    position     INTEGER NOT NULL UNIQUE,
+    policy_id    VARCHAR NOT NULL REFERENCES policies (policy_id),
+    mechanism    VARCHAR NOT NULL,
+    institution  VARCHAR NOT NULL,
+    beneficiary  VARCHAR NOT NULL,
+    project      VARCHAR NOT NULL,
+    outcome      VARCHAR NOT NULL,
+    funding_grade VARCHAR NOT NULL CHECK (funding_grade IN ('confirmed', 'contextual', 'not_shown')),
+    outcome_grade VARCHAR NOT NULL CHECK (outcome_grade IN ('confirmed', 'contextual', 'not_shown')),
+    reasoning    VARCHAR NOT NULL,
+    evidence     VARCHAR,
+    recorded_by  VARCHAR NOT NULL,
+    checked_by   VARCHAR,
+    check_note   VARCHAR,
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 

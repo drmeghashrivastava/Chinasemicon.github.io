@@ -1,6 +1,7 @@
 """Checks on the whole database. Errors break research integrity; warnings need review."""
 
 import hashlib
+import re
 import subprocess
 from pathlib import Path
 
@@ -13,6 +14,10 @@ def _committed(root: Path, table: str) -> bytes:
     result = subprocess.run(["git", "show", f"HEAD:data/tables/{table}.csv"],
                             cwd=root, capture_output=True)
     return result.stdout if result.returncode == 0 else b""
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", "", text)
 
 
 def audit(store: Store) -> tuple[list[str], list[str]]:
@@ -55,6 +60,24 @@ def audit(store: Store) -> tuple[list[str], list[str]]:
         if o["basis"] == "reported" and o["publication_date"] \
                 and o["publication_date"].year < o["reporting_year"]:
             errors.append(f"{oid}: published before its reporting year, so it cannot be 'reported'")
+
+    # Investments: the printed amount must be in the quotation (PDF text may break it up).
+    for i in store.query("SELECT * FROM investments"):
+        quote, amount = _squash(i["quote_original"]), _squash(i["amount_original"] or "")
+        if amount not in quote:
+            errors.append(f"{i['investment_id']}: the quotation does not contain {i['amount_original']}")
+        if i["unit_original"] and units.parse_unit(i["unit_original"])[0] != i["currency"]:
+            errors.append(f"{i['investment_id']}: {i['unit_original']} is not in {i['currency']}")
+
+    # Policy links: every investment or milestone named as evidence must exist.
+    known = {r["id"] for r in store.query(
+        "SELECT investment_id AS id FROM investments UNION SELECT milestone_id FROM milestones")}
+    for link in store.query("SELECT * FROM policy_links"):
+        cited = re.findall(r"\b[IM]\d{2,3}\b", link["evidence"] or "")
+        for missing_id in sorted(set(cited) - known):
+            errors.append(f"{link['link_id']}: evidence {missing_id} does not exist")
+        if "confirmed" in (link["funding_grade"], link["outcome_grade"]) and not cited:
+            errors.append(f"{link['link_id']}: graded confirmed without evidence")
 
     # The same fact from two sources, more than 5% apart.
     for r in store.query("""

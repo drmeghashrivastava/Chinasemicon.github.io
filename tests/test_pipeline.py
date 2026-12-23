@@ -1,3 +1,4 @@
+import csv
 import subprocess
 from datetime import date
 
@@ -145,3 +146,64 @@ def test_audit_reconciles_trade_totals(root, add):
     add([trade("8486", "WLD", 60), trade("848620", "WLD", 50), *partners], source="un_comtrade")
     [warning] = run_audit(root)[1]
     assert "8486 2023: subcodes add up to 83.3% of the total" in warning
+
+
+INVESTMENT = {
+    "investment_id": "I901", "investor_id": "FUND_ICF1", "recipient": "NAURA", "group_id": "CO_NAURA",
+    "segment": "equipment", "project": "Share issue", "form": "share_subscription",
+    "amount_original": "60,000.00", "unit_original": "万元", "currency": "CNY",
+    "agreed_on": "2015-12-25", "stage": "completed", "counted": True, "locator": "PDF page 1",
+    "quote_original": "大基金 60,000.00 万元", "recorded_by": "main-session"}
+
+
+def write_table(root, table, *records):
+    """These tables are edited as CSV files, so the tests write them the same way."""
+    with open_store(root) as store:
+        columns = store.columns(table)
+        document = store.query("SELECT document_id FROM documents")[0]["document_id"]
+    with (root / f"data/tables/{table}.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
+        writer.writeheader()
+        for r in records:
+            writer.writerow({"document_id": document, **r} if "document_id" in columns else r)
+
+
+def add_investment(root, add, record, **change):
+    add([record])
+    write_table(root, "investments", {**INVESTMENT, **change})
+
+
+def test_audit_checks_the_amount_against_the_quotation(root, add, record):
+    add_investment(root, add, record)
+    assert run_audit(root)[0] == []
+    path = root / "data/tables/investments.csv"
+    path.write_text(path.read_text(encoding="utf-8").replace("大基金 60,000.00", "大基金 6,000.00"),
+                    encoding="utf-8")
+    assert "I901: the quotation does not contain 60,000.00" in run_audit(root)[0]
+
+
+@pytest.mark.parametrize("change", [
+    {"currency": None}, {"counted": False}, {"agreed_on": None}, {"checked_by": "main-session"}])
+def test_incomplete_investments_are_refused(root, add, record, change):
+    with pytest.raises(ValueError, match="CHECK"):
+        add_investment(root, add, record, **change)
+        rows(root)
+
+
+def test_a_confirmed_link_needs_evidence_that_exists(root, add, record):
+    add_investment(root, add, record)
+    write_table(root, "policies", {
+        "policy_id": "P901", "issued_on": "2014-09-24", "level": "central", "place": "China",
+        "category": "investment_fund", "issuer": "Ministry", "title_en": "Fund",
+        "title_original": "基金", "objectives": "x", "segments": "x", "financial_commitment": "x",
+        "mechanism": "x", "beneficiaries": "x", "significance": "x", "locator": "x",
+        "page_url": "https://example.org", "recorded_by": "main-session"})
+    link = {"policy_id": "P901", "mechanism": "x", "institution": "x", "beneficiary": "x",
+            "project": "x", "outcome": "x", "outcome_grade": "contextual", "reasoning": "x",
+            "recorded_by": "main-session"}
+    write_table(root, "policy_links",
+                {**link, "link_id": "L901", "position": 1, "funding_grade": "confirmed"},
+                {**link, "link_id": "L902", "position": 2, "funding_grade": "contextual",
+                 "evidence": "I901; M99"})
+    assert run_audit(root)[0] == ["L901: graded confirmed without evidence",
+                                  "L902: evidence M99 does not exist"]

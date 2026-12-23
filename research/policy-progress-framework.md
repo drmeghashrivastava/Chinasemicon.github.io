@@ -1,6 +1,6 @@
 # Policy & Progress, 2014–2022: audit and research framework
 
-Status: **proposed, awaiting the researcher's approval.** No data have been collected for this page yet. Figures quoted below are leads seen while testing sources. They have not been verified and must not be cited from this document.
+Status: **approved by the researcher.** Data collection has begun; the records are in `data/tables/`. Figures quoted below are leads seen while testing sources. They must not be cited from this document.
 
 This framework replaces the earlier proposal for a "Progress & Growth, 2014–2018" page (`progress-growth-framework.md`), because the new page covers the same subject over a longer period.
 

@@ -60,7 +60,7 @@ The auditor (`data-verification`) has read-only access. It writes its results to
 - `corroborated`: an independent source gives a consistent figure for the same thing.
 - `flagged` or `rejected`: explain why in the note. Verification never alters the observation.
 
-Policy milestones and barriers to substitution follow the same rule: `policy_events.csv` and `substitution_barriers.csv` are edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
+Tables of checked records follow the same rule: `policy_events.csv`, `substitution_barriers.csv`, `policies.csv`, `investments.csv`, `milestones.csv` and `policy_links.csv` are edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
 
 Run `csemi audit` after each batch. Resolve every error before committing; explain or resolve each warning.
 
@@ -79,6 +79,10 @@ discover → fetch and archive → extract → normalise → validate → verify
 | `src/chinasemicon/` | `store` (loading and saving), `pipeline` (provenance), `units`, `audit`, `extractors/`, `pdf`, `cli` |
 | `data/tables/policy_events.csv` | Policy milestones, each with its archived document |
 | `data/tables/substitution_barriers.csv` | Barriers to replacing foreign technology, each with its archived document |
+| `data/tables/policies.csv` | Policy documents: issuer, original title, objectives, mechanism |
+| `data/tables/investments.csv` | State-backed investments in companies, one row for each payment or stake. `counted` marks new cash reaching the company; only these rows enter totals |
+| `data/tables/milestones.csv` | Dated technology and production milestones, each with a quotation |
+| `data/tables/policy_links.csv` | Policy → money → company → project → outcome, with separate grades for the funding and for the outcome |
 | `site/*.html.j2` | Page templates and text. `base` holds the shared menu and footer; the pages in the menu are listed in `SITE_PAGES` in `site.py` |
 | `docs/` | The website. The `.html` files and `data/` are generated; `assets/` is edited by hand |
 | `.claude/skills/`, `.claude/agents/` | Research skills and subagents |

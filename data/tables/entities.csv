@@ -308,3 +308,27 @@ CO_YMTC,company,Yangtze Memory Technologies,长江存储,,memory,,"No listing fo
 CO_SYNOPSYS,company,Synopsys,新思科技,,design software,,
 CO_CADENCE,company,Cadence Design Systems,楷登电子,,design software,,
 CO_EMPYREAN,company,Empyrean Technology,华大九天,301269.SZ,design software,,
+FUND_ICF1,fund,"National IC Industry Investment Fund, phase I (Big Fund I)",国家集成电路产业投资基金股份有限公司,,national,,Established 26 September 2014. Ministry of Finance is the largest shareholder
+FUND_ICF2,fund,"National IC Industry Investment Fund, phase II (Big Fund II)",国家集成电路产业投资基金二期股份有限公司,,national,,Established 22 October 2019. Ministry of Finance is the largest shareholder
+INV_XINDONG,fund,Xunxin (Shanghai) Investment,巽鑫（上海）投资有限公司,,national,,"Wholly owned by Big Fund I (AMEC prospectus, PDF page 73)"
+INV_SH_ICF1,fund,Shanghai IC Industry Investment Fund,上海集成电路产业投资基金股份有限公司,,municipal,,Municipal fund named in SMIC announcements; the Shanghai policy of 2017 calls for it
+INV_SH_ICF2,fund,"Shanghai IC Industry Investment Fund, phase II",上海集成电路产业投资基金（二期）有限公司,,municipal,,Municipal fund named in SMIC announcements
+INV_BJ_ICF,fund,Beijing IC industry fund,北京集成电路基金,,municipal,,Short name used in the Anji prospectus
+INV_JGR,fund,Beijing Jingguorui SOE Reform Fund,北京京国瑞国企改革发展基金（有限合伙）,,municipal,,"Main partners are Beijing state-owned companies (NAURA report of 2 July 2016, PDF page 112)"
+INV_HF_XP,fund,Hefei Xinping Industry Investment Fund,合肥芯屏产业投资基金（有限合伙）,,municipal,,"Managed by a company of Hefei Construction Investment (Nexchip prospectus, PDF page 82)"
+INV_SIP,fund,Suzhou Industrial Park Industry Investment Fund,苏州工业园区产业投资基金（有限合伙）,,municipal,,Fund of the industrial park
+INV_GUOXIN,fund,Hubei Guoxin Industry Investment Fund,湖北国芯产业投资基金合伙企业（有限合伙）,,provincial,,"Short name 国芯基金. Controlled by Wuhan Financial Holdings according to the YMTC prospectus of 2026, PDF page 50"
+INV_AH_SZYC,fund,Anhui Emerging Industries Development Fund,安徽省三重一创产业发展基金有限公司,,provincial,,Provincial fund named in the GigaDevice announcement of 12 November 2020
+INV_ETOWN,state_investor,Beijing E-Town International Investment and Development,北京亦庄国际投资发展有限公司,,municipal,,Investment company of the Beijing Economic-Technological Development Area; also a shareholder of Big Fund I
+INV_BJ_EHOLD,state_investor,Beijing Electronics Holding,北京电子控股有限责任公司,,municipal,,"Owned by the Beijing state assets commission through its management centre (NAURA report of 5 December 2019, PDF page 10)"
+INV_SZ_MAJOR,state_investor,Shenzhen Major Industry Investment Group,深圳市重大产业投资集团有限公司,,municipal,,"Wholly state-owned company under the Shenzhen state assets commission (SMIC announcement of 24 November 2021, PDF page 7)"
+INV_HAILINWEI,state_investor,Shanghai Hailinwei Integrated Circuit,上海海临微集成电路有限公司,,municipal,,"Associate of the Shanghai IC funds (SMIC announcement of 12 November 2021, PDF page 4)"
+INV_HF_JT,state_investor,Hefei Construction Investment Holding,合肥市建设投资控股（集团）有限公司,,municipal,,"Wholly owned by the Hefei state assets commission (Nexchip prospectus, PDF page 76)"
+INV_CXJC,state_investor,Hefei Changxin Integrated Circuit,合肥长鑫集成电路有限责任公司,,municipal,,"Controlled by Hefei Industry Investment (CXMT prospectus, PDF page 92)"
+INV_XIHONG,state_investor,Wuxi Xihong Lianxin Investment,无锡锡虹联芯投资有限公司,,municipal,,Wuxi partner in the Hua Hong 300 mm fab
+INV_GUOSHENG,state_investor,Shanghai Guosheng Group,上海国盛（集团）有限公司,,municipal,,"Wholly state-owned capital operator set up with the approval of the Shanghai government (NSIG prospectus, PDF page 250)"
+INV_JIADING,state_investor,Jiading Industrial Development Group,嘉定开发集团,,municipal,,Short name used in the NSIG prospectus
+INV_HB_KT,state_investor,Hubei Science and Technology Investment,湖北省科技投资集团有限公司,,municipal,,"Short name 湖北科投. Placed under Wuhan because valuations are filed with the state-assets office of the East Lake zone (YMTC prospectus, PDF page 29)"
+INV_DATANG,state_investor,Datang Telecom Technology and Industry Holdings,大唐电信科技产业控股有限公司,,state_enterprise,,Central state-owned company; also a shareholder of Big Fund I
+INV_XINFEI,state_investor,Unigroup holding company for the Wuhan memory project (Wuhan Xinfei Technology),武汉芯飞科技投资有限公司（曾用名：湖北紫光国器科技控股有限公司）,,state_enterprise,,"Indirectly controlled by Tsinghua Unigroup before 2023 (YMTC prospectus). Tsinghua Unigroup was 51% owned by Tsinghua University (OECD 2019, page 45)"
+CO_NEXCHIP,company,Nexchip,晶合集成,688249,manufacturing,,12-inch foundry in Hefei controlled by the Hefei state assets commission

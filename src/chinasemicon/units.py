@@ -29,6 +29,7 @@ for _unit, _factor, _names in [
     ("kg", 1, "千克 公斤 kg"),
     ("kg", 1000, "吨 tonnes tonne t"),
     ("percent", 1, "% percent"),
+    ("lcu_per_usd", 1, "lcuperusd"),
     ("persons", 1, "人 名 persons"),
 ]:
     for _name in _names.split():

@@ -79,6 +79,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("indicator", choices=sorted(worldbank.INDICATORS))
     p.add_argument("start", type=int)
     p.add_argument("end", type=int)
+    p.add_argument("--country", default="CHN", help="ISO3 code (default: CHN)")
     p.add_argument("--revise", metavar="REASON")
 
     p = command("pdf-find", "find a phrase in an archived PDF")
@@ -138,7 +139,8 @@ def _run(args: argparse.Namespace, store: Store) -> int:
             print(pipeline.add_observations(store, run_id, args.document_id, records, args.revise))
         case "worldbank":
             print(worldbank.collect(store, args.operator, indicator=args.indicator,
-                                    start=args.start, end=args.end, revise_reason=args.revise))
+                                    start=args.start, end=args.end, country=args.country,
+                                    revise_reason=args.revise))
         case "pdf-find":
             path = _archived(store, args.document_id)
             for page, line in pdf.find(path, args.phrase):
