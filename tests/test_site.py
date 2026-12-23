@@ -203,6 +203,21 @@ def test_build_writes_page_and_data(filled):
     assert all("source_checked" in r for r in rows[1:])
 
 
+def test_every_page_has_the_same_five_menu_items(filled):
+    with open_store(filled) as store:
+        site.build(store)
+    names = ["Home", "Policy &amp; Progress", "Post-Shock Period",
+             "Legacy and Memory Chip Industry", "Case Studies"]
+    for item in site.SITE_PAGES:
+        html = (filled / "docs" / item["file"]).read_text("utf-8")
+        menu = re.search(r'<nav class="site-nav".*?</nav>', html, re.S)[0]
+        links = re.findall(r'<a href="([^"#]+)"( aria-current="page")?>(.*?)</a>', menu)
+        assert [name for _, _, name in links] == names and menu.count("<a ") == 5
+        assert [file for file, current, _ in links if current] == [item["file"]]
+        for file, _, _ in links:
+            assert (filled / "docs" / file).is_file()
+
+
 def test_rounding_matches_the_browser():
     assert site._one_decimal(101.55) == "101.6"
     assert site._one_decimal(1234.0) == "1,234.0"

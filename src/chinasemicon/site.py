@@ -20,6 +20,17 @@ FAB_EQUIPMENT = "848620"  # Machines for making semiconductor devices and integr
 CHIPS = "8542"
 MEMORY = "854232"
 PERIODS = [(2014, 2017), (2018, 2021), (2022, 2026)]  # Filters for the list of milestones
+# The main navigation, in order. A page still to be written uses the placeholder template.
+SITE_PAGES = [
+    {"file": "index.html", "name": "Home", "template": "index.html.j2"},
+    {"file": "policy-progress.html", "name": "Policy & Progress",
+     "template": "placeholder.html.j2"},
+    {"file": "post-shock-period.html", "name": "Post-Shock Period",
+     "template": "placeholder.html.j2"},
+    {"file": "legacy-memory-chips.html", "name": "Legacy and Memory Chip Industry",
+     "template": "placeholder.html.j2"},
+    {"file": "case-studies.html", "name": "Case Studies", "template": "placeholder.html.j2"},
+]
 TRACKS = {
     "china_industrial": "Chinese industrial policy",
     "us_measure": "US measures",
@@ -352,7 +363,7 @@ def _implied_bases(output: dict[int, dict]) -> list[dict]:
 
 
 def build(store: Store, preview: bool = False) -> Path:
-    """Write ``docs/index.html`` and the data files that visitors can download."""
+    """Write every page in ``SITE_PAGES`` and the data files that visitors can download."""
     page = collect(store, preview)
     docs = store.root / "docs"
     (docs / "data").mkdir(parents=True, exist_ok=True)
@@ -381,12 +392,13 @@ def build(store: Store, preview: bool = False) -> Path:
     env.filters["short"] = lambda v: _one_decimal(v).removesuffix(".0")
     env.filters["whole"] = lambda v: f"{_rounded(v, 0):,}"
     env.filters["day"] = lambda d: f"{d.day} {d:%B %Y}"
-    html = env.get_template("index.html.j2").render(
-        **page, tracks=TRACKS, chart_data=chart_data, all_years=YEARS,
-        periods=[f"{a}–{b}" for a, b in PERIODS])
-    target = docs / "index.html"
-    target.write_text(html, encoding="utf-8")
-    return target
+    shared = {**page, "site_pages": SITE_PAGES, "tracks": TRACKS, "chart_data": chart_data,
+              "all_years": YEARS, "periods": [f"{a}–{b}" for a, b in PERIODS]}
+    for item in SITE_PAGES:
+        html = env.get_template(item["template"]).render(
+            **shared, current=item["file"], name=item["name"])
+        (docs / item["file"]).write_text(html, encoding="utf-8")
+    return docs / "index.html"
 
 
 def _rounded(value: float, places: int) -> Decimal:

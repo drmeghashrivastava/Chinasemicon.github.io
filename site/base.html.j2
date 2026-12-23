@@ -1,0 +1,46 @@
+{# The frame shared by every page: head, main navigation and footer. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<meta name="theme-color" content="#6B1E33">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% if preview %}<p class="preview-flag">Preview. This page contains figures that have not been verified. Do not publish or cite it.</p>{% endif %}
+<header class="site-header" data-header>
+  <div class="site-header__inner">
+    <a class="wordmark" href="index.html">China Semiconductors</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="nav-toggle__label">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+      <ul>
+        {% for p in site_pages %}
+        <li><a href="{{ p.file }}"{% if p.file == current %} aria-current="page"{% endif %}>{{ p.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+{% block main %}{% endblock %}
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__meta">© 2026 Dr. Megha Shrivastava. Trade data are current to the {{ published | day }} release.</p>
+    <ul class="footer-links"><li><a href="https://drmeghashrivastava.github.io/">Author</a></li><li><a href="data/home-observations.csv" download>Data</a></li><li><a href="data/policy-milestones.csv" download>Milestones</a></li><li><a href="data/barriers.csv" download>Barriers</a></li></ul>
+  </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+<script src="assets/js/nav.js" defer></script>
+</body>
+</html>

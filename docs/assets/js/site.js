@@ -246,30 +246,6 @@
     a.addEventListener('click', function () { if (a.hash === location.hash) openTarget(); });
   });
 
-  // Header, mobile menu and the current section.
-  var header = document.querySelector('[data-header]');
-  var toggle = document.querySelector('[data-nav-toggle]');
-  var nav = document.querySelector('[data-nav]');
-  function setOpen(open) {
-    root.classList.toggle('is-nav-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.firstElementChild.textContent = open ? 'Close' : 'Menu';
-  }
-  toggle.addEventListener('click', function () { setOpen(!root.classList.contains('is-nav-open')); });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && root.classList.contains('is-nav-open')) { setOpen(false); toggle.focus(); }
-  });
-  var links = Array.from(nav.querySelectorAll('ul a'));
-  function onScroll() {
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
-    var active = null;
-    links.forEach(function (a) { if (document.querySelector(a.hash).getBoundingClientRect().top < window.innerHeight * .4) active = a; });
-    links.forEach(function (a) { if (a === active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
   var width = 0;
   new ResizeObserver(function () {
     if (width === window.innerWidth) return;

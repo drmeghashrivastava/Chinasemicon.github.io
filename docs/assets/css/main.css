@@ -62,8 +62,6 @@ main:focus { outline: none; }
 .site-nav ul a { display: block; padding: .55rem .75rem; border-radius: 999px; font: 500 .9375rem/1 var(--ui); text-decoration: none; white-space: nowrap; }
 .site-nav ul a:hover { background: var(--rose-tint); color: var(--burgundy); }
 .site-nav ul a[aria-current] { background: var(--burgundy); color: var(--ivory); }
-.site-nav__author { padding: .5rem .9rem; border: 1px solid var(--ink); border-radius: 999px; font: 600 .875rem/1 var(--ui); text-decoration: none; white-space: nowrap; }
-.site-nav__author:hover { background: var(--ink); color: var(--ivory); }
 .nav-toggle { display: none; background: none; border: 1px solid var(--ink); border-radius: 999px; padding: .7rem 1rem; font: 600 .875rem/1 var(--ui); }
 
 /* Hero: the title on champagne, the finding on burgundy */
@@ -89,6 +87,15 @@ main:focus { outline: none; }
 .hero__figure :focus-visible { outline-color: var(--gold); }
 
 /* Research question: label column, then text */
+/* Links to the sections of a long page. The main navigation lists pages only. */
+.page-contents { border-bottom: 1px solid var(--rule); }
+.page-contents__inner { max-width: var(--max); margin: 0 auto; padding: 1.1rem var(--pad); display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.75rem; }
+.page-contents__label { font: italic 400 1.2rem/1.2 var(--serif); color: var(--burgundy); }
+.page-contents ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.page-contents a { display: inline-block; padding: .35rem 0; font: 500 .9375rem/1.2 var(--ui); }
+.placeholder__inner { max-width: var(--max); margin: 0 auto; padding: clamp(4rem, 12vw, 9rem) var(--pad); min-height: 62vh; }
+.placeholder__title { font: 600 clamp(2.4rem, 7vw, 6rem)/.95 var(--ui); font-stretch: 72%; text-transform: uppercase; max-width: 14ch; text-wrap: balance; }
+.placeholder__text { margin: 1.5rem 0 2rem; padding-top: 1.25rem; border-top: 2px solid var(--burgundy); max-width: 40rem; font: 400 1.25rem/1.6 var(--reading); color: var(--slate); }
 .about-text { padding: var(--section) 0; }
 .about-text__inner { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); }
 .about-text__label { font: italic 400 clamp(1.6rem, 2.4vw, 2.1rem)/1.15 var(--serif); color: var(--burgundy); }
@@ -254,14 +261,12 @@ main:focus { outline: none; }
   .matrix__years, .matrix__row { grid-template-columns: 9rem repeat(13, minmax(0, 1fr)); }
   .multiples, .multiples--five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 66rem) { .site-nav__author { display: none; } }
-@media (max-width: 60rem) {
+@media (max-width: 66rem) {
   .nav-toggle { display: block; position: relative; z-index: 60; }
   .site-nav { position: fixed; inset: 0; z-index: 55; background: var(--burgundy); color: var(--ivory); flex-direction: column; align-items: stretch; justify-content: space-between; padding: calc(var(--header-h) + 1.5rem) var(--pad) 2rem; visibility: hidden; opacity: 0; }
   .site-nav ul { flex-direction: column; gap: 0; border-top: 1px solid rgba(248, 243, 236, .25); }
   .site-nav li { border-bottom: 1px solid rgba(248, 243, 236, .25); }
-  .site-nav ul a, .site-nav ul a:hover, .site-nav ul a[aria-current] { background: none; border-radius: 0; padding: .85rem 0; font: 600 clamp(1.9rem, 7.5vw, 2.75rem)/1 var(--ui); font-stretch: 72%; text-transform: uppercase; color: var(--ivory); }
-  .site-nav__author { display: block; align-self: flex-start; border-color: var(--ivory); }
+  .site-nav ul a, .site-nav ul a:hover, .site-nav ul a[aria-current] { background: none; border-radius: 0; padding: .85rem 0; white-space: normal; font: 600 clamp(1.9rem, 7.5vw, 2.75rem)/1 var(--ui); font-stretch: 72%; text-transform: uppercase; color: var(--ivory); }
   .is-nav-open .site-nav { visibility: visible; opacity: 1; }
   .is-nav-open { overflow: hidden; }
   /* A backdrop filter would make the header, not the window, contain the open menu. */
@@ -269,6 +274,8 @@ main:focus { outline: none; }
   .is-nav-open .wordmark { position: relative; z-index: 60; color: var(--ivory); }
   .is-nav-open .wordmark::before { background: var(--gold); }
   .is-nav-open .nav-toggle { border-color: var(--ivory); color: var(--ivory); }
+}
+@media (max-width: 60rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero__figure { padding-inline: var(--pad); }
   .hero__line { font-size: clamp(2.2rem, 11.6vw, 6.5rem); }

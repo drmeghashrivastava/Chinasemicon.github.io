@@ -79,8 +79,8 @@ discover → fetch and archive → extract → normalise → validate → verify
 | `src/chinasemicon/` | `store` (loading and saving), `pipeline` (provenance), `units`, `audit`, `extractors/`, `pdf`, `cli` |
 | `data/tables/policy_events.csv` | Policy milestones, each with its archived document |
 | `data/tables/substitution_barriers.csv` | Barriers to replacing foreign technology, each with its archived document |
-| `site/index.html.j2` | Homepage template and text |
-| `docs/` | The website. `index.html` and `data/` are generated; `assets/` is edited by hand |
+| `site/*.html.j2` | Page templates and text. `base` holds the shared menu and footer; the pages in the menu are listed in `SITE_PAGES` in `site.py` |
+| `docs/` | The website. The `.html` files and `data/` are generated; `assets/` is edited by hand |
 | `.claude/skills/`, `.claude/agents/` | Research skills and subagents |
 
 **Website:** `csemi site` builds the page from verified records and stops if a figure is missing. Never type a figure into the template; read or calculate it in `site.py`. Every chart needs a descriptive title, labelled units, period, source, method note and data table. Mark missing years "Data unavailable". Design tokens are at the top of `docs/assets/css/main.css`. Never commit a `--preview` build. Add a new page or module only when the researcher asks for it.

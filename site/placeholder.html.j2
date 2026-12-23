@@ -1,0 +1,15 @@
+{# A page that is in the navigation but has not been written yet. #}
+{% extends "base.html.j2" %}
+{% block title %}{{ name }} | China’s Semiconductor Industry{% endblock %}
+{% block description %}{{ name }}: this research section is under development.{% endblock %}
+{% block main %}
+<main id="main" tabindex="-1">
+<section class="placeholder" aria-labelledby="title">
+  <div class="placeholder__inner">
+    <h1 class="placeholder__title" id="title">{{ name }}</h1>
+    <p class="placeholder__text">This research section is under development.</p>
+    <p><a class="hero__link" href="index.html">Go to the homepage</a></p>
+  </div>
+</section>
+</main>
+{% endblock %}

@@ -1,4 +1,5 @@
 {# The homepage. Built by `csemi site`; edit this file, not docs/index.html. #}
+{% extends "base.html.j2" %}
 {% macro link(url, label) %}
 <a href="{{ url }}" rel="noopener">{{ label }}</a>
 {%- endmacro %}
@@ -43,42 +44,9 @@
   {% endfor %}
 </ul>
 {%- endmacro %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>China’s Semiconductor Industry, 2014–2026 | A Data-Driven Assessment</title>
-<meta name="description" content="A research database on China’s semiconductor industry, 2014–2026: dependence on foreign suppliers, domestic production and barriers to substitution, with a source for every figure.">
-<meta name="theme-color" content="#6B1E33">
-<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-{% if preview %}<p class="preview-flag">Preview. This page contains figures that have not been verified. Do not publish or cite it.</p>{% endif %}
-<header class="site-header" data-header>
-  <div class="site-header__inner">
-    <a class="wordmark" href="#main">China Semiconductors</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-      <span class="nav-toggle__label">Menu</span>
-    </button>
-    <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
-      <ul>
-        <li><a href="#question">Question</a></li>
-        <li><a href="#dependence">Dependence</a></li>
-        <li><a href="#equipment">Equipment</a></li>
-        <li><a href="#production">Production</a></li>
-        <li><a href="#barriers">Barriers</a></li>
-        <li><a href="#policy">Policy</a></li>
-      </ul>
-      <a class="site-nav__author" href="https://drmeghashrivastava.github.io/">Megha Shrivastava</a>
-    </nav>
-  </div>
-</header>
-
+{% block title %}China’s Semiconductor Industry, 2014–2026 | A Data-Driven Assessment{% endblock %}
+{% block description %}A research database on China’s semiconductor industry, 2014–2026: dependence on foreign suppliers, domestic production and barriers to substitution, with a source for every figure.{% endblock %}
+{% block main %}
 <main id="main" tabindex="-1">
 
 <section class="hero" aria-labelledby="title">
@@ -103,6 +71,20 @@
     <p class="hero__source">Output is a number of units and imports are current US dollars, so the lines compare growth, not size. After later revisions, the Bureau’s own growth rates put output at about {{ chained_output | num }} times its 2014 level. Imports can rise with new factories and stockpiling as well as with dependence. Sources: {{ link(last.output.url, 'National Bureau of Statistics of China') }}; {{ link(last.machines.url, 'UN Comtrade') }}, HS 8486.20.</p>
   </figure>
 </section>
+
+<nav class="page-contents" aria-label="On this page">
+  <div class="page-contents__inner">
+    <p class="page-contents__label">On this page</p>
+    <ul>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#dependence">Dependence</a></li>
+      <li><a href="#equipment">Equipment</a></li>
+      <li><a href="#production">Production</a></li>
+      <li><a href="#barriers">Barriers</a></li>
+      <li><a href="#policy">Policy milestones</a></li>
+    </ul>
+  </div>
+</nav>
 
 <section class="about-text" id="question" aria-labelledby="question-heading">
   <div class="about-text__inner">
@@ -500,15 +482,8 @@
 </section>
 
 </main>
-
-<footer class="site-footer">
-  <div class="site-footer__inner">
-    <p class="site-footer__meta">© 2026 Dr. Megha Shrivastava. Trade data are current to the {{ published | day }} release.</p>
-    <ul class="footer-links"><li><a href="https://drmeghashrivastava.github.io/">Author</a></li><li><a href="data/home-observations.csv" download>Data</a></li><li><a href="data/policy-milestones.csv" download>Milestones</a></li><li><a href="data/barriers.csv" download>Barriers</a></li></ul>
-  </div>
-</footer>
-
+{% endblock %}
+{% block scripts %}
 <script type="application/json" id="chart-data">{{ chart_data | safe }}</script>
 <script src="assets/js/site.js" defer></script>
-</body>
-</html>
+{% endblock %}
