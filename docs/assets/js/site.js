@@ -37,10 +37,14 @@
     box.replaceChildren();
     var W = box.clientWidth, H = box.clientHeight;
     if (!W || !H) return;
-    var years = data.years.filter(function (year) { return year <= o.last; });
+    var years = data.years.filter(function (year) { return year >= (o.first || 0) && year <= o.last; });
     var bars = o.kind !== 'line', count = years.length, last = years[count - 1], span = count - 1;
     var low = o.min || 0, axis = o.step % 1 ? 1 : 0;
     var m = o.compact ? { t: 10, r: 8, b: 20, l: Math.max(26, 12 + 7 * Math.max(format(o.max, axis).length, format(low, axis).length)) } : { t: 22, r: 12, b: 26, l: o.max >= 1000 ? 44 : 34 };
+    // Lines without a set place for their names are named at their ends, if there is room.
+    var longest = Math.max.apply(null, o.series.map(function (one) { return one.name.length; }));
+    var ends = !bars && !o.compact && o.series.length > 1 && !o.series[0].labelYear && longest <= 14 && W >= 480 ? [] : null;
+    if (ends) m.r = 20 + longest * 8;
     var slot = (W - m.l - m.r) / (bars ? count : span);
     var x = function (year) { return m.l + (year - years[0]) * slot + (bars ? slot / 2 : 0); };
     var y = function (v) { return H - m.b - (v - low) / (o.max - low) * (H - m.t - m.b); };
@@ -70,6 +74,11 @@
       svg(s, 'text', { transform: 'translate(' + middle + ' ' + (H - m.b - 8) + ') rotate(-90)' }, 'Data unavailable');
       from = to;
     }
+
+    // Years in which a control measure was taken.
+    if (!bars) (o.shocks || []).forEach(function (year) {
+      svg(s, 'line', { x1: x(year), x2: x(year), y1: m.t - 8, y2: H - m.b, stroke: colour('--burgundy'), 'stroke-width': 1.25, 'stroke-dasharray': '4 4', opacity: .6 });
+    });
 
     var marks = [];
     function bar(yr, bottom, value, fill, round) {
@@ -108,11 +117,22 @@
         });
         svg(s, 'path', { d: path, fill: 'none', stroke: series.colour, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
         svg(s, 'circle', { cx: x(years[end]), cy: y(series.values[end]), r: 4.5, fill: series.colour, stroke: surface, 'stroke-width': 2 });
-        if (!o.compact) {
+        // A series that stops early is named in the legend only: its label would cover the others.
+        if (ends && end === count - 1) ends.push({ name: series.name, x: x(years[end]) + 11, y: y(series.values[end]) + 4 });
+        if (series.labelYear && !o.compact) {
           var at = series.labelYear - years[0];
           svg(s, 'text', { x: x(series.labelYear), y: y(series.values[at]) + series.labelShift, 'text-anchor': series.labelAnchor || 'end', 'class': 'label', stroke: surface }, series.name);
         }
       });
+    }
+
+    // Names that would overlap are moved apart, from the top down and then back from the bottom.
+    if (ends) {
+      ends.sort(function (a, b) { return a.y - b.y; });
+      ends.forEach(function (one, i) { if (i) one.y = Math.max(one.y, ends[i - 1].y + 16); });
+      ends[ends.length - 1].y = Math.min(ends[ends.length - 1].y, H - m.b + 2);
+      for (var k = ends.length - 2; k >= 0; k--) ends[k].y = Math.min(ends[k].y, ends[k + 1].y - 16);
+      ends.forEach(function (one) { svg(s, 'text', { x: one.x, y: one.y, 'class': 'label', stroke: surface }, one.name); });
     }
 
     var hair = svg(s, 'line', { y1: m.t - 4, y2: H - m.b, stroke: o.dark ? colour('--gold-lt') : colour('--burgundy'), visibility: 'hidden' });
@@ -182,6 +202,8 @@
       complete: chart.kind === 'stack' ? data.years[data.years.findIndex(function (_, i) {
         return chart.series.every(function (one) { return one.values[i] !== null; }); })] : 0 }, chart, {
       series: chart.series.map(function (one, i) {
+        // A chart that starts later than the page has its values cut to match.
+        if (chart.first) one = Object.assign({}, one, { values: one.values.slice(chart.first - data.years[0]) });
         return Object.assign({ colour: SERIES[i] }, one, (labels[name] || [])[i], (chart.labels || [])[i]);
       }) });
   }
