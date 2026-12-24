@@ -37,3 +37,6 @@ shenzhen_gov,Shenzhen Municipal People’s Government,深圳市人民政府,1,ht
 wuhan_gov,Wuhan Municipal People’s Government,武汉市人民政府,1,https://www.wuhan.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
 wuxi_gov,Wuxi Municipal People’s Government,无锡市人民政府,1,https://www.wuxi.gov.cn/,web,zh,ok,2026-12-23,Municipal policy documents
 oecd_paper,OECD Trade Policy Papers,,4,https://doi.org/10.1787/8fe4491d-en,manual_download,en,partial,2026-12-23,The website shows a bot check to automated clients. The researcher supplied the PDF. Excerpts may be used with acknowledgement.
+huawei_ir,Huawei annual reports,华为年度报告,2,https://www.huawei.com/en/annual-report,web,en,ok,2026-12-24,Report pages with audited highlights from 2022. The PDF files are on another host and were not read.
+nvidia_ir,NVIDIA annual reports,,2,https://investor.nvidia.com/financial-info/annual-reports-and-proxies/default.aspx,web,en,ok,2026-12-24,Annual reports that contain the Form 10-K. SEC refuses automated access from here.
+nyfed,Federal Reserve Bank of New York Staff Reports,,4,https://www.newyorkfed.org/research/staff_reports,web,en,ok,2026-12-24,Working papers. Not peer reviewed and not an official position of the Bank.

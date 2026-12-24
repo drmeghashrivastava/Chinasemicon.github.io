@@ -70,6 +70,9 @@ def parse_unit(text: str) -> tuple[str, int]:
         if s.startswith(prefix) and s[len(prefix):] in BASE_UNITS:
             unit, factor = BASE_UNITS[s[len(prefix):]]
             return unit, factor * MULTIPLIERS[prefix]
+    code_first = re.fullmatch(r"(cny|usd|hkd|eur|jpy)(trillion|billion|million|thousand)", s)
+    if code_first:  # "CNY million", as in English annual reports
+        return code_first[1].upper(), MULTIPLIERS[code_first[2]]
     raise ValueError(f"unknown unit: {text!r}; add it to units.py")
 
 

@@ -1,0 +1,483 @@
+{# The Post-Shock Period page. Built by `csemi site`; edit this file, not docs/post-shock-period.html. #}
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import link, table, reading, bars with context %}
+{# One chart with its key, interpretation, method note, source and data table. The caller gives the interpretation. #}
+{% macro panel(key, title, unit, note, source='annual reports and prospectuses of the companies (in Chinese); each figure in the table links to its document', places=1) %}
+{% set chart = charts[key] %}{% set text = caller() %}
+<figure class="panel">
+  <figcaption>
+    <h3 class="panel__title">{{ title }}</h3>
+    <p class="panel__unit">{{ unit }}</p>
+  </figcaption>
+  {% if lines[key] | length > 1 or chart.shocks %}
+  <ul class="legend">{% if lines[key] | length > 1 %}{% for l in lines[key] %}<li class="legend__{{ loop.index }}">{{ l.name }}</li>{% endfor %}{% endif %}{% if chart.shocks %}<li class="legend__shock">Year of a control measure ({{ chart.shocks | join(', ') }})</li>{% endif %}</ul>
+  {% endif %}
+  <div class="chart" data-chart="{{ key }}"></div>
+  {% call reading() %}<p>{{ text }}</p>{% endcall %}
+  <p class="chart-note">{{ note }}</p>
+  <p class="chart-source">Source: {{ source }}.</p>
+  {{ table(chart.title ~ ', ' ~ unit, lines[key], places=places) }}
+</figure>
+{% endmacro %}
+{% macro head(id, title, text) %}
+<header class="section-head">
+  <h2 class="section-head__title" id="{{ id }}-heading">{{ title }}</h2>
+  <p class="section-head__text">{{ text }}</p>
+</header>
+{% endmacro %}
+{# Pressure, gain and open question of a segment, before its charts. #}
+{% macro glance(pressure, gain, unclear) %}
+<dl class="distinctions distinctions--first">
+  <div><dt>Pressure</dt><dd>{{ pressure }}</dd></div>
+  <div><dt>Gain</dt><dd>{{ gain }}</dd></div>
+  <div><dt>Cannot be separated</dt><dd>{{ unclear }}</dd></div>
+</dl>
+{% endmacro %}
+{# What the companies say themselves, with the original words. #}
+{% macro voices(segment) %}
+{% if effects[segment] %}
+<div class="panel panel--wide">
+  <h3 class="panel__title">What the companies say</h3>
+  <p class="panel__unit">Statements in filings, grouped by what they report. The original words are given with each.</p>
+  <div class="voices">
+    {% for group in effects[segment] %}{% for r in group.rows %}
+    <article class="voice">
+      <p><span class="grade grade--{{ group.key }}">{{ group.name }}</span></p>
+      <h4>{{ r.title_en }}</h4>
+      <p>{{ r.summary }}</p>
+      <details><summary>Original words</summary><blockquote lang="zh">{{ r.quote_original }}</blockquote></details>
+      <p class="voice__source"><a href="{{ r.page_url }}" rel="noopener" lang="zh">{{ r.document_title }}</a>, {{ r.dated_on | day }}, {{ r.locator }}.</p>
+    </article>
+    {% endfor %}{% endfor %}
+  </div>
+  <p class="chart-note">These are the companies’ own views. A listed company has reasons to play down a risk or to stress an opportunity.</p>
+</div>
+{% endif %}
+{% endmacro %}
+{% block title %}Post-Shock Period, 2018–2026 | China’s Semiconductor Industry{% endblock %}
+{% block description %}How US export controls and trade measures affected China’s semiconductor industry, segment by segment: foundries, memory, chip design, design software, equipment, materials, packaging and trade, with gains, losses and a source for every figure.{% endblock %}
+{% block main %}
+{% set n = at.index['Named by the United States'][final] / 100 %}
+{% set o = at.index['No listing found'][final] / 100 %}
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="title">
+  <div class="hero__field">
+    <h1 class="hero__name" id="title"><span class="hero__line">Post-Shock</span> <span class="hero__line">Period</span> <span class="hero__years">2018–2026</span></h1>
+    <div class="hero__card">
+      <p class="hero__role">How US export controls and trade measures affected China’s semiconductor industry</p>
+      <p class="hero__place">Eight segments and {{ (named.members + others.members + groups.memory.members) | length }} companies, before and after the measures. Losses and gains are shown side by side, and so is what cannot be decided.</p>
+      <div class="hero__links">
+        <a class="hero__link" href="#overview">Compare the segments</a>
+        <a class="hero__link" href="data/post-shock-observations.csv" download>All figures <span class="hero__meta">CSV</span></a>
+      </div>
+    </div>
+  </div>
+  <figure class="hero__figure">
+    <figcaption>
+      <h2 class="hero__finding">{{ named.members | length }} companies named in US listings had {{ n | num }} times their {{ base }} revenue in {{ final }}. {{ others.members | length }} companies without a listing had {{ o | num }} times. The controls did not stop growth, but did they shape it?</h2>
+      <p class="hero__unit">Index of combined revenue in RMB, {{ base }} = 100, annual, {{ base }}–{{ final }}</p>
+    </figcaption>
+    <div class="chart chart--hero" data-chart="index"></div>
+    {% call reading('dark') %}<p>Listed companies grew faster. This does not show that a listing helps. The two groups work in different segments, and seven of the listed ones were named only in December 2024. The figure shows size, not access to advanced technology.</p>{% endcall %}
+    <p class="hero__source">Named: {{ named.members | join(', ') }}. No listing found: {{ others.members | join(', ') }}. At NSIG the listing names a subsidiary. Memory makers are left out because their accounts start in 2023. Source: annual reports of the companies, linked in the sections below.</p>
+  </figure>
+</section>
+
+<nav class="page-contents" aria-label="On this page">
+  <div class="page-contents__inner">
+    <p class="page-contents__label">On this page</p>
+    <ul>
+      <li><a href="#measures">Measures</a></li>
+      <li><a href="#overview">Overview</a></li>
+      {% for key, name in segments.items() %}<li><a href="#{{ key }}">{{ name }}</a></li>
+      {% endfor %}
+      <li><a href="#trade">Trade</a></li>
+      <li><a href="#latest">2026</a></li>
+      <li><a href="#balance">Gains and losses</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="about-text" id="question" aria-labelledby="question-heading">
+  <div class="about-text__inner">
+    <h2 class="about-text__label" id="question-heading">How to read this page</h2>
+    <div class="about-text__body">
+      <p class="question">What changed in each part of China’s chip industry after the US measures, and how much of it can be linked to them?</p>
+      <p>A change that follows a measure is not always caused by it. In the same years, world chip demand rose, fell in 2023 and rose again, demand for artificial intelligence grew, and the Chinese state supported the industry. This page therefore shows the figures, states what the companies themselves name as the cause, and says where the cause remains open.</p>
+      <dl class="distinctions">
+        <div><dt>Business results</dt><dd>Revenue, gross margin and net profit show whether a company kept growing and at what price.</dd></div>
+        <div><dt>Response</dt><dd>Research, investment and stock show how a company prepared for less access to foreign supply.</dd></div>
+        <div><dt>Links abroad</dt><dd>Customers by region, sales abroad and imports by origin show which connections were cut and which remained.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band band--parchment" id="measures" aria-labelledby="measures-heading">
+  <div class="band__inner">
+    {{ head('measures', 'The shocks', 'Restrictive measures of the United States and its partners, and the companies that they name.') }}
+    <h3 class="panel__title">{{ events | length }} measures, {{ events[0].event_date.year }}–{{ events[-1].event_date.year }}</h3>
+    <p class="panel__unit">By date of effect or announcement. Select one to read it.</p>
+    <ol class="timeline">
+      {% for e in events %}
+      <li class="timeline__item timeline__item--{{ e.track }}" id="{{ e.event_id }}">
+        <details>
+          <summary>
+            <span class="timeline__date">{{ e.event_date | day }}</span>
+            <span class="timeline__type">{{ e.place }}</span>
+            <span class="timeline__title">{{ e.title_en }}</span>
+          </summary>
+          <div class="timeline__body">
+            <p>{{ e.summary }}</p>
+            <p class="timeline__meta">Source: <a href="{{ e.page_url }}" rel="noopener">{{ e.title_original }}</a>, {{ e.issuer }}.</p>
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ol>
+    {% call reading() %}<p>The measures moved from single companies to whole technologies. The first ones named ZTE, Huawei and SMIC. From October 2022 they covered advanced chips and the machines that make them, and in 2023 Japan and the Netherlands added controls of their own. In December 2024 they reached the Chinese makers of equipment, materials and design software, which are the firms that could replace foreign supply.</p>{% endcall %}
+    <div class="panel panel--wide">
+      <h3 class="panel__title">When each company of this page was named</h3>
+      <p class="panel__unit">Date of effect of the US rule</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Measures that name a company">
+        <table class="is-text">
+          <caption class="visually-hidden">US rules that name a company of this page</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Company</th><th scope="col">Segment</th><th scope="col">Measure</th><th scope="col">What it says</th></tr></thead>
+          <tbody>
+          {% for m in measures | sort(attribute='dated_on') %}
+          <tr><td>{{ m.dated_on | day }}</td><th scope="row">{{ m.company }}</th><td>{{ m.segment_name }}</td><td><a href="{{ m.page_url }}" rel="noopener">{{ m.title_en }}</a></td><td>{{ m.summary }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="chart-note">A company on the Entity List can receive items under US export rules only with a licence. No listing of the company was found for {{ unlisted | join(', ') }}. This is the result of a search by name in the Federal Register. It is not proof that no unit of theirs is affected by a rule. Huawei, listed in 2019, and its chip designer HiSilicon are not compared here, because HiSilicon publishes no accounts.</p>
+      <p class="chart-source">Source: {{ link('https://www.federalregister.gov', 'Federal Register') }}, rules linked in the table.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="overview" aria-labelledby="overview-heading">
+  <div class="evidence__inner">
+    {{ head('overview', 'The segments compared', 'The same measures did not touch every part of the industry in the same way.') }}
+    <div class="panel">
+      <h3 class="panel__title">Sales grew in every segment. Margins changed little in most of them</h3>
+      <p class="panel__unit">Combined figures of the companies followed here, RMB billion and per cent, {{ base }} and {{ final }}</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Segments compared">
+        <table class="is-text">
+          <caption class="visually-hidden">Revenue, gross margin and net profit by segment</caption>
+          <thead><tr><th scope="col">Segment</th><th scope="col">Revenue</th><th scope="col">Growth</th><th scope="col">Gross margin</th><th scope="col">Net profit</th><th scope="col">Main sign of the shock</th></tr></thead>
+          <tbody>
+          {% set signs = {
+            'foundry': 'Licences for the most advanced items presumed to be refused; Chinese customers gained weight',
+            'memory': 'Limits on buying equipment and on sales abroad; no accounts before 2023',
+            'processors': 'Lost suppliers and technical support; large stocks; two of four still make losses',
+            'design': 'No listing found; still sells mainly outside the mainland',
+            'eda': 'Research takes most of revenue; profit has fallen since 2023',
+            'equipment': 'Strong demand for domestic tools; imported parts may take longer and cost more',
+            'materials': 'More use of domestic materials; losses at the wafer maker have other causes',
+            'packaging': 'No listing found; sales abroad remained important'} %}
+          {% for key, g in groups.items() %}
+          {% set start = base if base in g.years else 2023 %}{% set a = g.years[start] %}{% set z = g.years[final] %}
+          <tr><th scope="row"><a href="#{{ key }}">{{ segments[key] }}</a><span class="data-table__unit">{{ g.members | join(', ') }}</span></th>
+            <td class="is-figure">{{ a.revenue | num }} → {{ z.revenue | num }}{% if start != base %}<span class="data-table__unit">from {{ start }}</span>{% endif %}</td>
+            <td class="is-figure">{{ (z.revenue / a.revenue) | num }} times</td>
+            <td class="is-figure">{{ a.margin | num }}% → {{ z.margin | num }}%</td>
+            <td class="is-figure">{{ a.profit | num }} → {{ z.profit | num }}</td>
+            <td>{{ signs[key] }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel__text">
+        {% call reading() %}<p>Equipment and processor designers grew most, and both are fields where foreign supply was restricted. This fits the view that controls created a protected home market. Growth was slowest in packaging and at the other chip designers, for which no listing was found. Larger sales did not always bring a higher margin: new factories, stocks and price competition cost money.</p>{% endcall %}
+        <p class="chart-note">Sums of the companies named, not of the whole segment. Gross margin is revenue less operating cost, divided by revenue. From 2024 Chinese accounting rules count the cost of guarantees as operating cost, which lowers margins at some companies, mainly equipment makers. Net profit is the part that belongs to shareholders of the parent company. Growth also reflects purchases of other companies and inflation is not removed.</p>
+      </div>
+      <p class="chart-source">Source: annual reports and prospectuses, linked in each section.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="foundry" aria-labelledby="foundry-heading">
+  <div class="evidence__inner">
+    {{ head('foundry', 'Foundries', 'Companies that make chips for others. SMIC has been on the Entity List since December 2020.') }}
+    {{ glance('SMIC reports longer waiting times for equipment. Licences for items used only at 10 nm and below are presumed to be refused. The share of its revenue from US customers fell from ' ~ at.smic_customers['United States'][2019] | num ~ ' to ' ~ at.smic_customers['United States'][final] | num ~ ' per cent.',
+              'Capacity kept growing. SMIC’s was ' ~ (at.foundry_capacity.SMIC[final] / at.foundry_capacity.SMIC[2021]) | num ~ ' times its 2021 level in ' ~ final ~ ', and Chinese customers filled it.',
+              'Revenue and margins fell in 2023 at all three foundries, listed or not. SMIC and Nexchip name weak demand as the cause.') }}
+    <div class="evidence__pair">
+      {% call panel('foundry_revenue', 'Foundry sales rose after the listing of SMIC, fell in 2023, and recovered', 'Revenue, RMB billion, annual, 2018–2025', 'SMIC reports to Chinese investors in yuan. Hua Hong and Nexchip have yuan accounts from 2020, when their prospectuses begin.') %}SMIC’s revenue in {{ final }} was {{ (at.foundry_revenue.SMIC[final] / at.foundry_revenue.SMIC[2020]) | num }} times that of 2020, the year it was listed. The fall in 2023 also hit Hua Hong and Nexchip, for which no listing was found. This points to the world market more than to the controls.{% endcall %}
+      {% call panel('foundry_margin', 'Margins of all three foundries are far below their level of 2022', 'Gross margin, per cent of revenue, annual, 2018–2025', 'Calculated here: revenue less operating cost, divided by revenue. Nexchip had a negative margin in 2020, when its revenue was still small.') %}After operating cost, SMIC kept {{ at.foundry_margin.SMIC[2022] | num }} yuan of every 100 in 2022 and {{ at.foundry_margin.SMIC[final] | num }} in {{ final }}. Growth became less profitable. SMIC names weak demand and higher depreciation for 2023. New plants cost money before they are full, so part of the fall is the price of building capacity quickly.{% endcall %}
+      {% call panel('smic_customers', 'SMIC earns more and more of its revenue at home', 'Share of SMIC’s main revenue by region of customer, per cent, annual, 2018–2025', 'Other regions make up the rest. The line for China is broken after 2020: SMIC prints “mainland China and Hong Kong” up to 2020 and a wider “China region” from 2021, which it does not define. On the earlier basis 2021 would be 64.0 per cent. The American share is printed as United States, North America or America region, and does not change with the name.') %}China’s share rose from {{ at.smic_customers.China[2021] | num }} per cent in 2021 to {{ at.smic_customers.China[final] | num }} per cent in {{ final }}. The American share fell every year, from {{ at.smic_customers["United States"][2018] | num }} per cent in 2018 to {{ at.smic_customers["United States"][final] | num }} per cent. The fall began before the listing of 2020. SMIC lost part of its link to the world market and gained a home market that needs local supply.{% endcall %}
+      {% call panel('huahong_customers', 'Hua Hong moved towards Chinese customers as well', 'Share of Hua Hong’s main revenue by region of customer, per cent, annual, 2020–2025', 'Region of the customer’s head office. China includes Hong Kong. The rest comes from other parts of Asia and Europe. No figures on this basis were found before 2020.') %}Hua Hong makes mature chips and was not placed on the list, yet its Chinese share also rose, from {{ at.huahong_customers.China[2020] | num }} to {{ at.huahong_customers.China[final] | num }} per cent. The turn to local supply is therefore wider than the companies that the United States named. Its North American share stayed near one tenth.{% endcall %}
+      {% call panel('foundry_capacity', 'Capacity grew through every round of controls', 'Monthly capacity at the end of the year, thousand 8-inch wafers, 2018–2025', 'Wafers of 12 inches are counted as 2.25 wafers of 8 inches. SMIC’s year-end figure was not found for 2018 to 2020. Nexchip is left out because it counts 12-inch wafers.', places=0) %}The controls did not stop the building of plants. They aim at advanced processes, and in 2021 processes of 28 nm and newer brought only {{ at.node.SMIC[2021] | num }} per cent of SMIC’s wafer revenue. Capacity does not say how advanced the wafers are, and no later figure by process was found.{% endcall %}
+      {% call panel('foundry_use', 'The new capacity is largely in use', 'Capacity utilisation, per cent, annual average, 2018–2025', 'Wafers made as a share of capacity. A figure above 100 means that more wafers were made than the rated capacity. SMIC’s yearly figure was not found on this basis before 2022.') %}SMIC used {{ at.foundry_use.SMIC[2023] | num }} per cent of its capacity in 2023 and {{ at.foundry_use.SMIC[final] | num }} per cent in {{ final }}. Orders returned although capacity had grown. This suggests real demand for mature chips from local customers, not only plants built for political reasons.{% endcall %}
+      {% call panel('foundry_capex', 'SMIC spent more on plants and machines after the listing', 'Cash paid for fixed and long-term assets, RMB billion, annual, 2018–2025', 'From the consolidated cash flow statement: cash paid for fixed assets, intangible assets and other long-term assets.') %}SMIC’s spending rose from RMB {{ at.foundry_capex.SMIC[2019] | num }} billion in 2019 to RMB {{ at.foundry_capex.SMIC[final] | num }} billion in {{ final }}, close to nine tenths of its revenue in that year. Buying early can be a way to secure machines before rules become tighter. The accounts do not say how much was bought for this reason.{% endcall %}
+      {% call panel('foundry_stock', 'SMIC held about twice as much stock as before the listing', 'Stock at the end of the year, in months of operating cost, 2019–2025', 'Calculated here: inventories divided by operating cost of the year, times 12. Stock includes materials, unfinished and finished wafers.') %}SMIC’s stock rose from {{ at.foundry_stock.SMIC[2020] | num }} months of cost in 2020 to {{ at.foundry_stock.SMIC[2023] | num }} in 2023 and was {{ at.foundry_stock.SMIC[final] | num }} in {{ final }}. A larger stock protects against interrupted supply but ties up money. Weak sales in 2023 also raised it, so it is not a pure sign of precaution.{% endcall %}
+    </div>
+    {{ voices('foundry') }}
+  </div>
+</section>
+
+<section class="evidence" id="memory" aria-labelledby="memory-heading">
+  <div class="evidence__inner">
+    {{ head('memory', 'Memory', 'YMTC makes flash memory and has been on the Entity List since December 2022. CXMT makes DRAM, and no listing was found.') }}
+    {% set y = memory[0].rows %}{% set c = memory[1].rows %}{% macro m(rows, i, year) %}{{ rows[i].line['values'][year - first] | num }}{% endmacro %}
+    {{ glance('YMTC says that controls constrained Chinese chip makers to some extent in buying equipment and materials, and that its growth abroad was limited. It lost RMB ' ~ (0 - y[2].line['values'][2023 - first]) | num ~ ' billion in 2023, the first full year after its listing.',
+              'Both companies turned losses into profits by ' ~ final ~ ' and used more than 95 per cent of their capacity.',
+              'Neither company published accounts for the years before 2023, so no comparison with the time before the listing is possible. CXMT names a world shortage of DRAM as a cause of its growth.') }}
+    <div class="evidence__pair">
+      {% for co in memory %}
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">{% if co.code == 'CO_YMTC' %}YMTC: sales more than tripled within two years of heavy losses{% else %}CXMT: sales grew almost seven times in two years, and the first profit came in {{ final }}{% endif %}</h3>
+          <p class="panel__unit">Revenue, RMB billion, annual, 2023–2025. Earlier years: Data unavailable</p>
+        </figcaption>
+        {% set items = [] %}{% for yr in memory_years %}{% set _ = items.append({'name': yr | string, 'value': co.rows[0].line['values'][yr - first]}) %}{% endfor %}
+        {{ bars(items, 70, '') }}
+        {% call reading() %}<p>{% if co.code == 'CO_YMTC' %}The listing did not close the company. Revenue rose, the gross margin went from {{ m(y, 1, 2023) }} to {{ m(y, 1, 2025) }} per cent, and more than half of its flash memory was sold outside the mainland in {{ final }}. The same company says that controls constrained the purchase of equipment in China. Growth and constraint existed together.{% else %}CXMT explains its further growth in 2026 by a world shortage, higher prices and its own new capacity. Its share of revenue from outside the mainland fell from {{ m(c, 6, 2023) }} to {{ m(c, 6, 2025) }} per cent, so domestic sales gained weight. It invested more than its revenue in both 2023 and 2024.{% endif %}</p>{% endcall %}
+        <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Figures of {{ co.name }}">
+          <table>
+            <caption>{{ co.name }}, 2023–2025. Each figure links to its source.</caption>
+            <thead><tr><th scope="col">Indicator</th>{% for yr in memory_years %}<th scope="col">{{ yr }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for r in co.rows %}<tr><th scope="row">{{ r.name }}</th>{% for yr in memory_years %}{% set v = r.line['values'][yr - first] %}{% if v is none %}<td class="is-missing">Data unavailable</td>{% else %}<td><a href="{{ r.line['links'][yr - first].url }}" rel="noopener">{{ v | num }}</a></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        <p class="chart-note">Gross margin is calculated here. The share from outside the mainland is printed by the company{% if co.code == "CO_YMTC" %} for its flash memory products, which are most of its revenue{% endif %}. Goods sold in Hong Kong count as outside the mainland, although some of them may return to it.</p>
+        <p class="chart-source">Source: prospectus of {{ co.name }}, filed with the Shanghai Stock Exchange (in Chinese).</p>
+      </figure>
+      {% endfor %}
+    </div>
+    {{ voices('memory') }}
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="processors" aria-labelledby="processors-heading">
+  <div class="evidence__inner">
+    {{ head('processors', 'Processor design', 'Four fabless companies on the Entity List: Hygon since 2019, Jingjia since 2021, Cambricon since 2022 and Loongson since 2023.') }}
+    {{ glance('Hygon lost AMD’s technical services, and some of its contracts for design software had not yet been renewed when it published its prospectus. Cambricon paused some research projects. Loongson and Jingjia sell less than before.',
+              'Hygon and Cambricon grew strongly. Cambricon’s revenue rose from RMB ' ~ at.processors_revenue.Cambricon[2024] | decimals(2) ~ ' billion to RMB ' ~ at.processors_revenue.Cambricon[final] | decimals(2) ~ ' billion in one year.',
+              'Cambricon explains its growth by demand for artificial intelligence. Foreign chips were also restricted in this market, but the company does not name this as a cause.') }}
+    <div class="evidence__pair">
+      {% call panel('processors_revenue', 'Two designers grew fast and two shrank, although all four were listed', 'Revenue, RMB billion, annual, 2018–2025', 'Hygon’s and Loongson’s figures start in 2019, when their prospectuses begin.', places=2) %}The same listing was followed by opposite results. Hygon and Cambricon sell processors for data centres, where demand rose. Loongson and Jingjia depend on government and specialised customers, whose orders fell. What a company sells, and to whom, mattered more than the listing alone.{% endcall %}
+      {% call panel('processors_profit', 'Hygon and Cambricon make profits; Loongson and Jingjia make losses', 'Net profit or loss, RMB billion, annual, 2018–2025', 'Part that belongs to shareholders of the parent company. Government grants are included.', places=2) %}Cambricon had its first profit in {{ final }}, after losses in every earlier year shown. Loongson moved from profit to loss in 2023, the year it was listed. Loongson names weak orders and Jingjia names lower demand and prices. Neither names the Entity List as the cause.{% endcall %}
+      {% call panel('processors_research', 'Hygon more than doubled research after 2022, while Cambricon cut it', 'Research spending, RMB billion, annual, 2018–2025', 'Includes the part of spending recorded as an asset.', places=2) %}Hygon now has to develop its processors without AMD and spent RMB {{ at.processors_research.Hygon[final] | decimals(2) }} billion in {{ final }}. Cambricon’s spending fell from RMB {{ at.processors_research.Cambricon[2022] | decimals(2) }} billion in 2022 to RMB {{ at.processors_research.Cambricon[2024] | decimals(2) }} billion in 2024, and the company links the cut to the listing. The same shock can push research up or down.{% endcall %}
+      {% call panel('processors_stock', 'Designers on the list keep very large stocks', 'Stock at the end of the year, in months of operating cost, 2019–2025', 'Calculated here: inventories divided by operating cost of the year, times 12. The year 2018 is left out because Cambricon’s cost was too small for a meaningful ratio.') %}Cambricon’s stock rose to {{ at.processors_stock.Cambricon[2024] | num }} months of cost in 2024 and Hygon’s to {{ at.processors_stock.Hygon[2024] | num }}. Hygon gives growing demand and a stable supply chain as its reasons. A company that may lose its suppliers buys ahead. At Loongson, where sales fell, the high figure may also reflect goods that were not sold.{% endcall %}
+    </div>
+    <div class="evidence__pair evidence__pair--next">
+      {% call panel('huawei', 'Huawei lost more than a quarter of its revenue in one year and has not fully recovered', 'Revenue of the whole Huawei group, RMB billion, annual, 2018–2025', 'Huawei owns the chip designer HiSilicon, whose sales are not published. The figures cover phones, networks and all other business, so they show the effect on a large user and designer of chips, not on chip sales.', 'Huawei annual report pages; each figure in the table links to its page', places=0) %}Huawei was listed in 2019 and lost free access to foreign chip plants in 2020. Its revenue fell from RMB {{ at.huawei.Huawei[2020] | whole }} billion to RMB {{ at.huawei.Huawei[2021] | whole }} billion in 2021 and reached RMB {{ at.huawei.Huawei[final] | whole }} billion in {{ final }}. The pages do not say how much of the fall came from the controls. Research spending rose from RMB {{ at.huawei_research.Huawei[2022] | num }} billion in 2022 to RMB {{ at.huawei_research.Huawei[final] | num }} billion.{% endcall %}
+      {% call panel('nvidia', 'Nvidia’s sales to China grew until 2024 and fell in 2025', 'Nvidia’s revenue from China including Hong Kong, US$ billion, fiscal years shown as calendar years, 2018–2025', 'Nvidia’s fiscal year ends in late January, so fiscal 2026 is shown as 2025. The company changed its basis from billing address to head office of the customer in fiscal 2026. The two lines must not be joined. All products are included, not only data centre chips.', 'Nvidia annual reports; each figure in the table links to its report') %}China went on buying foreign processors after the controls of 2022 and 2023, in versions made to fit the rules. Sales by head office fell from US${{ at.nvidia['By head office'][2024] | num }} billion to US${{ at.nvidia['By head office'][2025] | num }} billion when these versions needed a licence too. This leaves room for Chinese designers, but it also takes away the chips that their customers knew.{% endcall %}
+    </div>
+    <div class="findings findings--pair">
+      {% for f in studies if f.topic == 'controls_nvidia' %}
+      <div><h3>{{ f.title_en }}</h3><p>{{ f.summary }}</p><p class="findings__source"><a href="{{ f.source_url }}" rel="noopener">{{ f.document_title }}</a>, {{ f.locator }}</p></div>
+      {% endfor %}
+    </div>
+    {{ voices('processors') }}
+  </div>
+</section>
+
+<section class="evidence" id="design" aria-labelledby="design-heading">
+  <div class="evidence__inner">
+    {{ head('design', 'Other chip design', 'Three large fabless companies for which no listing was found: OmniVision (image sensors), GigaDevice (memory and controllers) and Montage (memory interfaces).') }}
+    {{ glance('OmniVision says that controls limit the access of Chinese companies to advanced technology. All three earned less profit in 2023 than in 2022.',
+              'All three reached their highest revenue so far in ' ~ final ~ '.',
+              'Results follow the market for phones, computers and servers. Montage reports no major adverse effect of trade friction so far.') }}
+    <div class="evidence__pair">
+      {% call panel('design_revenue', 'Sales fell in 2022 or 2023 and then reached new highs', 'Revenue, RMB billion, annual, 2018–2025', 'OmniVision was called Will Semiconductor until 2025 and bought the American company OmniVision in 2019, which explains the jump in that year. Its figure for 2018 is the one first published.') %}These companies were not placed on the list and could go on buying from foreign foundries and selling abroad. Their sales fell in 2022 or 2023 and then rose again. It serves as a comparison for the companies that were listed.{% endcall %}
+      {% call panel('design_margin', 'Margins fell in the downturn and partly recovered', 'Gross margin, per cent of revenue, annual, 2018–2025', 'Calculated here: revenue less operating cost, divided by revenue. Montage began to sell server platforms in 2021 in volume, which have a lower margin than its interface chips.') %}The margins of OmniVision and GigaDevice reached their lowest point in 2023, when foundry margins fell as well. A fall that appears at listed and unlisted companies in the same year is more likely to come from the market than from a particular measure.{% endcall %}
+      {% call panel('design_abroad', 'These designers still earn most of their revenue outside the mainland', 'Share of revenue from outside mainland China, per cent, annual, 2018–2025', 'Calculated here from revenue by region. Hong Kong counts as outside the mainland, and many chips sold there return to factories in China. GigaDevice changed its regions in the report for 2025, so that year is left out. Montage has no figure for 2018.') %}In 2025 the share was {{ at.design_abroad.Montage[2025] | num }} per cent at Montage and {{ at.design_abroad.OmniVision[2025] | num }} per cent at OmniVision. The measures did not cut these firms off from foreign and Hong Kong trade. It also means that they remain exposed: a listing would touch the larger part of their business.{% endcall %}
+      {% call panel('design_profit', 'Profits collapsed in 2023 and came back', 'Net profit, RMB billion, annual, 2018–2025', 'Part that belongs to shareholders of the parent company.', places=2) %}GigaDevice earned RMB {{ at.design_profit.GigaDevice[2022] | decimals(2) }} billion in 2022 and RMB {{ at.design_profit.GigaDevice[2023] | decimals(2) }} billion in 2023. Profit recovered at all three within two years. In a segment without listings, one bad year was not the start of a lasting decline.{% endcall %}
+    </div>
+    {{ voices('design') }}
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="eda" aria-labelledby="eda-heading">
+  <div class="evidence__inner">
+    {{ head('eda', 'Design software', 'Empyrean makes software for designing chips. It has been on the Entity List since December 2024.') }}
+    {{ glance('Profit fell in 2024 and 2025. The company names limits on business and blocked supply as risks if trade friction continues.',
+              'Revenue rose every year and was ' ~ (at.eda_revenue.Empyrean[final] / at.eda_revenue.Empyrean[2020]) | num ~ ' times its 2020 level in ' ~ final ~ '.',
+              'Profit began to fall before the listing took effect. Heavy research spending explains part of it.') }}
+    <div class="evidence__pair evidence__pair--three">
+      {% call panel('eda_revenue', 'Revenue went on rising, but more slowly', 'Revenue, RMB million, annual, 2019–2025', 'Accounts start in 2019, when the prospectus begins.', places=0) %}Growth slowed from {{ ((at.eda_revenue.Empyrean[2023] / at.eda_revenue.Empyrean[2022] - 1) * 100) | num }} per cent in 2023 to {{ ((at.eda_revenue.Empyrean[2025] / at.eda_revenue.Empyrean[2024] - 1) * 100) | num }} per cent in 2025. The company still grows, but it remains small: its sales are about {{ (at.eda_revenue.Empyrean[2025] / at.equipment_revenue.NAURA[2025] / 10) | whole }} per cent of those of NAURA, the largest equipment maker here.{% endcall %}
+      {% call panel('eda_profit', 'Profit fell by more than two thirds from 2023 to 2025', 'Net profit, RMB million, annual, 2019–2025', 'Part that belongs to shareholders of the parent company.', places=0) %}The company earned RMB {{ at.eda_profit.Empyrean[2023] | whole }} million in 2023 and RMB {{ at.eda_profit.Empyrean[2025] | whole }} million in 2025. Revenue rose in the same years, so costs grew faster than sales. Building domestic software does not yet pay well.{% endcall %}
+      {% call panel('eda_research', 'Research takes about two thirds of revenue', 'Research spending, per cent of revenue, annual, 2019–2025', 'Calculated here. Includes the part of spending recorded as an asset.') %}The share rose from {{ at.eda_research.Empyrean[2020] | num }} per cent in 2020 to {{ at.eda_research.Empyrean[2024] | num }} per cent in 2024. This shows how much effort a complete set of domestic design tools needs. It is a cost of catching up, not yet a proof of success.{% endcall %}
+    </div>
+    {{ voices('eda') }}
+  </div>
+</section>
+
+<section class="evidence" id="equipment" aria-labelledby="equipment-heading">
+  <div class="evidence__inner">
+    {{ head('equipment', 'Equipment', 'NAURA, ACM Research (Shanghai), Piotech and Hwatsing were listed in December 2024. AMEC lost a licence privilege on the same day.') }}
+    {{ glance('NAURA warns that imported parts may take longer to buy and cost more. Suppliers of ACM Shanghai need licences for items under US control.',
+              'Combined revenue of the five makers was ' ~ (groups.equipment.years[final].revenue / groups.equipment.years[2020].revenue) | num ~ ' times its 2020 level in ' ~ final ~ '. This is the clearest gain of any segment with full accounts.',
+              'China’s fabs were also expanding quickly. Part of the growth may therefore have come without the controls.') }}
+    <div class="evidence__pair">
+      {% call panel('equipment_revenue', 'Sales of Chinese equipment makers rose in every year', 'Revenue, RMB billion, annual, 2018–2025', 'Whole companies. NAURA also sells electronic components and equipment for other industries.') %}None of the five had a fall in revenue in any year after 2019, not even in 2023, when foundries and designers shrank. This fits the view that fabs turned to domestic tools when foreign supply became uncertain. AMEC, however, explains the wider use of domestic tools by their technology, price and service.{% endcall %}
+      {% call panel('origin', 'The United States lost its place as a supplier of chipmaking machines', 'Share of China’s imports of chipmaking machines by country of origin, per cent of value, annual, 2018–2025', 'HS 8486.20, machines for making semiconductor devices and circuits. Country of origin as recorded by customs. American companies also have factories in Singapore and Malaysia, so their share may be larger than the US line shows.', 'China Customs data reported to UN Comtrade; each figure in the table links to it') %}The share of machines made in the United States fell from {{ at.origin['United States'][2018] | num }} per cent in 2018 to {{ at.origin['United States'][final] | num }} per cent in {{ final }}. The Netherlands and Singapore gained. China changed the origin of its machines more than it reduced its need for them.{% endcall %}
+      {% call panel('machines', 'China imports more machines than before the controls', 'China’s imports of chipmaking machines, US$ billion, annual, 2018–2025', 'HS 8486.20, current prices, all origins. Machines bought by foreign-owned plants in China are included.', 'China Customs data reported to UN Comtrade; each figure in the table links to it') %}Imports reached US${{ at.machines['Machine imports'][final] | num }} billion in {{ final }}, against US${{ at.machines['Machine imports'][2022] | num }} billion in 2022. The controls block certain machines, not all of them, and buyers may have ordered early. Domestic sales and imports grew together, so replacement is still partial.{% endcall %}
+      {% call panel('foreign', 'American suppliers still sell about a third of their output to China', 'China’s share of company revenue, per cent, fiscal years 2018–2025', 'Fiscal years end in June for KLA and Lam Research and in October for Applied Materials. China is a place of delivery and includes foreign-owned plants.', 'annual reports of the companies filed with the US Securities and Exchange Commission; each figure in the table links to its document') %}China’s share peaked at around 40 per cent in fiscal 2024 and then fell. The controls also have a cost for American firms, which depend on this market. In fiscal {{ final }} Lam Research still earned {{ at.foreign['Lam Research'][final] | num }} per cent of its revenue there.{% endcall %}
+      {% call panel('equipment_margin', 'Margins rose until 2022 or 2023 and have fallen since', 'Gross margin, per cent of revenue, annual, 2018–2025', 'Calculated here. From 2024 the cost of guarantees counts as operating cost, which lowers the margin by an amount that differs between companies. The break is therefore partly a change of accounting rules. Hwatsing’s cost for 2018 was not collected.') %}Margins rose as the makers grew. The fall after 2023 is due in part to the new accounting rule. Dearer imported parts, a risk that NAURA names, may also weigh on it, but the accounts do not separate these causes.{% endcall %}
+      {% call panel('equipment_research', 'AMEC spends almost a third of revenue on research', 'Research spending, per cent of revenue, annual, 2019–2025', 'Calculated here. Includes the part of spending recorded as an asset. The year 2018 is left out because two companies had very little revenue.') %}AMEC raised research from {{ at.equipment_research.AMEC[2022] | num }} per cent of revenue in 2022 to {{ at.equipment_research.AMEC[final] | num }} per cent in {{ final }}. At Piotech and NAURA the share fell only because sales grew even faster. In yuan, all five companies spent more on research than in 2022.{% endcall %}
+      {% call panel('equipment_stock', 'Stocks peaked between 2021 and 2023', 'Stock at the end of the year, in months of operating cost, 2019–2025', 'Calculated here: inventories divided by operating cost of the year, times 12. Stock includes tools that a customer is still testing. The year 2018 is left out because two companies were very small.') %}Equipment makers always hold large stocks, because a tool may stand at the customer for months before it is accepted. The rise to {{ at.equipment_stock.Piotech[2023] | num }} months at Piotech in 2023 fits both many tools under test and early purchases of parts. Since then stocks have been turned into sales.{% endcall %}
+      <figure class="panel">
+        <figcaption>
+          <h3 class="panel__title">Domestic makers may supply about a third of China’s chipmaking equipment</h3>
+          <p class="panel__unit">Share of domestic equipment, per cent, {{ localisation | map(attribute='name') | join(' and ') }}. Earlier years: Data unavailable</p>
+        </figcaption>
+        {{ bars(localisation) }}
+        {% call reading() %}<p>The reported share rose by {{ (localisation[-1].value - localisation[0].value) | short }} points in one year, the year after the listings of December 2024. It would mean that about two thirds of the equipment is still foreign. The direction agrees with the sales figures above.</p>{% endcall %}
+        <p class="chart-note">Both figures come from one annual report, which cites industry statistics without naming them. They are not official, and the method behind them is not published, so they should be read as orders of size.</p>
+        <p class="chart-source">Source: {{ link(localisation[-1].url, 'annual report published in February 2026') }}, page 46 (in Chinese).</p>
+      </figure>
+    </div>
+    {{ voices('equipment') }}
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="materials" aria-labelledby="materials-heading">
+  <div class="evidence__inner">
+    {{ head('materials', 'Materials', 'NSIG (silicon wafers), Anji (polishing liquids) and Nata (precursors, gases and photoresists). Nata and a wafer subsidiary of NSIG were listed in December 2024.') }}
+    {{ glance('Nata says that advanced photoresists still come from abroad. NSIG lost RMB ' ~ (0 - at.materials_profit.NSIG[final]) | num ~ ' billion in ' ~ final ~ '.',
+              'Anji’s revenue was ' ~ (at.materials_revenue.Anji[final] / at.materials_revenue.Anji[2020]) | num ~ ' times its 2020 level in ' ~ final ~ ', and Nata reports faster use of domestic materials.',
+              'NSIG explains its losses by price pressure and competition among Chinese wafer makers, and not by the listing.') }}
+    <div class="evidence__pair">
+      {% call panel('materials_revenue', 'All three materials makers sell far more than in 2018', 'Revenue, RMB billion, annual, 2018–2025', 'Whole companies. Part of Nata’s sales goes to makers of displays and LEDs.', places=2) %}Growth went on after the listings of December 2024. New Chinese fabs need wafers, polishing liquids and gases, and local supply is a protection against interrupted imports. The firms remain small: together they had RMB {{ groups.materials.years[final].revenue | num }} billion of revenue in {{ final }}.{% endcall %}
+      {% call panel('materials_margin', 'Anji keeps a high margin, while NSIG sells below cost', 'Gross margin, per cent of revenue, annual, 2018–2025', 'Calculated here: revenue less operating cost, divided by revenue.') %}Suppliers of different materials have opposite results. Anji sells polishing liquids at a stable margin. NSIG reports strong price competition among Chinese wafer makers, which have all added capacity. Replacing imports does not make every supplier profitable.{% endcall %}
+      {% call panel('materials_profit', 'NSIG’s losses grew as the others earned more', 'Net profit or loss, RMB billion, annual, 2018–2025', 'Part that belongs to shareholders of the parent company.', places=2) %}NSIG’s loss of RMB {{ (0 - at.materials_profit.NSIG[2024]) | decimals(2) }} billion in 2024 came almost wholly before its subsidiary was listed in December of that year. The listing cannot be its cause. The company names pressure on world wafer prices and growing domestic capacity.{% endcall %}
+      {% call panel('materials_research', 'Research grew more slowly than sales at Nata and faster at NSIG', 'Research spending, per cent of revenue, annual, 2019–2025', 'Calculated here. Includes the part of spending recorded as an asset. The year 2018 is left out, as for equipment.') %}Anji spends between 15 and 22 per cent of revenue on research. Nata’s share fell from {{ at.materials_research.Nata[2020] | num }} per cent in 2020, when it was developing photoresists, to {{ at.materials_research.Nata[final] | num }} per cent. Advanced photoresist, the hardest material to replace, remains mainly foreign according to Nata itself.{% endcall %}
+    </div>
+    {{ voices('materials') }}
+  </div>
+</section>
+
+<section class="evidence" id="packaging" aria-labelledby="packaging-heading">
+  <div class="evidence__inner">
+    {{ head('packaging', 'Packaging and testing', 'JCET, Tongfu and Huatian finish chips for customers in China and abroad. No listing of the three was found.') }}
+    {{ glance('Margins and profits fell sharply in 2023 and have only partly recovered. JCET plans to change its mix of foreign customers because of political risk.',
+              'Revenue reached a new high in ' ~ final ~ ' at all three. JCET and Tongfu still work mainly for customers abroad.',
+              'The fall of 2023 came in the same year as at the foundries and the designers. The figures cannot separate the controls from the weak market of that year.') }}
+    <div class="evidence__pair">
+      {% call panel('packaging_revenue', 'Packaging grew steadily, with a pause in 2023', 'Revenue, RMB billion, annual, 2018–2025', 'Growth includes companies that were bought, such as JCET’s purchase of a memory packaging plant in Shanghai in 2024.') %}No listing was found in this segment, and it is one of the two that grew least: its revenue in {{ final }} was {{ (groups.packaging.years[final].revenue / groups.packaging.years[2020].revenue) | num }} times that of 2020. It shows how a part of the industry developed that the listings did not name.{% endcall %}
+      {% call panel('packaging_margin', 'Margins are below their level of 2021', 'Gross margin, per cent of revenue, annual, 2018–2025', 'Calculated here: revenue less operating cost, divided by revenue.') %}All three margins reached their highest level in 2021, during the world shortage of chips, and fell when it ended. Huatian’s went from {{ at.packaging_margin.Huatian[2021] | num }} to {{ at.packaging_margin.Huatian[2023] | num }} per cent in two years. Unlisted companies thus suffered as much in the downturn as listed ones.{% endcall %}
+      {% call panel('packaging_abroad', 'JCET stayed international, while Huatian turned to the home market', 'Share of revenue from outside mainland China, per cent, annual, 2018–2025', 'Calculated here from revenue by region. Hong Kong counts as outside the mainland.') %}JCET’s share from abroad hardly changed and was {{ at.packaging_abroad.JCET[final] | num }} per cent in {{ final }}. Huatian’s fell from {{ at.packaging_abroad.Huatian[2019] | num }} to {{ at.packaging_abroad.Huatian[final] | num }} per cent and Tongfu’s also declined. Foreign customers did not leave Chinese packaging as a whole.{% endcall %}
+      {% call panel('packaging_profit', 'Two of three companies earn less than in 2021', 'Net profit or loss, RMB billion, annual, 2018–2025', 'Part that belongs to shareholders of the parent company.', places=2) %}Tongfu is the exception: it earned RMB {{ at.packaging_profit.Tongfu[final] | decimals(2) }} billion in {{ final }}, more than in 2021. JCET and Huatian earned about half of what they did then, on higher sales.{% endcall %}
+    </div>
+    {{ voices('packaging') }}
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="trade" aria-labelledby="trade-heading">
+  <div class="evidence__inner">
+    {{ head('trade', 'Trade in chips and machines', 'What crossed the border before and after the controls.') }}
+    <div class="evidence__pair evidence__pair--three">
+      {% call panel('american', 'US exports of chipmaking machines to China have fallen by two thirds since 2021', 'Exports of the United States to China, US$ billion, annual, 2018–2025', 'HS 8486 (machines, parts and accessories) and HS 8542 (integrated circuits), as recorded by US customs. Hong Kong is not included. Chips designed by American firms but made in Taiwan are not US exports.', 'United States data reported to UN Comtrade; each figure in the table links to it') %}US exports of machines and parts fell from US${{ at.american['Chipmaking machines and parts'][2021] | num }} billion in 2021 to US${{ at.american['Chipmaking machines and parts'][final] | num }} billion in {{ final }}. Chips fell by more than half until 2023 and then recovered. The shock is clear in direct trade with the United States.{% endcall %}
+      {% call panel('processor_imports', 'China spends as much on imported processors as before the controls of 2022', 'China’s imports of processors and controllers, US$ billion, annual, 2018–2025', 'HS 8542.31, all origins. The code holds all processors and controllers, simple and advanced. It cannot show the loss of the most advanced chips.', 'China Customs data reported to UN Comtrade; each figure in the table links to it') %}Imports fell in 2023 and were back at US${{ at.processor_imports['Processor imports'][final] | num }} billion in {{ final }}, the level of 2022. The controls changed which processors China can buy, not the total amount it pays. Dependence on foreign processors has not ended.{% endcall %}
+      {% call panel('chips', 'China’s chip exports have grown faster than its imports', 'China’s imports and exports of integrated circuits, US$ billion, annual, 2018–2025', 'HS 8542, current prices. Foreign-owned plants in China are included, and many exports are chips that were only packaged in China.', 'China Customs data reported to UN Comtrade; each figure in the table links to it', places=0) %}Exports in {{ final }} were {{ (at.chips.Exports[final] / at.chips.Exports[2020]) | num }} times those of 2020, and imports {{ (at.chips.Imports[final] / at.chips.Imports[2020]) | num }} times. China did not leave the world chip market. It still bought about twice as much as it sold.{% endcall %}
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="latest" aria-labelledby="latest-heading">
+  <div class="evidence__inner">
+    {{ head('latest', 'The first nine months of 2026', 'The newest figures, compared with the same months of 2025. They are not audited.') }}
+    <div class="panel">
+      <h3 class="panel__title">{{ nine_months | selectattr('growth', 'gt', 0) | list | length }} of {{ nine_months | length }} companies sold more than a year before</h3>
+      <p class="panel__unit">Revenue and net profit, RMB billion, January to September</p>
+      <div class="data-table__scroll data-table data-table--open data-table--tall" tabindex="0" role="region" aria-label="First nine months of 2026">
+        <table>
+          <caption class="visually-hidden">Revenue and net profit in the first nine months of 2025 and 2026</caption>
+          <thead><tr><th scope="col">Company</th><th scope="col">Revenue 2025</th><th scope="col">Revenue 2026</th><th scope="col">Change</th><th scope="col">Net profit 2025</th><th scope="col">Net profit 2026</th></tr></thead>
+          <tbody>
+          {% for r in nine_months %}
+          <tr><th scope="row">{{ r.name }}<span class="data-table__unit">{{ r.segment }}</span></th><td>{{ r.revenue_before | decimals(2) }}</td><td><a href="{{ r.url }}" rel="noopener">{{ r.revenue | decimals(2) }}</a></td><td>{{ '+' if r.growth > 0 }}{{ r.growth | num }}%</td><td>{{ r.profit_before | decimals(2) }}</td><td>{{ r.profit | decimals(2) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel__text">
+        {% call reading() %}<p>Memory stands out. CXMT and GigaDevice both explain their growth by tight supply and higher prices of memory chips in the world, not by the controls. Equipment and materials went on growing in the second year after the listings of December 2024. Loongson, Jingjia and NSIG still make losses.</p>{% endcall %}
+        <div><p class="chart-note">YMTC is missing because no report for these months was found. Figures for part of a year must not be compared with the full years above. The figures for 2025 are those printed in the 2026 reports.</p>
+        <p class="chart-source">Source: reports for the third quarter of 2026, linked in the table (in Chinese).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="balance" aria-labelledby="balance-heading">
+  <div class="evidence__inner">
+    {{ head('balance', 'Gains and losses', 'An overall assessment. It rests on the records above and goes no further than they do.') }}
+    <div class="evidence__pair">
+      <div class="panel">
+        <h3 class="panel__title">What China’s industry lost</h3>
+        <ul class="plain-list">
+          <li><strong>Access to the most advanced tools.</strong> SMIC reports that licences for items used only at 10 nm and below are presumed to be refused.</li>
+          <li><strong>Suppliers and know-how.</strong> Hygon lost AMD’s technical services, and some contracts for design software had not yet been renewed in 2022.</li>
+          <li><strong>Direct trade with the United States.</strong> US exports of chipmaking machines and parts fell from US${{ at.american['Chipmaking machines and parts'][2021] | num }} billion in 2021 to US${{ at.american['Chipmaking machines and parts'][final] | num }} billion in {{ final }}.</li>
+          <li><strong>American customers.</strong> Their share of SMIC’s revenue fell from {{ at.smic_customers['United States'][2019] | num }} per cent in 2019 to {{ at.smic_customers['United States'][final] | num }} per cent.</li>
+          <li><strong>Huawei’s size.</strong> Its revenue in {{ final }} was still below that of 2020, the year in which the United States restricted chips made for it abroad.</li>
+          <li><strong>Efficiency.</strong> SMIC, Hygon and Cambricon hold larger stocks than in 2020, and SMIC reported longer waiting times for equipment.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="panel__title">What it gained</h3>
+        <ul class="plain-list">
+          <li><strong>A home market for domestic tools.</strong> Five equipment makers had {{ (groups.equipment.years[final].revenue / groups.equipment.years[2020].revenue) | num }} times their 2020 revenue in {{ final }}.</li>
+          <li><strong>Local customers.</strong> China’s share of SMIC’s revenue rose to {{ at.smic_customers.China[final] | num }} per cent, and Hua Hong’s to {{ at.huahong_customers.China[final] | num }} per cent.</li>
+          <li><strong>Scale.</strong> SMIC and Hua Hong added capacity in almost every year and kept most of it in use.</li>
+          <li><strong>Demand for Chinese processors.</strong> Hygon and Cambricon became profitable.</li>
+          <li><strong>Faster use of domestic supply.</strong> CXMT, AMEC and Nata report it, although AMEC and Nata do not say that the controls caused it.</li>
+        </ul>
+      </div>
+    </div>
+    {% call reading() %}<p>The losses are mainly in technology and foreign links. The gains are mainly in sales and scale. They do not cancel each other out: a larger industry that sells to the home market can still lack the tools for the most advanced chips.</p>{% endcall %}
+
+    <h3 class="panel__title findings__title">What outside research found</h3>
+    <div class="findings">
+      {% for f in studies if f.topic == 'controls' %}
+      <div><h4>{{ f.title_en }}</h4><p>{{ f.summary }}</p><p class="findings__source"><a href="{{ f.source_url }}" rel="noopener">{{ f.document_title }}</a>, {{ f.locator }}</p></div>
+      {% endfor %}
+    </div>
+    <p class="chart-note">The study is a working paper. It compares listed firms and their suppliers with similar firms, which the figures on this page do not do. It covers firms of all industries on the control lists, not only chip companies.</p>
+
+    <div class="about-text__body about-text__body--answer">
+      <p class="question">China’s chip industry kept growing under the controls, but it turned towards its home market.</p>
+      <p>No segment followed here was smaller in {{ final }} than in {{ base }}, or than in 2023 for memory. The clearest changes are a shift from foreign to domestic customers and suppliers, larger stocks, and a barrier at the most advanced processes. The clearest gain is in equipment, a field that the controls themselves target.</p>
+      <p>Results differ within segments as well. Of four processor designers on the same list, two grew fast and two shrank. The fall of 2023 hit listed and unlisted companies alike. It should not be counted as an effect of the controls without further evidence.</p>
+      <p>How the industry would have developed without the measures cannot be known from these records. The figures support the statement that growth continued under the controls. They do not support the statement that it happened because of them, except where a company says so.</p>
+    </div>
+
+    <div class="evidence__pair evidence__pair--next" id="limits">
+      <div class="panel">
+        <h3 class="panel__title">Limits of the evidence</h3>
+        <ul class="plain-list">
+          <li>The companies followed are listed on stock exchanges. Firms that failed or never published accounts are missing, which makes the picture better than it may be.</li>
+          <li>Statements in filings are the companies’ own views.</li>
+          <li>Export to Hong Kong counts as foreign, although goods may return to the mainland.</li>
+          <li>Figures are those first published for each year. Some were changed later, mainly by the accounting rule on guarantees.</li>
+          <li>Amounts are in current prices, and US dollars and yuan are never added.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="panel__title">What is still missing</h3>
+        <ul class="plain-list">
+          <li>Accounts of HiSilicon, UNISOC and the lithography maker SMEE.</li>
+          <li>Accounts of YMTC and CXMT before 2023.</li>
+          <li>SMIC’s revenue by process after 2021.</li>
+          <li>The number of licences refused for each company.</li>
+          <li>Yields and real output of advanced chips, for which no company figure was found.</li>
+          <li>The number of jobs and projects that were given up because of the controls.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="chart-note">Downloads: <a href="data/post-shock-observations.csv" download>all figures</a> and <a href="data/control-impact-records.csv" download>measures and company statements</a>. Every record names its document and page, and was checked against the original by someone other than the person who recorded it.</p>
+  </div>
+</section>
+
+</main>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ chart_data | safe }}</script>
+<script src="assets/js/site.js" defer></script>
+{% endblock %}

@@ -390,7 +390,9 @@ def collect(store: Store, preview: bool = False) -> dict:
         "kinds": POLICY_KINDS, "kind_names": [(k, v["name"]) for k, v in POLICY_KINDS.items()],
         "segments": segments, "grades": GRADES,
         "policies": policies, "investments": investments, "milestones": milestones, "links": links,
-        "findings": _checked(store, "findings", preview, "position"), "funds": funds,
+        "findings": [f for f in _checked(store, "findings", preview, "position")
+                     if not f["topic"].startswith("controls")],  # shown on the Post-Shock page
+        "funds": funds,
         "companies": companies, "panel": panel, "lines": lines, "charts": charts, "last": last,
         "totals": totals,
         # Money named as missing from the totals.

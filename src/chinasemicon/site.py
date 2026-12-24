@@ -26,7 +26,7 @@ SITE_PAGES = [
     {"file": "policy-progress.html", "name": "Policy & Progress",
      "template": "policy-progress.html.j2"},
     {"file": "post-shock-period.html", "name": "Post-Shock Period",
-     "template": "placeholder.html.j2"},
+     "template": "post-shock-period.html.j2"},
     {"file": "legacy-memory-chips.html", "name": "Legacy and Memory Chip Industry",
      "template": "placeholder.html.j2"},
     {"file": "case-studies.html", "name": "Case Studies", "template": "placeholder.html.j2"},
@@ -383,11 +383,13 @@ def build(store: Store, preview: bool = False) -> Path:
                        "title_original", "source_url", "publication_date", "locator", "checked_by"]
     _write_csv(docs / "data" / "barriers.csv", barrier_columns, page["barriers"])
 
-    # The policy page has its own collector, which uses the helpers above.
-    from . import policy_page
+    # Two pages have their own collectors, which use the helpers above.
+    from . import policy_page, shock_page
     policy = policy_page.collect(store, preview)
+    shock = shock_page.collect(store, preview)
     _write_csv(docs / "data" / "policy-progress-observations.csv", columns, policy["used"])
-    for name, rows in policy["downloads"].items():
+    _write_csv(docs / "data" / "post-shock-observations.csv", columns, shock["used"])
+    for name, rows in (policy["downloads"] | shock["downloads"]).items():
         _write_csv(docs / "data" / f"{name}.csv", list(rows[0]), rows)
 
     env = Environment(loader=FileSystemLoader(store.root / "site"), autoescape=True,
@@ -401,7 +403,8 @@ def build(store: Store, preview: bool = False) -> Path:
     home = {**page, "tracks": TRACKS, "all_years": YEARS,
             "periods": [f"{a}–{b}" for a, b in PERIODS]}
     for item in SITE_PAGES:
-        values = policy if item["template"] == "policy-progress.html.j2" else home
+        values = {"policy-progress.html.j2": policy,
+                  "post-shock-period.html.j2": shock}.get(item["template"], home)
         html = env.get_template(item["template"]).render(
             **values | {"site_pages": SITE_PAGES, "published": page["published"],
                         "chart_data": _json(values["all_years"], values["charts"]),

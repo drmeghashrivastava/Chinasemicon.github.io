@@ -71,7 +71,8 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
                      revise_reason: str | None = None) -> dict[str, int]:
     """Validate and add records from one document.
 
-    A record repeating a known value from the same source is skipped. A different
+    A record repeating a known value from the same source is skipped, unless
+    ``revise_reason`` is given and its locator or notes differ. A different
     value is an error unless ``revise_reason`` is given; then the new observation
     supersedes the old one, which stays in the ledger. The same applies when an API
     cell already recorded is now assigned to a different entity, product or basis.
@@ -85,9 +86,10 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
     columns = ", ".join(KEY)
     known, api_cells = {}, {}
     for row in store.query(
-            f"SELECT observation_id, value, locator, extraction_method, {columns} "
+            f"SELECT observation_id, value, locator, notes, extraction_method, {columns} "
             "FROM current_observations WHERE source_id = ?", [document["source_id"]]):
-        known[tuple(row[k] for k in KEY)] = (row["observation_id"], row["value"])
+        known[tuple(row[k] for k in KEY)] = (row["observation_id"], row["value"],
+                                             row["locator"], row["notes"])
         if row["extraction_method"] == "api":
             api_cells[_cell(row)] = (row["observation_id"], row["value"])
 
@@ -100,7 +102,8 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
             key = tuple(observation.get(k) for k in KEY)
             value = Decimal(observation["value"])
             old = known.get(key)
-            if old and old[1] == value:
+            described = (observation.get("locator"), observation.get("notes") or None)
+            if old and old[1] == value and not (revise_reason and old[2:] != described):
                 unchanged += 1
                 continue
             if not old and observation["extraction_method"] == "api":
@@ -110,7 +113,7 @@ def add_observations(store: Store, run_id: str, document_id: str, records: list[
                                  "give a revision reason to supersede it")
         except ValueError as e:
             raise ValueError(f"record {number}: {e}") from e
-        known[key] = (observation["observation_id"], value)
+        known[key] = (observation["observation_id"], value, *described)
         observations.append(observation)
         if old:
             revisions.append({

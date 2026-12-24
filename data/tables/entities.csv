@@ -273,7 +273,7 @@ YEM,economy,Yemen,,,,https://comtradeapi.un.org/files/v1/app/reference/partnerAr
 ZMB,economy,Zambia,,,,https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json,
 ZWE,economy,Zimbabwe,,,,https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json,
 CO_SMIC,company,SMIC,中芯国际,688981,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
-CO_HUAHONG,company,Hua Hong Semiconductor,华虹宏力,688347,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_HUAHONG,company,Hua Hong Semiconductor,华虹半导体有限公司,688347,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_CRMICRO,company,China Resources Microelectronics,华润微,688396,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_CXMT,company,CXMT,长鑫科技,688825,memory,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_GIGADEVICE,company,GigaDevice,兆易创新,603986,memory,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
@@ -338,3 +338,7 @@ INV_REFORM,fund,China Structural Reform Fund,中国国有企业结构调整基�
 INV_GUOXIN_CAP,state_investor,Guoxin Investment,国新投资有限公司,,state_enterprise,,"Listed as a state-owned legal person (SMIC results 2020, PDF page 86)"
 INV_XINWEI,state_investor,Shanghai Xinwei Technology Group,上海新微科技集团有限公司,,state_enterprise,,"Short name 新微集团. State legal-person shareholder (NSIG prospectus, PDF page 57); the page does not name its owner"
 INV_PUDONG,state_investor,Shanghai Pudong Emerging Industry Investment,上海浦东新兴产业投资有限公司,,municipal,,"State shareholder marked SS (AMEC prospectus, PDF page 84). Placed at city level by its name"
+CO_LOONGSON,company,Loongson Technology,龙芯中科,688047,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_JINGJIA,company,Jingjia Microelectronics,景嘉微,300474,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_HUAWEI,company,Huawei Investment & Holding,华为投资控股有限公司,,electronics,https://www.huawei.com/en/annual-report,Not listed on an exchange. Parent of the chip designer HiSilicon; whose sales are not published separately
+CO_NVIDIA,company,NVIDIA,英伟达,NVDA,design_foreign,https://investor.nvidia.com/,Fiscal year ends in late January; so fiscal 2026 is mostly calendar 2025

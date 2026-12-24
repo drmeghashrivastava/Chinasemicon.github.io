@@ -22,7 +22,8 @@ def test_parse_number_rejects_what_is_not_one_number(text):
     ("亿块", ("units", 10**8)), ("万亿元", ("CNY", 10**12)), ("百万美元", ("USD", 10**6)),
     ("千克", ("kg", 1)), ("万吨", ("kg", 10**7)), ("万片/月", ("wafers_per_month", 10**4)),
     ("US$ billion", None), ("％", ("percent", 1)),
-    ("百万円", ("JPY", 10**6)), ("€ million", None), ("million EUR", ("EUR", 10**6)), ("人民币 亿元", None)])
+    ("百万円", ("JPY", 10**6)), ("€ million", None), ("million EUR", ("EUR", 10**6)), ("人民币 亿元", None),
+    ("CNY Million", ("CNY", 10**6))])
 def test_parse_unit(text, expected):
     if expected is None:
         with pytest.raises(ValueError):

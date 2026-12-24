@@ -210,6 +210,33 @@ CREATE TABLE findings (
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 
+-- Post-Shock Period page: what each export control measure did to a named company, and what the
+-- company itself has said about it. Edited and checked in the same way as the findings.
+CREATE TABLE impact_records (
+    record_id      VARCHAR PRIMARY KEY,
+    position       INTEGER NOT NULL UNIQUE,
+    segment        VARCHAR NOT NULL CHECK (segment IN
+                     ('foundry', 'memory', 'processors', 'design', 'eda', 'equipment', 'materials',
+                      'packaging', 'industry')),
+    entity_id      VARCHAR REFERENCES entities (entity_id),
+    dated_on       DATE NOT NULL,     -- effective date of a measure, publication date of a statement
+    kind           VARCHAR NOT NULL CHECK (kind IN ('measure', 'statement')),
+    direction      VARCHAR NOT NULL CHECK (direction IN
+                     ('restriction', 'harm', 'adaptation', 'gain', 'no_effect', 'other_cause')),
+    title_en       VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    page_url       VARCHAR NOT NULL CHECK (page_url LIKE 'http%'),
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK ((kind = 'measure') = (direction = 'restriction')),
+    CHECK (kind = 'statement' OR entity_id IS NOT NULL),
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Policy & Progress page. These four tables are edited and checked in the same way: each row
 -- cites an archived document and is published once someone else has checked it.
 

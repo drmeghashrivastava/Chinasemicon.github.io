@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 from conftest import ROOT
 
-from chinasemicon import pipeline, policy_page, site
+from chinasemicon import pipeline, policy_page, shock_page, site
 from chinasemicon.store import open_store
 
 YEARS = range(2014, 2017)
@@ -97,10 +97,17 @@ def policy():
         return policy_page.collect(store, preview=True)
 
 
+@pytest.fixture(scope="module")
+def shock():
+    with open_store(ROOT) as store:
+        return shock_page.collect(store, preview=True)
+
+
 @pytest.fixture
-def buildable(filled, policy, monkeypatch):
+def buildable(filled, policy, shock, monkeypatch):
     """The made-up homepage beside the real second page, which needs far more data."""
     monkeypatch.setattr(policy_page, "collect", lambda *_: copy.deepcopy(policy) | {"preview": False})
+    monkeypatch.setattr(shock_page, "collect", lambda *_: copy.deepcopy(shock) | {"preview": False})
     return filled
 
 
