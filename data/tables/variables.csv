@@ -74,3 +74,17 @@ invention_patents,companies,Invention patents held,累计获得发明专利,"Inv
 sales_to_customer,companies,Sales to a named customer,对指定客户的销售额,"Sales of the company to the customer named as counterparty, as printed in a prospectus or in the table of related-party transactions",CNY,flow,0,,A prospectus names the group; a related-party table names each company of the group
 purchases_from_supplier,companies,Purchases from a named supplier,向指定供应商的采购额,"Purchases of the company from the supplier named as counterparty, as printed in the table of related-party transactions",CNY,flow,0,,
 tender_share,equipment,Share of machines won in tenders,招标中标占比,"Share of machines won by the company in the tenders of the buyers named in the notes, by number of machines",percent,ratio,0,100,
+gross_margin,companies,Gross margin,毛利率,"Gross profit divided by revenue, as printed by the company or in a filing that compares companies",percent,ratio,,100,"Can be negative. Printed under the accounting standard of the report"
+total_assets,companies,Total assets,资产总额,Total assets at the end of the period,CNY,stock,0,,
+debt_ratio,companies,Debt ratio,资产负债率,"Total liabilities divided by total assets, consolidated, as printed",percent,ratio,0,,
+operating_cash_flow,companies,Net cash from operating activities,经营活动产生的现金流量净额,Net cash flow from operating activities,CNY,flow,,,
+rnd_staff,companies,R&D staff,研发人员数量,Number of R&D staff at the end of the period,persons,stock,0,,
+rnd_14nm_below,companies,R&D spending on 14 nm and below,14纳米及以下制程研发项目,"R&D expenditure on projects for 14 nm and more advanced processes, as printed in the prospectus",CNY,flow,0,,
+material_supplier_top5_share,companies,Share of the five largest material suppliers,前五大原材料供应商采购占比,"Purchases from the five largest suppliers of materials, as a share of all purchases of materials",percent,ratio,0,100,
+nand_unit_cost_change,companies,Change in unit cost,单位成本变动,"Change on the year before in the average cost per unit of capacity of NAND flash, as printed by the company",percent,ratio,,,
+inventory_write_down,companies,Write-down of inventories,存货跌价损失,"Loss from writing down inventories in the period, as printed by the company",CNY,flow,,,
+long_term_loans,companies,Long-term loans,长期借款,Long-term loans at the end of the period,CNY,stock,0,,
+electricity_use,production,Electricity used in production,电采购量,"Electricity bought by the company, as printed",kWh,flow,0,,An indirect sign of activity in the fabs
+wafers_shipped,production,Wafers shipped,晶圆出货量,"Wafers shipped, in 8-inch equivalents, as printed in quarterly results",wafers,flow,0,,
+shareholding,companies,Share of capital held by a named investor,持股比例,"Share of the company's capital held by a named investor, as printed in a list of shareholders",percent,ratio,0,100,
+registered_capital,companies,Registered capital,注册资本,"Capital subscribed by shareholders, as printed. It is not the price that investors paid",CNY,stock,0,,

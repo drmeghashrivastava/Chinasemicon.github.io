@@ -360,3 +360,11 @@ CO_SMIC_SZ,company,SMIC Shenzhen,中芯国际集成电路制造(深圳)有限公
 CO_SMIC_NORTH,company,SMIC North China,中芯北方集成电路制造(北京)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
 CO_SMIC_SOUTH,company,SMIC South China,中芯南方集成电路制造有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
 CO_SMIC_JC,company,SMIC Jingcheng,中芯京城集成电路制造(北京)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SAMSUNG,company,Samsung Electronics,三星电子,,memory,,"Foreign competitor, as named in the YMTC prospectus"
+CO_SKHYNIX,company,SK hynix,SK海力士,,memory,,"Foreign competitor, as named in the YMTC prospectus"
+CO_MICRON,company,Micron Technology,美光科技,,memory,,"Foreign competitor, as named in the YMTC prospectus"
+CO_KIOXIA,company,Kioxia,铠侠,,memory,,"Foreign competitor, as named in the YMTC prospectus"
+CO_TSMC,company,TSMC,台积电,,manufacturing,,"Foreign competitor, as named in the YMTC prospectus"
+INV_HB_CS,state_investor,Hubei Changsheng Development,湖北长晟发展有限责任公司,,provincial,,"Owned by the Hubei IC fund (40%), Optics Valley Financial Holding (40%) and Changjiang Industry Group (20%) (YMTC prospectus, PDF pages 44 and 45)"
+INV_GG_CT,state_investor,Wuhan Optics Valley Industry Investment,武汉光谷产业投资有限公司,,municipal,,"Took over the stake of Hubei Science and Technology Investment in July 2025 (YMTC prospectus, PDF page 36)"
+INV_CJ,state_investor,Changjiang Industry Investment Group,长江产业投资集团有限公司,,provincial,,Named as 长江产业集团 in the YMTC prospectus

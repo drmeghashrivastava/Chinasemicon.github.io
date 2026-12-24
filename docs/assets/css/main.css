@@ -319,6 +319,7 @@ main:focus { outline: none; }
 
 /* Chains from policy to outcome */
 .grade { display: inline-block; font: 600 .8125rem/1 var(--ui); padding: .35rem .55rem; border-radius: 2px; border: 1px solid var(--burgundy); white-space: nowrap; }
+.grade--independent { background: var(--ivory); color: var(--ink); border-color: var(--ink); }
 .grade--confirmed { background: var(--burgundy); color: var(--ivory); }
 .grade--harm { background: var(--burgundy); color: var(--ivory); }
 .grade--gain { background: var(--gold-lt); color: var(--ink); border-color: var(--gold); }
@@ -358,6 +359,32 @@ main:focus { outline: none; }
 .site-footer__inner { max-width: var(--max); margin: 0 auto; padding: 1.5rem var(--pad); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; font: 400 .875rem/1.4 var(--ui); color: var(--slate); }
 .footer-links { display: flex; gap: .4rem 1.25rem; }
 .footer-links a { text-decoration-color: var(--rule-strong); }
+
+/* Case Studies: two firms side by side */
+.evidence__subhead { margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem; font: 600 1.35rem/1.2 var(--ui); }
+.table--pair thead th:not(.is-figure) { width: 38%; }
+.table--pair thead th:first-child { width: auto; }
+.data-table table.table--pair th, .data-table table.table--pair td, .data-table table.table--pair td:last-child:not(:first-child) { min-width: 0; }
+.voice__date { margin-left: .4rem; font: 500 .8125rem/1 var(--ui); color: var(--slate); }
+.timeline__quote { margin: .75rem 0 0; padding-left: .9rem; border-left: 2px solid var(--rose); line-height: 1.6; max-width: 68ch; }
+.ladder { margin-top: 1.25rem; }
+.ladder__step { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 1rem; position: relative; padding-bottom: 1.4rem; }
+.ladder__step::before { content: ""; position: absolute; left: 3.65rem; top: .5rem; bottom: -.5rem; width: 2px; background: var(--rose); }
+.ladder__step:last-child::before { bottom: 0; }
+.ladder__step > div { padding-left: 1rem; position: relative; }
+.ladder__step > div::before { content: ""; position: absolute; left: -.92rem; top: .4rem; width: .7rem; height: .7rem; border-radius: 2px; transform: rotate(45deg); background: var(--burgundy); }
+.ladder__year { font: 600 .9375rem/1.5 var(--ui); font-variant-numeric: tabular-nums; }
+.ladder__title { margin: 0 0 .25rem; font: 500 1.2rem/1.25 var(--serif); font-variant-numeric: lining-nums; }
+.ladder__step p { line-height: 1.5; }
+.ladder__source { margin-top: .45rem; font: 500 .8125rem/1.7 var(--ui); color: var(--slate); overflow-wrap: anywhere; }
+.data-table table.is-text .heat { padding-right: .6rem; }
+.heat--1 { background: transparent; } .heat--2 { background: #F6E9EA; } .heat--3 { background: #EACDD2; } .heat--4 { background: #D9A5AF; }
+.data-table table.table--heat td { min-width: 4.5rem; }
+.data-table table.table--heat td:last-child:not(:first-child) { min-width: 4.5rem; }
+.table--heat .is-none { color: var(--slate); }
+.table--heat abbr { text-decoration: none; }
+.data-table table.table--dashboard td:last-child:not(:first-child) { min-width: 8rem; }
+.distinctions--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 @media (max-width: 75rem) {
   .site-nav ul a { padding: .5rem; font-size: .875rem; }
@@ -417,3 +444,5 @@ main:focus { outline: none; }
   .data-table--open tbody th { white-space: normal; min-width: 8.5rem; }
 }
 @media print { .site-header, .filters, .nav-toggle { display: none; } }
+@media (max-width: 1100px) { .distinctions--five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .distinctions--five { grid-template-columns: 1fr; } .timeline__quote { max-width: none; } .data-table table.table--pair tbody th, .data-table table.table--pair thead th:first-child { width: 24%; } }

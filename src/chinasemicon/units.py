@@ -28,6 +28,7 @@ for _unit, _factor, _names in [
     ("wafers_per_month", 1, "片/月 wafers/month wafers_per_month wpm"),
     ("kg", 1, "千克 公斤 kg"),
     ("kg", 1000, "吨 tonnes tonne t"),
+    ("kWh", 1, "度 千瓦时 kwh"),
     ("percent", 1, "% percent"),
     ("lcu_per_usd", 1, "lcuperusd"),
     ("persons", 1, "人 名 persons"),

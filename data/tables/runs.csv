@@ -378,3 +378,8 @@ R20261224T100221-181310b46e9b,2026-12-24T10:02:21.767212,fetch,0.1.0,main-sessio
 R20261224T100430-47770c6a2324,2026-12-24T10:04:30.453871,pdf_text,0.1.0,main-session,"{""batch"": ""legacy and memory chips""}"
 R20261224T101108-04f1924c8294,2026-12-24T10:11:08.544246,fetch,0.1.0,main-session,"{""documents"": 1, ""manifest"": ""legacy-memory""}"
 R20261224T101109-5b2ced6633a5,2026-12-24T10:11:09.654605,pdf_text,0.1.0,main-session,"{""batch"": ""legacy and memory chips, corrections after checking""}"
+R20261224T110204-fbd580a59f5f,2026-12-24T11:02:04.994038,fetch,0.1.0,main-session,"{""documents"": 51, ""manifest"": ""legacy-memory""}"
+R20261224T110502-b17105d8b227,2026-12-24T11:05:02.293276,pdf_text,0.1.0,main-session,"{""batch"": ""case studies""}"
+R20261224T110938-20aefccaee78,2026-12-24T11:09:38.494529,fetch,0.1.0,main-session,"{""documents"": 7, ""manifest"": ""case-studies""}"
+R20261224T111154-d5f7f1584bf0,2026-12-24T11:11:54.638600,ingest,0.1.0,main-session,"{""documents"": 37, ""manifest"": ""case-studies-corrections""}"
+R20261224T111223-39c53a55b322,2026-12-24T11:12:23.907158,fetch,0.1.0,main-session,"{""documents"": 12, ""manifest"": ""case-studies""}"

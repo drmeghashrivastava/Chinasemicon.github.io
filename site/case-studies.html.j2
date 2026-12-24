@@ -1,0 +1,532 @@
+{# The Case Studies page: SMIC and YMTC. Built by `csemi site`; edit this file, not docs/case-studies.html. #}
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import link, table, reading, figure, bars with context %}
+{% macro choice(key, label, values, all='All', chosen='') %}
+<label class="choice"><span>{{ label }}</span><select data-key="{{ key }}"><option value="">{{ all }}</option>{% for v, name in values %}<option value="{{ v }}"{% if v | string == chosen | string %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro quarter_table(caption, one, places) %}
+<details class="data-table">
+  <summary>View the data</summary>
+  <div class="data-table__scroll data-table--tall" tabindex="0" role="region" aria-label="{{ caption }}">
+  <table>
+    <caption>{{ caption }}. Each figure links to the quarterly release of SMIC.</caption>
+    <thead><tr><th scope="col">Quarter</th><th scope="col">{{ one.name }}</th></tr></thead>
+    <tbody>
+    {% for q in quarters %}{% set v = one['values'][loop.index0] %}{% set k = one['links'][loop.index0] %}
+    <tr><th scope="row">{{ q }}</th>{% if v is none %}<td class="is-missing">Data unavailable</td>{% else %}<td><a href="{{ k.url }}" rel="noopener">{{ figure(v, places) }}</a></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% endmacro %}
+{# One chart with its key, interpretation, source and data table. The caller gives the interpretation. #}
+{% macro panel(key, title, unit, source, basis='', places=1, until=none) %}
+{% set chart = charts[key] %}{% set text = caller() %}
+<figure class="panel">
+  <figcaption>
+    <h3 class="panel__title">{{ title }}</h3>
+    <p class="panel__unit">{{ unit }}</p>
+  </figcaption>
+  {% if lines[key] | length > 1 %}<ul class="legend">{% for l in lines[key] %}<li class="legend__{{ loop.index }}">{{ l.name }}</li>{% endfor %}</ul>{% endif %}
+  <div class="chart" data-chart="{{ key }}"></div>
+  {% call reading() %}<p>{{ text }}</p>{% endcall %}
+  <p class="chart-source">Source: {{ source }}.</p>
+  {% if chart.periods is defined %}{{ quarter_table(chart.title ~ ', ' ~ unit ~ ('. ' ~ basis if basis), lines[key][0], places) }}{% else %}{{ table(chart.title ~ ', ' ~ unit ~ ('. ' ~ basis if basis), lines[key], places=places, until=until) }}{% endif %}
+</figure>
+{% endmacro %}
+{% macro head(id, title, text) %}
+<header class="section-head">
+  <h2 class="section-head__title" id="{{ id }}-heading">{{ title }}</h2>
+  <p class="section-head__text">{{ text }}</p>
+</header>
+{% endmacro %}
+{% macro grade(r) %}<span class="grade grade--{{ {'official': 'confirmed', 'company': 'adaptation', 'partner': 'gain', 'independent': 'independent'}[r.grade] }}">{{ r.grade_name }}</span>{% endmacro %}
+{% macro origin(r) %}<a href="{{ r.page_url }}" rel="noopener"{% if r.document_title and r.language == 'zh' %} lang="zh"{% endif %}>{{ r.document_title }}</a>, {{ r.place }}{% endmacro %}
+{% macro voices(rows, wide=False) %}
+<div class="voices{{ ' voices--two' if wide }}">
+  {% for r in rows %}
+  <article class="voice">
+    <p>{{ grade(r) }} <span class="voice__date">{{ r.firm }}, {{ r.year }}</span></p>
+    <h4>{{ r.title_en }}</h4>
+    <p>{{ r.summary }}</p>
+    <details><summary>Original words</summary><blockquote lang="{{ r.language }}">{{ r.quote_original }}</blockquote></details>
+    <p class="voice__source">{{ origin(r) }}.</p>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+{% macro steps(rows) %}
+<ol class="ladder">
+  {% for r in rows %}
+  <li class="ladder__step" id="{{ r.record_id }}">
+    <p class="ladder__year">{{ r.year }}</p>
+    <div>
+      <h4 class="ladder__title">{{ r.title_en }}</h4>
+      <p>{{ r.summary }}</p>
+      <p class="ladder__source">{{ grade(r) }} {{ origin(r) }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+{% set smic_reports = 'annual reports of SMIC and prospectus of YMTC (in Chinese), linked in the table' %}
+{% set releases = 'quarterly results of SMIC, linked in the table' %}
+{% block title %}Case Studies: SMIC and YMTC, 2014–2026 | China’s Semiconductor Industry{% endblock %}
+{% block description %}SMIC and YMTC before and after US restrictions: growth, losses, technology, suppliers and state support, 2014–2026, with a source for every figure.{% endblock %}
+{% block main %}
+{% set rev = at.index %}{% set s = rev.SMIC %}{% set y = rev.YMTC %}
+{% set node = at.q_node['28 nm and below'] %}{% set margin = at.q_margin['Gross margin'] %}{% set use = at.q_use['Use of capacity'] %}{% set cap = at.q_capacity['Capacity'] %}{% set usa = at.q_america['North America'] %}
+{% set profit = at.profit %}{% set capex = at.capex %}{% set rd = at.research %}{% set staff = at.staff %}
+{% set china = china_share %}
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="title">
+  <div class="hero__field">
+    <h1 class="hero__name" id="title"><span class="hero__line">SMIC and</span> <span class="hero__line">YMTC</span> <span class="hero__years">2014–2026</span></h1>
+    <div class="hero__card">
+      <p class="hero__role">Two firms, two industrial trajectories: how US restrictions met China’s largest chip foundry and its largest maker of flash memory</p>
+      <p class="hero__place">SMIC makes logic chips for other firms, mostly on mature processes. YMTC designs and makes its own NAND flash memory.</p>
+      <div class="hero__links">
+        <a class="hero__link" href="#measures">See the restrictions</a>
+        <a class="hero__link" href="data/case-studies-smic.csv" download>SMIC <span class="hero__meta">CSV</span></a>
+        <a class="hero__link" href="data/case-studies-ymtc.csv" download>YMTC <span class="hero__meta">CSV</span></a>
+      </div>
+    </div>
+  </div>
+  <figure class="hero__figure">
+    <figcaption>
+      <h2 class="hero__finding">Both firms kept growing under restrictions. SMIC earned {{ (s[final] / s[2020]) | num }} times its 2020 revenue in {{ final }}. YMTC grew {{ (y[final] / y[since]) | num }} times in two years, after a loss of {{ (0 - profit.YMTC[since]) | num }} billion yuan.</h2>
+      <p class="hero__unit">Revenue, RMB billion, annual, 2018–{{ final }}</p>
+    </figcaption>
+    <div class="chart chart--hero" data-chart="index"></div>
+    {% call reading('dark') %}<p>SMIC grew in steps, with falls in 2019 and {{ since }}. YMTC rose steeply from a low start and almost caught up. Growth after a listing does not show that the listing did no harm. The sections below separate what the measures changed from what the market changed.</p>{% endcall %}
+    <p class="hero__source">SMIC was put on the US Entity List in December 2020, YMTC in December 2022. YMTC has published accounts from {{ since }} only. Source: annual reports of SMIC and prospectus of YMTC, linked in the <a href="#dashboard">comparison</a>.</p>
+  </figure>
+</section>
+
+<nav class="page-contents" aria-label="On this page">
+  <div class="page-contents__inner">
+    <p class="page-contents__label">On this page</p>
+    <ul>
+      <li><a href="#profiles">Profiles</a></li>
+      <li><a href="#before">Before the restrictions</a></li>
+      <li><a href="#measures">Restrictions</a></li>
+      <li><a href="#after">Performance after</a></li>
+      <li><a href="#technology">Technology</a></li>
+      <li><a href="#suppliers">Suppliers</a></li>
+      <li><a href="#state">State support</a></li>
+      <li><a href="#dashboard">Comparison by year</a></li>
+      <li><a href="#reasons">Why they differ</a></li>
+      <li><a href="#assessment">Assessment</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="evidence" id="profiles" aria-labelledby="profiles-heading">
+  <div class="evidence__inner">
+    {{ head('profiles', 'The two firms', 'SMIC was twenty years old and sold to the whole world when it was listed. YMTC was six years old and had been in volume production for three years.') }}
+    {% set so = owners.SMIC[-1] %}{% set yo = owners.YMTC[-1] %}
+    <div class="panel">
+      <h3 class="panel__title">Corporate profiles</h3>
+      <p class="panel__unit">Position in {{ final }} unless another year is given</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Corporate profiles">
+        <table class="is-text table--pair">
+          <caption class="visually-hidden">Profiles of SMIC and YMTC</caption>
+          <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">SMIC</th><th scope="col">YMTC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Founded</th><td>April 2000, registered in the Cayman Islands, main site in Shanghai</td><td>Operating company in July 2016, holding company in December 2016, Wuhan</td></tr>
+            <tr><th scope="row">Business</th><td>Foundry: makes chips that other firms design</td><td>Designs, makes and sells its own NAND flash and storage drives</td></tr>
+            <tr><th scope="row">Position</th><td>Second-largest pure foundry in the world by revenue</td><td>Third-largest seller of NAND flash in the world by revenue in the first quarter of 2026 (TrendForce), fifth in the third quarter (Counterpoint)</td></tr>
+            <tr><th scope="row">State owners</th><td>Three named state investors hold {{ so.total | num }}%. No controlling shareholder</td><td>Named state investors hold {{ yo.total | num }}%. No controlling shareholder</td></tr>
+            <tr><th scope="row">Plants</th><td>Shanghai, Beijing, Tianjin and Shenzhen</td><td>Wuhan, two phases in operation, a third under construction</td></tr>
+            <tr><th scope="row">Customers</th><td>{{ (dashboard | selectattr('label', 'equalto', 'Customers in China, by revenue') | selectattr('year', 'equalto', final) | first).cells.SMIC.value | num }}% of revenue from customers in China</td><td>{{ ymtc.overseas_revenue_share[final | string] | num }}% of NAND flash sales to customers registered outside mainland China, mainly in Hong Kong, Macao and Taiwan</td></tr>
+            <tr><th scope="row">Revenue</th><td>RMB {{ s[final] | num }} billion</td><td>RMB {{ y[final] | num }} billion</td></tr>
+            <tr><th scope="row">Main US listing</th><td>Entity List, December 2020</td><td>Entity List, December 2022</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The two firms are of similar size but differ in kind. A foundry can fill its plants with many sorts of chips, so SMIC can move to products that the rules do not reach. YMTC has one main product, and that product is measured by its number of layers, the very feature on which the US rule draws its line. YMTC is also much closer to the state: its named state investors own nearly all of it, those of SMIC about a quarter.</p>{% endcall %}
+      <p class="chart-source">Source: {{ link(documents_by.smic_ipo, 'prospectus of SMIC') }}, 2020; {{ link(so.url, 'annual report of SMIC') }} for {{ final }}; {{ link(yo.url, 'prospectus of YMTC') }}, August 2026 (all in Chinese).</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="before" aria-labelledby="before-heading">
+  <div class="evidence__inner">
+    {{ head('before', 'Before the restrictions', 'Both firms started far behind the world leaders, and both depended on foreign technology.') }}
+    {% set er = at.early.Revenue %}{% set ei = at.early.Investment %}
+    <div class="evidence__pair">
+      {% call panel('early', 'SMIC’s investment overtook its revenue in 2020', 'US dollars, billion, annual, 2014–2020', 'annual reports of SMIC, linked in the table', places=2, until=2020) %}Between 2014 and 2020 SMIC’s revenue about doubled, from {{ er[2014] | num }} to {{ er[2020] | num }} billion US dollars. Investment moved from {{ ei[2014] | num }} to {{ ei[2020] | num }} billion and was larger than revenue in the last year. Growth stopped in 2019, before any listing. SMIC names world overcapacity at 28 nm as the main reason for falling sales at that node.{% endcall %}
+      {% set o = owners.YMTC[0] %}
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">YMTC started with {{ (ymtc.registered_capital['2016'] / 1000000000) | num }} billion yuan from four founders</h3><p class="panel__unit">Shares of the founding investors, December 2016, per cent</p></figcaption>
+        {{ bars(o.holders, 60) }}
+        {% call reading() %}<p>The largest founder was Xinfei Technology, then a holding company of Tsinghua Unigroup, a firm in which Tsinghua University held 51 per cent. The national Big Fund, Hubei Province and the Guoxin Fund held the rest. No foreign chip maker was among them. YMTC therefore had money before it had a product. It designed its first test chip in 2016 and lists its first mass production, of the second generation, for 2019.</p>{% endcall %}
+        <p class="chart-source">Source: {{ link(o.url, 'prospectus of YMTC') }} (in Chinese), August 2026.</p>
+      </figure>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">Where the two firms stood when the first measures came</h3>
+      <p class="panel__unit">SMIC in 2020, YMTC in 2022</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Position when the first measures came">
+        <table class="is-text table--pair">
+          <caption class="visually-hidden">Position of SMIC in 2020 and of YMTC in 2022</caption>
+          <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">SMIC, 2020</th><th scope="col">YMTC, 2022</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Technology</th><td>14 nm in production, next generation in small volume. TSMC had made 7 nm chips at full scale since 2019</td><td>More than 200 layers. An outside report speaks of 232 in products on sale</td></tr>
+            <tr><th scope="row">Share of the newest product</th><td>{{ node['2020-Q3'] | num }}% of wafer revenue from 28 nm and below in the third quarter</td><td>Data unavailable. NAND flash is the core product</td></tr>
+            <tr><th scope="row">Foreign supply</th><td>180 machines bought from Applied Materials alone, 2016–2020</td><td>US technology in use, replacement begun in 2019</td></tr>
+            <tr><th scope="row">Use of capacity</th><td>{{ use['2020-Q3'] | num }}% in the third quarter</td><td>Data unavailable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The first measures met the two firms at opposite points. SMIC was a follower in advanced logic, with more than four fifths of its wafer sales on older processes. YMTC had almost caught up with the leaders in layers, by its own account and one outside report. SMIC could go on with older processes if its newest line was hit. YMTC had one main product, so a limit on NAND flash touched the core of its business.</p>{% endcall %}
+      <p class="chart-source">Source: {{ origin(by_id.CS_T03) }}; {{ origin(by_id.CS_I04) }}; {{ origin(by_id.CS_S04) }}; {{ origin(by_id.CS_I06) }}; quarterly results of SMIC.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="measures" aria-labelledby="measures-heading">
+  <div class="evidence__inner">
+    {{ head('measures', 'The restriction timeline', 'The measures, and what the two firms did and said. Open an entry for its scope and the original words.') }}
+    <div data-explorer>
+      <div class="choices" role="group" aria-label="Filter the timeline">
+        {{ choice('firm', 'Firm', ['SMIC', 'YMTC'] | pairs, 'Both') }}
+        {{ choice('kind', 'Entry', [('rule', 'Restrictions'), ('response', 'What the firm did or said')]) }}
+        <p class="choices__count" data-count="entry|entries" aria-live="polite"></p>
+      </div>
+      <ol class="timeline">
+        {% for r in timeline %}
+        <li class="timeline__item timeline__item--{{ 'us_measure' if r.kind == 'rule' else 'china_industrial' }}" id="{{ r.record_id }}" data-row data-firm="{{ r.firm }}" data-kind="{{ r.kind }}">
+          <details>
+            <summary>
+              <span class="timeline__date">{{ r.dated }}</span>
+              <span class="timeline__type">{{ r.firm }}, {{ 'licences' if r.grade == 'independent' and r.kind == 'rule' else 'restriction' if r.kind == 'rule' else 'statement' if r.grade == 'company' else 'action' }}</span>
+              <span class="timeline__title">{{ r.title_en }}</span>
+            </summary>
+            <div class="timeline__body">
+              <p>{{ r.summary }}</p>
+              <blockquote class="timeline__quote" lang="{{ r.language }}">{{ r.quote_original }}</blockquote>
+              <p class="timeline__meta">{{ grade(r) }} {{ origin(r) }}.</p>
+            </div>
+          </details>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">The same list, but two different policies</h3>
+      <p class="panel__unit">What each measure means for each firm</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Scope of the measures">
+        <table class="is-text table--pair">
+          <caption class="visually-hidden">Scope of the restrictions on SMIC and YMTC</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">SMIC</th><th scope="col">YMTC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Entity List</th><td>December 2020. Items needed only at 10 nm and below: refusal presumed. Everything else: case by case</td><td>December 2022. No similar route for licensed shipments, according to a US supplier</td></tr>
+            <tr><th scope="row">Unverified List</th><td>Not used. SMIC was already on the Entity List</td><td>October 2022. More papers for exporters, no general licence duty</td></tr>
+            <tr><th scope="row">Technology limit of October 2022</th><td>Logic at 16/14 nm or below. The mature plants are outside it</td><td>NAND flash of 128 layers or more. The core product is inside it</td></tr>
+            <tr><th scope="row">Tightening of December 2024</th><td>Refusal presumed for the parent and three companies, for all items, except goods for 200 mm lines of the parent. For seven other companies, among them Shenzhen and Tianjin, a stricter review for advanced production only</td><td>Wuhan Xinxin, then a subsidiary, is listed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The word “listed” hides a large difference. Under the policy of 2020, a US maker of machines could still get licences for SMIC’s mature plants. It says that YMTC had no such route. For four years one firm kept a legal way to buy for its mature plants, while the other had to find new suppliers or do without. SMIC used these years to expand. In December 2024 refusal became the rule for SMIC’s parent company and three companies in Beijing and Shanghai.</p>{% endcall %}
+      <p class="chart-source">Source: {{ origin(by_id.CS_L03) }}; {{ origin(by_id.CS_L12) }}; {{ origin(by_id.CS_L05) }}; {{ origin(by_id.CS_L06) }}; {{ origin(by_id.CS_S05) }}.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="after" aria-labelledby="after-heading">
+  <div class="evidence__inner">
+    {{ head('after', 'Performance after the restrictions', 'Dashed lines mark the listing of SMIC in December 2020 and the general controls of October 2022.') }}
+    <div class="evidence__pair">
+      {% call panel('q_use', 'SMIC’s plants emptied in the downturn, not after the listing', 'Capacity in use, per cent, quarterly, 2014–2026', releases) %}In the five quarters after the listing the plants were full, at {{ use['2021-Q1'] | num }} to {{ use['2022-Q1'] | num }} per cent. The low point of {{ use['2023-Q1'] | num }} per cent came in early 2023, when demand for phones and consumer goods fell all over the world. By the third quarter of 2026 use was back at {{ use['2026-Q3'] | num }} per cent. The curve follows the chip cycle much more than the dates of the measures.{% endcall %}
+      {% call panel('q_margin', 'SMIC’s margin doubled after the listing and then fell by two thirds', 'Gross margin, per cent, quarterly, 2014–2026', releases) %}The world shortage lifted the margin from {{ margin['2020-Q4'] | num }} per cent to a peak of {{ margin['2022-Q1'] | num }} in early 2022. Weak demand and the cost of new plants then pushed it to {{ margin['2024-Q1'] | num }} in early 2024. It has recovered to {{ margin['2026-Q3'] | num }}. SMIC sells more than ever, but each yuan of sales now earns less than at the peak.{% endcall %}
+      {% call panel('q_capacity', 'SMIC more than doubled its capacity after the listing', 'Monthly capacity at the end of the quarter, thousand 8-inch wafers, 2014–2026', releases, 'The fall in the third quarter of 2019 is the sale of a plant in Italy', 0) %}Capacity rose from {{ cap['2020-Q4'] | whole }} thousand wafers a month at the end of 2020 to {{ cap['2026-Q3'] | whole }} thousand in September 2026. The joint ventures in Shanghai and Shenzhen are planned for 28 nm and older processes, the range in which licences were still decided case by case. Restriction at the top was followed by expansion in the middle.{% endcall %}
+      {% call panel('capex', 'Both firms invest more in every year since ' ~ since, 'Payments for plants and equipment, RMB billion, annual, 2018–' ~ final, smic_reports) %}SMIC’s investment dipped in 2021 and then rose to {{ capex.SMIC[final] | num }} billion yuan, close to its whole revenue. YMTC went from {{ capex.YMTC[since] | num }} to {{ capex.YMTC[final] | num }} billion within two years, all of it after its listing. Neither firm behaved like a company in retreat. The filings name state investors and bank loans as important sources of this money.{% endcall %}
+      {% call panel('profit', 'YMTC fell deeper and rose higher than SMIC', 'Net profit of the owners of the company, RMB billion, annual, 2018–' ~ final, smic_reports) %}SMIC stayed in profit in every year, with a peak of {{ profit.SMIC[2022] | num }} billion yuan in 2022. YMTC lost {{ (0 - profit.YMTC[since]) | num }} billion in {{ since }}, more than its revenue of that year, and earned {{ profit.YMTC[final] | num }} billion in {{ final }}. YMTC’s prices rose by {{ ymtc.nand_price_change['2024'] | whole }} per cent in 2024 and fell by {{ (0 - ymtc.nand_price_change['2025']) | whole }} per cent in 2025, which makes its profit less stable.{% endcall %}
+      {% call panel('q_america', 'North America became a much smaller part of SMIC’s sales', 'Share of revenue from North America, per cent, quarterly, 2014–2026', releases, 'SMIC changed the names and limits of the regions over time') %}The share fell from {{ usa['2014-Q1'] | num }} per cent in early 2014 to {{ usa['2026-Q3'] | num }} in the third quarter of 2026. About half of the fall or more came before the listing, and single quarters vary widely. In US dollars these sales hardly changed, from {{ (usa['2014-Q1'] * at.q_revenue.Revenue['2014-Q1'] / 100) | decimals(2) }} to {{ (usa['2026-Q3'] * at.q_revenue.Revenue['2026-Q3'] / 100) | decimals(2) }} billion a quarter. SMIC kept this business and grew with Chinese customers.{% endcall %}
+    </div>
+    <h3 class="evidence__subhead">Is it the firm or the market?</h3>
+    <div class="evidence__pair">
+      {% set np = at.nand_peers %}
+      {% call panel('nand_peers', 'YMTC’s margin moves with its foreign rivals', 'Gross margin, per cent, annual, 2023–' ~ final, 'prospectus of YMTC (in Chinese), which prints the figures of all four firms, linked in the table') %}In {{ since }} Kioxia, Micron and SK hynix sold below cost, while YMTC printed a margin of {{ np.YMTC[since] | num }} per cent. In 2024 all four recovered together. The bad year {{ since }} was therefore first of all a bad year of the memory market. YMTC’s own margin of that year rests on stocks written down earlier. Without this effect its prospectus shows a heavy loss on NAND flash as well. SK hynix and Micron also sell DRAM, so their margins are not those of NAND flash alone.{% endcall %}
+      {% set fp = at.foundry_peers %}
+      {% call panel('foundry_peers', 'SMIC earns like a mature foundry, not like the leader', 'Gross margin, per cent, annual, 2023–' ~ final, 'annual reports of SMIC and prospectus of YMTC (in Chinese), linked in the table') %}SMIC’s margin of {{ fp.SMIC[final] | num }} per cent in {{ final }} is close to that of Hua Hong, which makes only mature chips. TSMC earned {{ fp.TSMC[final] | num }} per cent. The gap to the leader has widened since {{ since }}. This may partly reflect limited access to the most advanced processes. For {{ since }} SMIC itself names weak demand, strong competition and higher depreciation.{% endcall %}
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">In 2024 and {{ final }} YMTC grew first by price, then by volume</h3>
+      <p class="panel__unit">NAND flash of YMTC, change against the year before, per cent</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Price, volume and unit cost of YMTC">
+        <table class="is-text table--pair">
+          <caption class="visually-hidden">Change in price, volume and unit cost</caption>
+          <thead><tr><th scope="col">Change in</th><th scope="col" class="is-figure">2024</th><th scope="col" class="is-figure">2025</th><th scope="col" class="is-figure">First quarter of 2026</th></tr></thead>
+          <tbody>
+            {% for name, k in [('Price', 'nand_price_change'), ('Volume', 'nand_volume_change'), ('Unit cost', 'nand_unit_cost_change')] %}
+            <tr><th scope="row">{{ name }}</th>{% for p in ('2024', '2025', '2026-Q1') %}{% if p in ymtc[k] %}<td class="is-figure">{{ ymtc[k][p] | signed }}</td>{% else %}<td class="is-missing">Data unavailable</td>{% endif %}{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The year {{ final }} is the strongest evidence of real progress. Prices fell by {{ (0 - ymtc.nand_price_change['2025']) | num }} per cent, yet YMTC sold {{ ymtc.nand_volume_change['2025'] | num }} per cent more and cut its unit cost by a fifth for the second time. The first quarter of 2026 is different: with prices {{ ymtc.nand_price_change['2026-Q1'] | num }} per cent above the average of 2025, YMTC earned {{ (ymtc.net_profit_parent['2026-Q1'] / 1000000000) | num }} billion yuan of profit in three months. That is a gift of the market and may not last.</p>{% endcall %}
+      <p class="chart-source">Source: {{ link(yo.url, 'prospectus of YMTC') }} (in Chinese), August 2026.</p>
+    </div>
+    <h3 class="evidence__subhead">What the firms name as the cause</h3>
+    {{ voices(records.cause) }}
+    {% call reading() %}<p>Both firms explain the bad year {{ since }} by the market and by the cost of new plants. SMIC’s weakness at 28 nm is also older than its listing. The best years have market causes as well: shortage in 2021 and 2022, artificial intelligence in 2026. Firms may have reasons to say little about controls in a filing, so these passages do not prove that controls had no effect.</p>{% endcall %}
+  </div>
+</section>
+
+<section class="evidence" id="technology" aria-labelledby="technology-heading">
+  <div class="evidence__inner">
+    {{ head('technology', 'Technology and innovation', 'What each firm reached, when, and who says so. Company statements and outside findings are marked.') }}
+    <div class="evidence__pair">
+      <div class="panel">
+        <h3 class="panel__title">SMIC: from 28 nm to a 7 nm chip</h3>
+        <p class="panel__unit">Process technology, 2015–2025</p>
+        {{ steps(records.technology | selectattr('firm', 'equalto', 'SMIC')) }}
+        {% call reading() %}<p>SMIC moved from 28 to 14 nm in four years. A year after the listing it stopped reporting the share of its newest processes. Its later reports speak of platforms on mature processes. The 7 nm chip of 2023 is known only from outside analysis. It shows skill, but it was made without the newest lithography and at a high cost, so it is progress around a barrier and not beyond it.</p>{% endcall %}
+      </div>
+      <div class="panel">
+        <h3 class="panel__title">YMTC: five generations in eight years</h3>
+        <p class="panel__unit">NAND flash generations and layers, 2016–2026</p>
+        {{ steps(records.technology | selectattr('firm', 'equalto', 'YMTC') | rejectattr('record_id', 'in', ['CS_T11', 'CS_T12', 'CS_T14'])) }}
+        {% call reading() %}<p>YMTC brought a new generation into production every one to two years, before and after the listing. Outside analysts reported 232 layers in 2022 and 294 in 2025. The reason lies partly in its own design: joining two wafers and stacking arrays lets it add layers in spite of the limits of etching machines. Here a restriction met a firm that already had a method of its own.</p>{% endcall %}
+      </div>
+    </div>
+    <div class="evidence__pair evidence__pair--next">
+      {% call panel('q_node', 'SMIC’s newest processes lost two thirds of their share at once and regained it in 2021', 'Share of wafer revenue from 28 nm and below, per cent, quarterly, third quarter of 2015 to 2021', releases, 'SMIC printed this share from the third quarter of 2015 to the end of 2021') %}The share fell from {{ node['2020-Q3'] | num }} to {{ node['2020-Q4'] | num }} per cent in the last quarter of 2020. This followed the rule that cut Huawei off in mid-September, and came before the listing of 18 December could have much effect. Two quarters later it was back at {{ node['2021-Q2'] | num }} per cent, and by the end of 2021 it stood at {{ node['2021-Q4'] | num }}, higher than before the fall. The timing suggests that the sharpest shock to SMIC’s advanced business came through a customer.{% endcall %}
+      {% call panel('staff', 'YMTC hired researchers, SMIC kept their number steady', 'Research staff at the end of the year, people, 2017–' ~ final, smic_reports, places=0) %}YMTC’s research staff grew from {{ staff.YMTC[since] | whole }} to {{ staff.YMTC[final] | whole }} in two years. SMIC lost almost a quarter of its researchers in 2021, the year after the listing, and regained them in 2022. Since then the number has hardly moved, although revenue has grown by a third.{% endcall %}
+      {% call panel('research', 'Research spending rose slowly at SMIC and faster at YMTC', 'RMB billion, annual, 2018–' ~ final, smic_reports, places=2) %}SMIC spent {{ rd.SMIC[2018] | decimals(2) }} billion yuan on research in 2018 and {{ rd.SMIC[final] | decimals(2) }} billion in {{ final }}. YMTC reached {{ rd.YMTC[final] | decimals(2) }} billion in {{ final }} and passed SMIC. The spending of the two is now almost equal, but YMTC directs it at one product line and SMIC at many processes.{% endcall %}
+      {% set int = at.intensity %}
+      {% call panel('intensity', 'Research takes a smaller part of sales than before', 'Research spending as a share of revenue, per cent, annual, 2018–' ~ final, smic_reports ~ ', calculated') %}SMIC spent {{ int.SMIC[2019] | num }} per cent of its revenue on research in 2019 and {{ int.SMIC[final] | num }} per cent in {{ final }}. In both firms the share fell mainly because sales grew faster than research. At SMIC the spending itself also dipped in 2020 and 2021, around the time of the listing, and then rose again. Neither firm cut research for long.{% endcall %}
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="suppliers" aria-labelledby="suppliers-heading">
+  <div class="evidence__inner">
+    {{ head('suppliers', 'Foreign dependence and domestic substitution', 'What six Chinese suppliers sold to the two firms, and what the firms say about their sources.') }}
+    <div class="panel">
+      <h3 class="panel__title">Chinese suppliers sold more to both firms, and the rise began before the controls of 2022</h3>
+      <p class="panel__unit">Sales to SMIC and to YMTC with related companies, RMB million, annual, {{ sale_years[0] }}–{{ sale_years[-1] }}</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Sales of Chinese suppliers to SMIC and YMTC">
+        <table class="is-text table--heat">
+          <caption class="visually-hidden">Sales of six Chinese suppliers to SMIC and YMTC by year</caption>
+          <thead><tr><th scope="col">Supplier</th><th scope="col">Buyer</th>{% for n in sale_years %}<th scope="col" class="is-figure">{{ n }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for r in sales %}
+          <tr{% if loop.changed(r.supplier) %} class="is-first"{% endif %}><th scope="row">{{ r.supplier }}<span class="data-table__unit">{{ r.product }}</span></th><td>{{ r.buyer }}</td>{% for n in sale_years %}{% if n in r.years %}{% set v = r.years[n] %}<td class="is-figure heat heat--{{ 4 if v.value >= 250 else 3 if v.value >= 100 else 2 if v.value >= 40 else 1 }}"><a href="{{ v.url }}" rel="noopener">{{ v.value | decimals(1) }}</a></td>{% else %}<td class="is-figure is-none"><abbr title="No figure printed">–</abbr></td>{% endif %}{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="chart-note">A dash means that the supplier printed no figure for the year, not that it sold nothing. Suppliers name a customer only while it is among the largest or is a related party. Darker cells are larger sales. YMTC includes Wuhan Xinxin where the supplier counts the two together or names both.</p>
+      {% call reading() %}<p>Nearly every series ends higher than it starts. YMTC bought larger amounts of cleaning and polishing machines: Hwatsing’s polishing machines went to YMTC for {{ (sales | selectattr('supplier', 'equalto', 'Hwatsing') | selectattr('buyer', 'equalto', 'YMTC') | first).years[2021].value | whole }} million yuan in 2021, ten times the sum for SMIC. The three series that go on after 2021 all fall in 2022, so growth after the controls is not shown. The figures do not say what part of all purchases is Chinese.</p>{% endcall %}
+      <p class="chart-source">Source: prospectuses and annual reports of the six suppliers (in Chinese), linked in each cell.</p>
+    </div>
+    <h3 class="evidence__subhead">What the firms and their suppliers say</h3>
+    {{ voices(records.supplier) }}
+    <div class="evidence__pair evidence__pair--next">
+      {% set tf = at.top5 %}
+      {% call panel('top5', 'SMIC spreads its purchases of materials more widely', 'Share of the five largest suppliers in purchases of materials, per cent, annual, 2017–' ~ final, smic_reports) %}SMIC’s five largest suppliers of materials had {{ tf.SMIC[2019] | num }} per cent of purchases in 2019 and {{ tf.SMIC[final] | num }} per cent in {{ final }}. Purchases are spread over more suppliers, which lowers the risk of losing one of them. YMTC stands at a similar level. The figures do not say from which country the materials come.{% endcall %}
+      <div class="panel">
+        <h3 class="panel__title">How far substitution has come</h3>
+        <p class="panel__unit">State of the evidence, by stage of production</p>
+        <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="State of substitution">
+          <table class="is-text table--pair">
+            <caption class="visually-hidden">State of substitution by stage</caption>
+            <thead><tr><th scope="col">Stage</th><th scope="col">SMIC</th><th scope="col">YMTC</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Polishing, cleaning, thin film</th><td>Chinese machines bought</td><td>Chinese machines bought. More than SMIC for polishing and cleaning, less for thin film</td></tr>
+              <tr><th scope="row">Etching</th><td>Chinese machines bought from AMEC</td><td>Chinese machines bought from AMEC. YMTC names the limits of etching machines as a problem</td></tr>
+              <tr><th scope="row">Wafers, polishing liquids</th><td>Chinese supplies bought</td><td>Chinese supplies bought</td></tr>
+              <tr><th scope="row">Lithography</th><td>Foreign DUV machines used even for 7 nm</td><td>No purchase of a Chinese machine documented</td></tr>
+            </tbody>
+          </table>
+        </div>
+        {% call reading() %}<p>Substitution is real but uneven. It is documented for cleaning, polishing, thin films and some materials. It is not documented for lithography. SMIC repeated for four years after its listing that most qualified suppliers were abroad, and left the sentence out only in its report for {{ final }}. That may point to progress, but the report does not say so.</p>{% endcall %}
+        <p class="chart-source">Source: sales in the table above; {{ origin(by_id.CS_T13) }}; {{ origin(by_id.CS_I03) }}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="state" aria-labelledby="state-heading">
+  <div class="evidence__inner">
+    {% set sc = capital.SMIC %}{% set rc = ymtc.registered_capital %}
+    {{ head('state', 'State support', 'Public money came to both firms before and after the restrictions, but in different ways.') }}
+    <div class="evidence__pair">
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">State investors paid SMIC and its plants {{ sc.values() | sum | num }} billion yuan in nine years</h3><p class="panel__unit">Documented payments of state investors for shares and capital, RMB billion, by year of payment, 2014–2022</p></figcaption>
+        <ul class="bars">{% for n, v in sc | dictsort %}<li><span class="bars__name">{{ n }}</span><span class="bars__track"><span class="bars__bar" style="width: {{ (v / (sc.values() | max) * 100) | round(2) }}%"></span></span><span class="bars__value">{{ v | decimals(1) }}</span></li>{% endfor %}</ul>
+        {% call reading() %}<p>The largest sums came in 2018 and in 2020, the year of the Shanghai share sale. More than half of the money of 2018 to 2020 went to the line for 14 nm and below, and that of 2021 and 2022 to new joint ventures, mostly for 28 nm and older. State money went to both, and it came mainly before the listing, so it is better read as a long plan than as an answer to sanctions.</p>{% endcall %}
+        <p class="chart-source">Source: filings of SMIC, listed one by one under <a href="policy-progress.html#payments">state-backed investments</a>.</p>
+      </figure>
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">YMTC’s registered capital nearly trebled, mostly within three months of its listing</h3><p class="panel__unit">Registered capital, RMB billion</p></figcaption>
+        <ul class="bars">{% for p, name in [('2016', 'Founding, December 2016'), ('2022', 'Start of 2023'), ('2023', 'After February 2023'), ('2024', '2024')] %}<li><span class="bars__name">{{ name }}</span><span class="bars__track"><span class="bars__bar" style="width: {{ (rc[p] / rc['2024'] * 100) | round(2) }}%"></span></span><span class="bars__value">{{ (rc[p] / 1000000000) | decimals(1) }}</span></li>{% endfor %}</ul>
+        {% call reading() %}<p>In February 2023, two months after the listing, YMTC took over the company of its second plant, which belonged to provincial and local state investors and Big Fund II. Its capital rose by {{ ((rc['2023'] - rc['2022']) / 1000000000) | num }} billion yuan. That company had been set up in December 2021, a year before the listing. The support was thus planned earlier, but it reached the balance sheet in the hardest year.</p>{% endcall %}
+        <p class="chart-source">Source: {{ link(yo.url, 'prospectus of YMTC') }} (in Chinese), August 2026.</p>
+      </figure>
+      {% call panel('grants', 'Grants to SMIC peaked in the year of the listing', 'Government grants recognised or received, RMB billion, annual, 2018–' ~ final, 'annual reports of SMIC (in Chinese), linked in the table', 'From ' ~ restated ~ ' as restated under the official definition of 2023, so 2020 and ' ~ restated ~ ' are not fully comparable', 2) %}Grants rose from {{ at.grants.SMIC[2018] | decimals(2) }} to {{ at.grants.SMIC[2020] | decimals(2) }} billion yuan in 2020 and have been lower since. In {{ final }} they equal about {{ (at.grants.SMIC[final] / s[final] * 100) | num }} per cent of revenue. Direct grants are therefore a small help compared with the capital of state investors. The figures before and after {{ restated }} rest on different definitions.{% endcall %}
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">State investors own most of YMTC and a quarter of SMIC</h3><p class="panel__unit">Shares of named state investors, end of {{ final }}, per cent</p></figcaption>
+        <p class="bars__group">SMIC, {{ so.total | num }} per cent together</p>
+        {{ bars(so.holders, 30) }}
+        <p class="bars__group">YMTC, {{ yo.total | num }} per cent together</p>
+        {{ bars(yo.holders, 30) }}
+        {% call reading() %}<p>YMTC belongs to the province, the city and the national funds. SMIC is listed in Hong Kong and Shanghai and draws on private savers as well. Its named state holders had {{ owners.SMIC[0].total | num }} per cent in 2019 and {{ so.total | num }} per cent in {{ final }}. YMTC adds that bank loans are its main outside money: {{ (ymtc.long_term_loans['2025'] / 1000000000) | num }} billion yuan of long-term loans at the end of {{ final }}.</p>{% endcall %}
+        <p class="chart-source">Source: {{ link(so.url, 'annual report of SMIC') }} for {{ final }} and {{ link(yo.url, 'prospectus of YMTC') }} (in Chinese).</p>
+      </figure>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">Plants: from plan to production</h3>
+      <p class="panel__unit">Main projects since 2020 and the state of each at the date given</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Main projects">
+        <table class="is-text table--plants">
+          <caption class="visually-hidden">Main plants of SMIC and YMTC</caption>
+          <thead><tr><th scope="col">Firm</th><th scope="col">Plant</th><th scope="col">Date</th><th scope="col">What is documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+          {% for r in records.facility | sort(attribute='firm') %}
+          <tr><th scope="row">{{ r.firm }}</th><td>{{ r.title_en }}</td><td>{{ r.dated }}</td><td>{{ r.summary }}</td><td>{{ origin(r) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>Announced capacity is not production. SMIC’s joint ventures were signed in 2020 and 2021, and at the end of 2022 only one of the four new plants produced in volume. The delay in Beijing had a named cause, the late arrival of key machines. YMTC’s second plant took less than four years from the founding of its company to full load.</p>{% endcall %}
+    </div>
+    {{ voices(records.support, True) }}
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="dashboard" aria-labelledby="dashboard-heading">
+  <div class="evidence__inner">
+    {{ head('dashboard', 'Comparison by year', 'Choose a year or a subject. Each figure links to its source.') }}
+    <div class="panel" data-explorer>
+      <h3 class="panel__title">SMIC and YMTC side by side</h3>
+      <p class="panel__unit">Annual figures, {{ first }}–{{ final }}, in RMB unless marked</p>
+      <div class="choices" role="group" aria-label="Filter the comparison">
+        {{ choice('year', 'Year', all_years | reverse | list | pairs, chosen=final) }}
+        {{ choice('group', 'Subject', dashboard | map(attribute='group') | unique | list | pairs) }}
+        {{ choice('label', 'Indicator', dashboard | map(attribute='label') | unique | list | pairs) }}
+        <p class="choices__count" data-count="row|rows" aria-live="polite"></p>
+      </div>
+      <div class="data-table__scroll data-table data-table--open data-table--tall" tabindex="0" role="region" aria-label="SMIC and YMTC side by side">
+        <table class="is-text table--dashboard">
+          <caption class="visually-hidden">Indicators of SMIC and YMTC by year</caption>
+          <thead><tr><th scope="col">Indicator</th><th scope="col">Year</th><th scope="col" class="is-figure">SMIC</th><th scope="col" class="is-figure">YMTC</th></tr></thead>
+          <tbody>
+          {% for r in dashboard %}
+          <tr data-row data-year="{{ r.year }}" data-group="{{ r.group }}" data-label="{{ r.label }}">
+            <th scope="row">{{ r.label }}<span class="data-table__unit">{{ r.unit }}</span></th><td>{{ r.year }}</td>
+            {% for firm in ('SMIC', 'YMTC') %}{% set c = r.cells[firm] %}{% if c %}<td class="is-figure"><a href="{{ c.url }}" rel="noopener">{{ figure(c.value, r.places) }}</a></td>{% else %}<td class="is-missing">Data unavailable</td>{% endif %}{% endfor %}
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>In {{ final }} the two firms have almost the same revenue, research spending and use of capacity. They differ in margin and in size of plant: SMIC invested {{ (capex.SMIC[final] / capex.YMTC[final]) | num }} times as much while YMTC earned {{ (profit.YMTC[final] / profit.SMIC[final]) | num }} times the profit of SMIC. A missing figure means that there is no annual figure in this table, never that it is zero. Some appear by quarter in the charts above.</p>{% endcall %}
+      <p class="chart-source">Source: annual reports of SMIC and {{ link(yo.url, 'prospectus of YMTC') }} (in Chinese).</p>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">Part of the year 2026</h3>
+      <p class="panel__unit">RMB billion. SMIC: first nine months. YMTC: first three months. The two columns cover different periods</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Part of the year 2026">
+        <table class="is-text table--pair">
+          <caption class="visually-hidden">Interim figures for 2026</caption>
+          <thead><tr><th scope="col">Figure</th><th scope="col" class="is-figure">SMIC, January to September</th><th scope="col" class="is-figure">YMTC, January to March</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Revenue</th><td class="is-figure">{{ smic_nine.revenue['2026-9M'] | num }}</td><td class="is-figure">{{ (ymtc.revenue['2026-Q1'] / 1000000000) | num }}</td></tr>
+            <tr><th scope="row">Net profit</th><td class="is-figure">{{ smic_nine.net_profit_parent['2026-9M'] | num }}</td><td class="is-figure">{{ (ymtc.net_profit_parent['2026-Q1'] / 1000000000) | num }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>SMIC’s revenue rose by {{ ((smic_nine.revenue['2026-9M'] / smic_nine.revenue['2025-9M'] - 1) * 100) | num }} per cent against the same nine months of 2025, and its profit by {{ ((smic_nine.net_profit_parent['2026-9M'] / smic_nine.net_profit_parent['2025-9M'] - 1) * 100) | num }} per cent. YMTC earned more in three months than in the two years before together. The shortage of memory explains most of that distance.</p>{% endcall %}
+      <p class="chart-source">Source: report of SMIC for the third quarter of 2026 and {{ link(yo.url, 'prospectus of YMTC') }} (in Chinese).</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="reasons" aria-labelledby="reasons-heading">
+  <div class="evidence__inner">
+    {{ head('reasons', 'What explains the difference?', 'The main developments, and how far each can be linked to the restrictions.') }}
+    <div class="panel">
+      <h3 class="panel__title">Restrictions explain the search for suppliers well, but the swings in sales hardly at all</h3>
+      <p class="panel__unit">Link between each development and the restrictions, judged by timing, by the words of the firm and by comparison with other firms</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Developments and their causes">
+        <table class="is-text table--causes">
+          <caption class="visually-hidden">Developments and their link to the restrictions</caption>
+          <thead><tr><th scope="col">Development</th><th scope="col">Firm</th><th scope="col">Link</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+          {% for name, firm, link_, why in [
+            ('US technology is replaced, from 2019', 'YMTC', 'strong', 'CSIS names fear of future controls as the reason. The work began three years before the controls'),
+            ('Procurement is rearranged and suppliers are qualified faster, 2021', 'SMIC', 'strong', 'SMIC describes these steps as its answer to the Entity List'),
+            ('Most investment is planned outside FinFET, 2021', 'SMIC', 'part', 'The plan follows the listing within weeks. SMIC itself names tight capacity and strong demand as the reason, and its Beijing project for 28 nm and above was agreed before the listing'),
+            ('Share of the newest processes falls, end of 2020', 'SMIC', 'part', 'The fall comes in the first full quarter after the Huawei rule took effect. SMIC did not print the cause, and the share recovered in 2021'),
+            ('New plant in Beijing is delayed, 2023', 'SMIC', 'part', 'SMIC names the late arrival of key machines four months after the rules of October 2022, but not the rules themselves'),
+            ('North American share of sales falls, 2014–2026', 'SMIC', 'part', 'About half of the fall or more came before the listing, and sales in US dollars hardly changed'),
+            ('Revenue, margin and use of capacity fall, 2023', 'SMIC', 'weak', 'SMIC names weak demand and high stocks, and the profit of Hua Hong fell in the same year'),
+            ('Chip chain moves to local production, 2025', 'SMIC', 'part', 'SMIC names this shift as a lasting influence. Controls encourage it, and so does state policy'),
+            ('Purchases from Chinese suppliers grow, 2018–2021', 'Both', 'part', 'They begin before the controls on YMTC, which acted partly out of fear of them, and grow with the size of the plants'),
+            ('Loss of 2023', 'YMTC', 'part', 'Foreign rivals sold at a loss too. YMTC also describes the time of the harshest trade policy as extremely difficult'),
+            ('More layers and new generations, 2022–2025', 'YMTC', 'weak', 'The rhythm did not change. YMTC had its own architecture four years before the listing'),
+            ('Growth and profit, 2024–2026', 'YMTC', 'weak', 'Higher prices, larger volume and lower unit cost. The margins of its rivals also recovered in 2024')] %}
+          <tr><th scope="row">{{ name }}</th><td>{{ firm }}</td><td><span class="grade grade--{{ {'strong': 'confirmed', 'part': 'adaptation', 'weak': 'no_effect'}[link_] }}">{{ {'strong': 'Strong', 'part': 'In part', 'weak': 'Weak'}[link_] }}</span></td><td>{{ why }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The restrictions changed direction more than size. Their clearest effect is on supply: both firms sought other suppliers. They probably strengthened SMIC’s turn to mature processes, which had begun before the listing. The large swings in sales and profit follow the world market. State capital and the firms’ own engineering were in place before the listings and probably shaped how each could answer.</p>{% endcall %}
+      <p class="chart-source">Source: the passages and figures in the sections above.</p>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">Five differences that shaped the two paths</h3>
+      <dl class="distinctions distinctions--five">
+        <div><dt>Product</dt><dd>Mature logic chips have many uses and buyers. YMTC sells one family of products, and its prices follow the world market.</dd></div>
+        <div><dt>Scope of the rules</dt><dd>SMIC kept a route to licences for mature plants, which was narrowed in December 2024. YMTC did not, and its core product lies above the limit.</dd></div>
+        <div><dt>Technical way out</dt><dd>YMTC could add layers by joining wafers. SMIC made 7 nm chips without the newest lithography, at a significant cost to efficiency, says an outside report.</dd></div>
+        <div><dt>Money</dt><dd>YMTC rests on state owners and bank loans. SMIC also has shareholders in two markets and a yearly profit.</dd></div>
+        <div><dt>Market</dt><dd>SMIC names the shift to local production as a support. YMTC gained from a memory shortage and suffered more when prices fell.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="about-text band--parchment" id="assessment" aria-labelledby="assessment-heading">
+  <div class="about-text__inner">
+    <h2 class="about-text__label" id="assessment-heading">Concluding assessment</h2>
+    <div class="about-text__body">
+      <p class="question">The restrictions limited SMIC at the frontier, while its sales went on growing. They reached the core product of YMTC, which still brought out new generations.</p>
+      <p><strong>Before.</strong> SMIC was an old follower with customers all over the world and one new line at 14 nm. YMTC was a young firm with mostly public money that had almost reached the leaders. Both depended on foreign technology.</p>
+      <p><strong>What changed.</strong> SMIC put most new investment into mature processes, doubled its capacity and raised the share of Chinese customers from {{ china[2020] | num }} per cent in 2020 to {{ china[final] | num }} in {{ final }}. YMTC looked for new suppliers, brought its second plant into the company and kept bringing out new generations.</p>
+      <p><strong>Setbacks.</strong> Both had them. SMIC’s newest processes lost two thirds of their share in one quarter and won it back during 2021, a plant was delayed, and its gap to TSMC in margin has widened. YMTC speaks of extreme difficulty and lost {{ (0 - profit.YMTC[since]) | num }} billion yuan in {{ since }}, although falling prices hit its rivals in the same year.</p>
+      <p><strong>Growth and innovation.</strong> Both continued. YMTC’s progress in layers is supported by outside analysts. So is SMIC’s 7 nm chip, but it came at a high cost and years behind the leader.</p>
+      <p><strong>Domestic substitution.</strong> It is well documented for polishing, cleaning, thin films and some materials, and it began before 2022. No Chinese lithography machine appears in any filing used here. How large the Chinese share of all purchases is, neither firm says.</p>
+      <p><strong>Why the paths differ.</strong> The product, the scope of the licence policy, the technical alternatives and the market weigh more than the date of listing. State support helped to pay for both answers, but it does not explain the difference, since both firms had it.</p>
+      <p><strong>What the comparison shows.</strong> The same instrument had different results in two parts of one industry. Controls bound most where one missing machine is hard to replace, as in advanced logic. They bound less where design could find another way, as in flash memory. State capital helped both firms to expand, and fear of controls gave Chinese suppliers an opening. Neither the controls nor the policy explains the record alone.</p>
+      <p><a class="text-link" href="data/case-studies-evidence.csv" download>Download the passages with their original words (CSV)</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="sources" aria-labelledby="sources-heading">
+  <div class="evidence__inner">
+    <details class="data-table">
+      <summary id="sources-heading">Source register: {{ documents | length }} documents</summary>
+      <div class="data-table__scroll data-table--tall" tabindex="0" role="region" aria-label="Source register">
+        <table class="is-text table--sources">
+          <caption class="visually-hidden">Documents behind the figures and passages</caption>
+          <thead><tr><th scope="col">Publisher</th><th scope="col">Document</th><th scope="col">Published</th></tr></thead>
+          <tbody>{% for d in documents %}<tr><td>{{ d.publisher }}</td><td><a href="{{ d.url }}" rel="noopener">{{ d.title }}</a></td><td>{{ d.published | day if d.published else 'No date stated' }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ chart_data | safe }}</script>
+<script src="assets/js/site.js" defer></script>
+{% endblock %}

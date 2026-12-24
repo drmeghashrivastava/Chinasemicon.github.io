@@ -32,12 +32,15 @@
 
   // One chart. Options: kind (line, bar or stack), series [{name, values, colour}], max, step,
   // places and unit (for the tooltip), first and last year, compact (small multiple), dark (on
-  // burgundy), complete (first year in which a stack has every part).
+  // burgundy), complete (first year in which a stack has every part). A chart by quarter has
+  // periods (their names, used in place of years) and marks (measures: {at, name}).
   function draw(box, o) {
     box.replaceChildren();
     var W = box.clientWidth, H = box.clientHeight;
     if (!W || !H) return;
-    var years = data.years.filter(function (year) { return year >= (o.first || 0) && year <= o.last; });
+    var years = o.periods ? o.periods.map(function (_, i) { return i; })
+      : data.years.filter(function (year) { return year >= (o.first || 0) && year <= o.last; });
+    var named = function (year) { return o.periods ? o.periods[year].slice(5) + ' ' + o.periods[year].slice(0, 4) : year; };
     var bars = o.kind !== 'line', count = years.length, last = years[count - 1], span = count - 1;
     var low = o.min || 0, axis = o.step % 1 ? 1 : 0;
     var m = o.compact ? { t: 10, r: 8, b: 20, l: Math.max(26, 12 + 7 * Math.max(format(o.max, axis).length, format(low, axis).length)) } : { t: 22, r: 12, b: 26, l: o.max >= 1000 ? 44 : 34 };
@@ -52,16 +55,17 @@
     var surface = o.dark ? colour('--burgundy') : getComputedStyle(box.closest('section')).backgroundColor;
     if (surface === 'rgba(0, 0, 0, 0)') surface = colour('--ivory');
     var s = svg(box, 'svg', { viewBox: '0 0 ' + W + ' ' + H, tabindex: 0, role: 'img',
-      'aria-label': o.title + '. Use the left and right arrow keys to read each year. The same figures are in the table below.' });
+      'aria-label': o.title + '. Use the left and right arrow keys to read each ' + (o.periods ? 'quarter' : 'year') + '. The same figures are in the table below.' });
 
     for (var v = low; v <= o.max; v += o.step) {
       svg(s, 'line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? grid : (o.dark ? 'rgba(248,243,236,.5)' : colour('--rule-strong')) });
       svg(s, 'text', { x: m.l - 7, y: y(v) + 4, 'text-anchor': 'end' }, format(v, axis));
     }
     // Year labels: every year if they fit, otherwise every second or fourth.
-    var every = o.compact ? span : [1, 2, 4].find(function (n) { return slot * n >= 38; }) || 4;
+    var every = o.compact ? span : [1, 2, 4].map(function (n) { return n * (o.periods ? 4 : 1); })
+      .find(function (n) { return slot * n >= 38; }) || (o.periods ? 16 : 4);
     for (var year = years[0]; year <= last; year += every) {
-      svg(s, 'text', { x: x(year), y: H - 6, 'text-anchor': o.compact ? (year === last ? 'end' : 'start') : 'middle' }, year);
+      svg(s, 'text', { x: x(year), y: H - 6, 'text-anchor': o.compact ? (year === last ? 'end' : 'start') : 'middle' }, o.periods ? o.periods[year].slice(0, 4) : year);
     }
 
     // Years without any figure are marked, each bar on its own and each gap in a line once.
@@ -78,6 +82,12 @@
     // Years in which a control measure was taken.
     if (!bars) (o.shocks || []).forEach(function (year) {
       svg(s, 'line', { x1: x(year), x2: x(year), y1: m.t - 8, y2: H - m.b, stroke: colour('--burgundy'), 'stroke-width': 1.25, 'stroke-dasharray': '4 4', opacity: .6 });
+    });
+
+    (o.marks || []).forEach(function (mark, i) {
+      var left = x(mark.at) > W / 2 && i === 0;  // two names side by side point away from each other
+      svg(s, 'line', { x1: x(mark.at), x2: x(mark.at), y1: m.t - 8, y2: H - m.b, stroke: colour('--burgundy'), 'stroke-width': 1.25, 'stroke-dasharray': '4 4', opacity: .6 });
+      svg(s, 'text', { x: x(mark.at) + (left ? -5 : 5), y: m.t - 10, 'text-anchor': left ? 'end' : 'start' }, mark.name);
     });
 
     var marks = [];
@@ -142,7 +152,7 @@
     function show(i) {
       current = Math.max(0, Math.min(count - 1, i));
       tip.replaceChildren();
-      element(tip, 'b', '', years[current]);
+      element(tip, 'b', '', named(years[current]));
       o.series.forEach(function (series) {
         var row = element(tip, 'span');
         if (o.series.length > 1) element(row, 'i').style.background = series.tipColour || series.colour;

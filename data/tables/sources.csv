@@ -40,3 +40,6 @@ oecd_paper,OECD Trade Policy Papers,,4,https://doi.org/10.1787/8fe4491d-en,manua
 huawei_ir,Huawei annual reports,华为年度报告,2,https://www.huawei.com/en/annual-report,web,en,ok,2026-12-24,Report pages with audited highlights from 2022. The PDF files are on another host and were not read.
 nvidia_ir,NVIDIA annual reports,,2,https://investor.nvidia.com/financial-info/annual-reports-and-proxies/default.aspx,web,en,ok,2026-12-24,Annual reports that contain the Form 10-K. SEC refuses automated access from here.
 nyfed,Federal Reserve Bank of New York Staff Reports,,4,https://www.newyorkfed.org/research/staff_reports,web,en,ok,2026-12-24,Working papers. Not peer reviewed and not an official position of the Bank.
+crs,US Congressional Research Service,美国国会研究服务部,4,https://www.congress.gov/crs-products,web,en,ok,2026-12-24,Reports for the US Congress. Read through Firecrawl.
+csis,Center for Strategic and International Studies,战略与国际研究中心,5,https://www.csis.org/,web,en,ok,2026-12-24,US research institute. Independent reading of events; its figures often come from the press. Read through Firecrawl.
+uscc,US-China Economic and Security Review Commission,美中经济与安全审查委员会,4,https://www.uscc.gov/,web,en,ok,2026-12-24,Commission of the US Congress with a security mandate. Attribute its judgements. Read through Firecrawl.

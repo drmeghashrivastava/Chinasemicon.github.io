@@ -29,7 +29,7 @@ SITE_PAGES = [
      "template": "post-shock-period.html.j2"},
     {"file": "legacy-memory-chips.html", "name": "Legacy and Memory Chip Industry",
      "template": "legacy-memory-chips.html.j2"},
-    {"file": "case-studies.html", "name": "Case Studies", "template": "placeholder.html.j2"},
+    {"file": "case-studies.html", "name": "Case Studies", "template": "case-studies.html.j2"},
 ]
 TRACKS = {
     "china_industrial": "Chinese industrial policy",
@@ -383,15 +383,19 @@ def build(store: Store, preview: bool = False) -> Path:
                        "title_original", "source_url", "publication_date", "locator", "checked_by"]
     _write_csv(docs / "data" / "barriers.csv", barrier_columns, page["barriers"])
 
-    # Three pages have their own collectors, which use the helpers above.
-    from . import legacy_page, policy_page, shock_page
+    # Four pages have their own collectors, which use the helpers above.
+    from . import case_page, legacy_page, policy_page, shock_page
     policy = policy_page.collect(store, preview)
     shock = shock_page.collect(store, preview)
     legacy = legacy_page.collect(store, preview)
+    case = case_page.collect(store, preview)
     _write_csv(docs / "data" / "policy-progress-observations.csv", columns, policy["used"])
     _write_csv(docs / "data" / "post-shock-observations.csv", columns, shock["used"])
     _write_csv(docs / "data" / "legacy-memory-observations.csv", columns, legacy["used"])
-    for name, rows in (policy["downloads"] | shock["downloads"] | legacy["downloads"]).items():
+    for firm, used in case["used_by_firm"].items():
+        _write_csv(docs / "data" / f"case-studies-{firm}.csv", columns, used)
+    for name, rows in (policy["downloads"] | shock["downloads"] | legacy["downloads"]
+                       | case["downloads"]).items():
         _write_csv(docs / "data" / f"{name}.csv", list(rows[0]), rows)
 
     env = Environment(loader=FileSystemLoader(store.root / "site"), autoescape=True,
@@ -400,6 +404,7 @@ def build(store: Store, preview: bool = False) -> Path:
     env.filters["decimals"] = lambda v, places: f"{_rounded(v, places):,}"
     env.filters["short"] = lambda v: _one_decimal(v).removesuffix(".0")
     env.filters["whole"] = lambda v: f"{_rounded(v, 0):,}"
+    env.filters["signed"] = lambda v: f"{_rounded(v, 1):+,}".replace("-", "−")
     env.filters["pairs"] = lambda values: [(v, v) for v in values]
     env.filters["day"] = lambda d: f"{d.day} {d:%B %Y}"
     home = {**page, "tracks": TRACKS, "all_years": YEARS,
@@ -407,7 +412,8 @@ def build(store: Store, preview: bool = False) -> Path:
     for item in SITE_PAGES:
         values = {"policy-progress.html.j2": policy,
                   "post-shock-period.html.j2": shock,
-                  "legacy-memory-chips.html.j2": legacy}.get(item["template"], home)
+                  "legacy-memory-chips.html.j2": legacy,
+                  "case-studies.html.j2": case}.get(item["template"], home)
         html = env.get_template(item["template"]).render(
             **values | {"site_pages": SITE_PAGES, "published": page["published"],
                         "chart_data": _json(values["all_years"], values["charts"]),

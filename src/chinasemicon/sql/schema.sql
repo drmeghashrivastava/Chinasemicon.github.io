@@ -259,6 +259,29 @@ CREATE TABLE chip_evidence (
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 
+-- Case Studies page: dated passages on SMIC and YMTC. ``grade`` says who makes the statement:
+-- a government, the company itself, a supplier or customer, or an independent body.
+
+CREATE TABLE case_records (
+    record_id      VARCHAR PRIMARY KEY,
+    position       INTEGER NOT NULL UNIQUE,
+    entity_id      VARCHAR NOT NULL REFERENCES entities (entity_id),
+    kind           VARCHAR NOT NULL CHECK (kind IN
+                     ('rule', 'response', 'technology', 'supplier', 'facility', 'cause', 'support')),
+    grade          VARCHAR NOT NULL CHECK (grade IN ('official', 'company', 'partner', 'independent')),
+    dated_on       VARCHAR NOT NULL CHECK (regexp_full_match(dated_on, '\d{4}(-\d{2}(-\d{2})?)?')),
+    title_en       VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    page_url       VARCHAR NOT NULL CHECK (page_url LIKE 'http%'),
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Policy & Progress page. These four tables are edited and checked in the same way: each row
 -- cites an archived document and is published once someone else has checked it.
 

@@ -20,7 +20,8 @@ REFERENCE_TABLES = ["sources", "variables", "entities", "hs_codes", "hs_concorda
 LEDGER_TABLES = ["runs", "documents", "observations", "revisions", "verifications"]
 # Edited by hand like the reference tables, but their rows cite documents, so they load last.
 CHECKED_TABLES = ["policy_events", "substitution_barriers", "policies", "investments", "milestones",
-                  "policy_links", "findings", "impact_records", "chip_evidence"]
+                  "policy_links", "findings", "impact_records", "chip_evidence",
+                  "case_records"]
 TABLES = [*REFERENCE_TABLES, *LEDGER_TABLES, *CHECKED_TABLES]
 
 

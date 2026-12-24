@@ -6,7 +6,7 @@
 {{ value | whole if places == 0 else value | short if places == 'short' else value | decimals(places) }}
 {%- endmacro %}
 {# Every figure in a table links to the document it comes from. #}
-{% macro table(caption, group, label='View the data', places=1, first='Year') %}
+{% macro table(caption, group, label='View the data', places=1, first='Year', until=none) %}
 <details class="data-table">
   <summary>{{ label }}</summary>
   <div class="data-table__scroll" tabindex="0" role="region" aria-label="{{ caption }}">
@@ -14,7 +14,7 @@
     <caption>{{ caption }}. Each figure links to its source.</caption>
     <thead><tr><th scope="col">{{ first }}</th>{% for c in group %}<th scope="col">{{ c.name }}</th>{% endfor %}</tr></thead>
     <tbody>
-    {% for y in all_years %}
+    {% for y in all_years if until is none or y <= until %}
     <tr><th scope="row">{{ y }}</th>
       {% for c in group %}
       {% set v = c['values'][y - all_years[0]] %}
