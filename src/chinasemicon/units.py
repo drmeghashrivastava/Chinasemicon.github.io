@@ -22,7 +22,7 @@ for _unit, _factor, _names in [
     ("HKD", 1, "港元 港币 hkd hk$"),
     ("EUR", 1, "欧元 eur €"),
     ("JPY", 1, "日元 日圆 円 jpy yen"),
-    ("units", 1, "块 只 个 颗 台 套 units pieces"),
+    ("units", 1, "块 只 个 颗 台 套 件 units pieces"),
     ("chambers", 1, "腔 chambers"),
     ("wafers", 1, "片 wafers"),
     ("wafers_per_month", 1, "片/月 wafers/month wafers_per_month wpm"),

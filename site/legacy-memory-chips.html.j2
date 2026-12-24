@@ -1,0 +1,287 @@
+{# The Legacy and Memory Chip Industry page. Built by `csemi site`; edit this file, not docs/legacy-memory-chips.html. #}
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import link, table, reading, bars with context %}
+{# One chart with its key, interpretation, source and data table. The caller gives the interpretation.
+   What a reader needs to use the numbers (basis, conversions) is the caption of the data table. #}
+{% macro panel(key, title, unit, source, basis='', places=1) %}
+{% set chart = charts[key] %}{% set text = caller() %}
+<figure class="panel">
+  <figcaption>
+    <h3 class="panel__title">{{ title }}</h3>
+    <p class="panel__unit">{{ unit }}</p>
+  </figcaption>
+  {% if lines[key] | length > 1 or chart.shocks %}
+  <ul class="legend">{% if lines[key] | length > 1 %}{% for l in lines[key] %}<li class="legend__{{ loop.index }}">{{ l.name }}</li>{% endfor %}{% endif %}{% if chart.shocks %}<li class="legend__shock">US measure ({{ chart.shocks | join(', ') }})</li>{% endif %}</ul>
+  {% endif %}
+  <div class="chart" data-chart="{{ key }}"></div>
+  {% call reading() %}<p>{{ text }}</p>{% endcall %}
+  <p class="chart-source">Source: {{ source }}.</p>
+  {{ table(chart.title ~ ', ' ~ unit ~ ('. ' ~ basis if basis), lines[key], places=places) }}
+</figure>
+{% endmacro %}
+{% macro head(id, title, text) %}
+<header class="section-head">
+  <h2 class="section-head__title" id="{{ id }}-heading">{{ title }}</h2>
+  <p class="section-head__text">{{ text }}</p>
+</header>
+{% endmacro %}
+{% macro voices(rows) %}
+<div class="voices">
+  {% for r in rows %}
+  <article class="voice">
+    <p><span class="grade grade--{{ {'domestic_supply': 'gain', 'limit': 'harm', 'cause': 'adaptation'}[r.kind] }}">{{ r.company }}, {{ r.period[:4] }}</span></p>
+    <h4>{{ r.title_en }}</h4>
+    <p>{{ r.summary }}</p>
+    <details><summary>Original words</summary><blockquote lang="zh">{{ r.quote_original }}</blockquote></details>
+    <p class="voice__source"><a href="{{ r.page_url }}" rel="noopener" lang="zh">{{ r.document_title }}</a>, {{ r.locator }}.</p>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+{% set reports = 'annual reports and prospectuses of the companies (in Chinese), linked in the table' %}
+{% block title %}Legacy and Memory Chip Industry, 2018–2026 | China’s Semiconductor Industry{% endblock %}
+{% block description %}How China’s legacy and memory chip makers grew after 2018, where they were hit, how far they turned to Chinese suppliers and what they developed themselves, with a source for every figure.{% endblock %}
+{% block main %}
+{% set a = at.index['Five legacy chip makers'] %}{% set b = at.index['CXMT and YMTC'] %}
+{% set d = evidence.definition %}
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="title">
+  <div class="hero__field">
+    <h1 class="hero__name" id="title"><span class="hero__line">Legacy and</span> <span class="hero__line">Memory Chips</span> <span class="hero__years">2018–2026</span></h1>
+    <div class="hero__card">
+      <p class="hero__role">How far China’s legacy and memory chip makers grew, where they were hit, and how far they rely on Chinese technology</p>
+      <p class="hero__place">{{ firms | length }} Chinese companies: {{ legacy | length }} makers of legacy chips and {{ firms | length - legacy | length }} memory companies.</p>
+      <div class="hero__links">
+        <a class="hero__link" href="#growth">See the growth</a>
+        <a class="hero__link" href="data/legacy-memory-observations.csv" download>All figures <span class="hero__meta">CSV</span></a>
+      </div>
+    </div>
+  </div>
+  <figure class="hero__figure">
+    <figcaption>
+      <h2 class="hero__finding">Legacy chip makers earned {{ (a[final] / a[base]) | num }} times their {{ base }} revenue in {{ final }}. The two memory makers grew {{ (b[final] / b[2023]) | num }} times in only two years and are now twice as large.</h2>
+      <p class="hero__unit">Combined revenue, RMB billion, annual, {{ base }}–{{ final }}</p>
+    </figcaption>
+    <div class="chart chart--hero" data-chart="index"></div>
+    {% call reading('dark') %}<p>Both industries grew under US controls, but in different ways. Legacy chips grew by adding plants and stood still when prices fell in 2023. Memory grew by larger volume and, in 2024 and {{ final }}, by higher prices. Memory has become the larger pillar of Chinese chip making.</p>{% endcall %}
+    <p class="hero__source">Legacy: {{ legacy | join(', ') }}. Source: annual reports and prospectuses of the companies, linked in the sections below.</p>
+  </figure>
+</section>
+
+<nav class="page-contents" aria-label="On this page">
+  <div class="page-contents__inner">
+    <p class="page-contents__label">On this page</p>
+    <ul>
+      <li><a href="#definitions">Definitions</a></li>
+      <li><a href="#growth">Growth</a></li>
+      <li><a href="#hit">Where it was hit</a></li>
+      <li><a href="#drivers">Price and volume</a></li>
+      <li><a href="#suppliers">Domestic suppliers</a></li>
+      <li><a href="#innovation">Innovation</a></li>
+      <li><a href="#assessment">Assessment</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="evidence" id="definitions" aria-labelledby="definitions-heading">
+  <div class="evidence__inner">
+    {{ head('definitions', 'What counts as legacy and memory', 'Legacy chips are made with older, larger processes and serve cars, appliances, power supplies and displays. Memory chips store data: DRAM while a device runs, NAND flash when it is switched off.') }}
+    <div class="panel">
+      <h3 class="panel__title">Two official lines divide old from advanced chips</h3>
+      <p class="panel__unit">Thresholds by type of chip</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Thresholds by type of chip">
+        <table class="is-text">
+          <caption class="visually-hidden">Legacy thresholds, export control thresholds and the position of Chinese makers</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Legacy chip</th><th scope="col">Covered by US controls</th><th scope="col">Where Chinese makers stand</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Logic and analog</th><td>28 nm or older</td><td>16/14 nm or below</td><td>Hua Hong and Nexchip mass-produce at 40 nm and above</td></tr>
+            <tr><th scope="row">DRAM</th><td>Half-pitch above 18 nm</td><td>Half-pitch of 18 nm or less</td><td>CXMT mass-produces DDR5 and LPDDR5X</td></tr>
+            <tr><th scope="row">NAND flash</th><td>Below 128 layers</td><td>128 layers or more</td><td>YMTC has passed 200 layers</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The five legacy makers on this page work on the old side of the line, at 40 nm and above, where the controls of 2022 do not aim. Memory is different. YMTC is already beyond the legacy limit, so its core product falls under the controls. Logic chips between 28 and 16 nm, including 22 nm, lie between the two lines. This page therefore treats legacy chips as 28 nm and older, and memory as a whole industry.</p>{% endcall %}
+      <p class="chart-source">Source: US Department of Commerce, {{ link(d[0].page_url, 'rule for the CHIPS Act, 15 CFR 231.107') }}, 25 September 2023; Bureau of Industry and Security, {{ link(d[2].page_url, 'export control rule') }}, 13 October 2022; annual reports of Hua Hong and Nexchip for {{ final }}; prospectuses of CXMT and YMTC, 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="growth" aria-labelledby="growth-heading">
+  <div class="evidence__inner">
+    {% set r = at.legacy_revenue %}{% set m = at.memory_revenue %}{% set g = at.design_revenue %}
+    {{ head('growth', 'How far the industry grew', 'Every company on this page earned more in ' ~ final ~ ' than in the first year for which it has accounts.') }}
+    <div class="evidence__pair">
+      {% call panel('legacy_revenue', 'Legacy chips: fast growth until 2022, then a pause', 'Revenue, RMB billion, annual, 2018–2025', reports, 'Hua Hong 2018–2019: printed in US dollars, converted at the yearly average rate of the World Bank') %}Between {{ base }} and 2022 the five firms together grew {{ (a[2022] / a[base]) | num }} times, as new 12-inch plants filled with orders. Then revenue stood still in 2023. Growth returned by {{ final }}, led by Silan, Nexchip and United Nova. China now has several legacy makers of similar size, not one dominant firm.{% endcall %}
+      {% call panel('memory_revenue', 'Memory: revenue multiplied within three years', 'Revenue, RMB billion, annual, 2022–2025', 'prospectuses of CXMT and YMTC (in Chinese), linked in the table') %}CXMT went from {{ m.CXMT[2022] | num }} billion yuan in 2022 to {{ m.CXMT[final] | num }} billion in {{ final }}. YMTC reached {{ m.YMTC[final] | num }} billion, although it has been on the US Entity List since December 2022. Each of the two now earns more than the five legacy makers together. China has moved from having almost no memory industry to having two large producers.{% endcall %}
+      {% call panel('design_revenue', 'Smaller memory chips: a niche that grew in waves', 'Revenue, RMB billion, annual, 2018–2025', reports, 'GigaDevice: memory chips only; the others: whole company', 2) %}These firms design small memory chips and let foundries make them. GigaDevice sold {{ (g.GigaDevice[final] / g.GigaDevice[2018]) | num }} times as much memory in {{ final }} as in 2018, and Puya and Giantec also reached new highs. Dosilicon is still below its level of 2022. The niche is Chinese, profitable in good years, and very exposed to the price cycle.{% endcall %}
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">Chinese memory now has a place in the world market</h3><p class="panel__unit">Share of world sales by value, {{ final }}, per cent</p></figcaption>
+        {{ bars(share, 15) }}
+        {% call reading() %}<p>YMTC sold about one ninth of the world’s NAND flash and CXMT about one eighteenth of its DRAM. In the first quarter of 2026 YMTC ranked third in the world for NAND. China is no longer only a buyer of memory, but most DRAM still comes from three foreign firms.</p>{% endcall %}
+        <p class="chart-source">Source: calculated from the {{ link(share[0].url, 'prospectus of CXMT') }} (DRAM revenue; world market from Omdia and WSTS), the {{ link(share[1].url, 'prospectus of YMTC') }} (NAND revenue and rank; world market from TrendForce) and the exchange rate of the World Bank.</p>
+      </figure>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">The state of the {{ firms | length }} firms</h3>
+      <p class="panel__unit">RMB billion; growth in the first nine months of 2026 against the same months of 2025</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="The state of the firms">
+        <table class="is-text table--firms">
+          <caption class="visually-hidden">Revenue, growth and net profit of each firm</caption>
+          <thead><tr><th scope="col">Firm</th><th scope="col">Makes</th><th scope="col" class="is-figure">First year</th><th scope="col" class="is-figure">Revenue then</th><th scope="col" class="is-figure">Revenue {{ final }}</th><th scope="col" class="is-figure">Times</th><th scope="col" class="is-figure">Net profit {{ final }}</th><th scope="col" class="is-figure">Growth 2026, 9 months</th><th scope="col" class="is-figure">Net profit 2026, 9 months</th></tr></thead>
+          <tbody>
+          {% for name in ('Legacy chips', 'Memory, own plants', 'Memory, design only') %}
+          <tr class="is-group"><th scope="rowgroup" colspan="9">{{ name }}</th></tr>
+          {% for f in firms if f.group == name %}
+          <tr><th scope="row">{{ f.name }}</th><td>{{ f.makes }}</td><td class="is-figure">{{ f.start }}</td><td class="is-figure"><a href="{{ f.before.url }}" rel="noopener">{{ f.before.value | num }}</a></td><td class="is-figure"><a href="{{ f.after.url }}" rel="noopener">{{ f.after.value | num }}</a></td><td class="is-figure">{{ f.times | num }}</td><td class="is-figure"><a href="{{ f.profit.url }}" rel="noopener">{{ f.profit.value | decimals(2) }}</a></td>{% if f.url %}<td class="is-figure"><a href="{{ f.url }}" rel="noopener">{{ f.growth | whole }}%</a></td><td class="is-figure"><a href="{{ f.url }}" rel="noopener">{{ f.recent_profit | decimals(2) }}</a></td>{% else %}<td class="is-missing">Data unavailable</td><td class="is-missing">Data unavailable</td>{% endif %}</tr>
+          {% endfor %}{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% set legacy_growth = firms | selectattr('group', 'equalto', 'Legacy chips') | map(attribute='growth') | sort %}
+      {% call reading() %}<p>The gap between the two industries widened sharply in 2026. Legacy makers grew by {{ legacy_growth[0] | round | int }} to {{ legacy_growth[-2] | round | int }} per cent, and United Nova by {{ legacy_growth[-1] | round | int }} per cent. CXMT, Puya, Dosilicon and GigaDevice grew several times over and turned losses or small profits into large ones, Puya partly because it bought another company. The main cause is a world shortage of memory, so the figures show the strength of the market more than a lasting change in the firms.</p>{% endcall %}
+      <p class="chart-source">Source: {{ reports }}; third-quarter reports for 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="hit" aria-labelledby="hit-heading">
+  <div class="evidence__inner">
+    {% set lp = at.legacy_profit %}{% set mp = at.memory_profit %}{% set dp = at.design_profit %}
+    {{ head('hit', 'Where the industry was hit', 'The controls hit the access of single firms to machines and markets. The downturn of 2023 hit profits across both industries.') }}
+    <div class="evidence__pair">
+      {% call panel('legacy_profit', 'Legacy chips: revenue recovered, profit did not', 'Net profit, RMB billion, annual, 2018–2025', reports, 'Hua Hong 2018–2019: printed in US dollars, converted at the yearly average rate of the World Bank', 2) %}The profit of all five fell in 2023. Together they earned {{ legacy_profits[2022] | num }} billion yuan in 2022 but only {{ legacy_profits[final] | num }} billion in {{ final }}, on higher revenue. The firms sell more wafers for less money and carry the cost of new plants. This is growth without profit, the main weakness of China’s legacy chip industry.{% endcall %}
+      {% call panel('memory_profit', 'Memory: very large losses, then profits', 'Net profit, RMB billion, annual, 2022–2025', 'prospectuses of CXMT and YMTC (in Chinese), linked in the table') %}In 2023 YMTC lost {{ (-mp.YMTC[2023]) | num }} billion yuan and CXMT {{ (-mp.CXMT[2023]) | num }} billion, about as much as their revenue or more. YMTC turned to profit in 2024 and CXMT in {{ final }}. Memory in China could grow because its owners, among them state funds, accepted years of losses.{% endcall %}
+      {% call panel('design_profit', 'Memory designers: profit follows the price of memory', 'Net profit, RMB billion, annual, 2018–2025', reports, places=2) %}The profit of all four fell in 2023, and Puya and Dosilicon made losses. GigaDevice went from {{ dp.GigaDevice[2022] | num }} to {{ dp.GigaDevice[2023] | num }} billion yuan in one year. The fall came with the world downturn in memory. It shows that not every setback after 2022 is a result of the controls.{% endcall %}
+      <div class="panel">
+        <h3 class="panel__title">US measures that reached the two industries</h3>
+        <p class="panel__unit">By date of effect or publication</p>
+        <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="US measures">
+          <table class="is-text">
+            <caption class="visually-hidden">US measures against legacy and memory chip makers</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Measure</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">October 2018</th><td><a href="{{ evidence.restriction[0].page_url }}" rel="noopener">{{ evidence.restriction[0].title_en }}</a></td></tr>
+              {% for e in measures if e.name == 'SMIC' %}<tr><th scope="row">{{ e.date.strftime('%B %Y') }}</th><td><a href="{{ e.url }}" rel="noopener">{{ e.title }}</a></td></tr>{% endfor %}
+              <tr><th scope="row">October 2022</th><td><a href="{{ d[2].page_url }}" rel="noopener">Controls on plants that make NAND flash of 128 layers or more and DRAM of 18 nm or less</a></td></tr>
+              {% for e in measures if e.name == 'YMTC' %}<tr><th scope="row">{{ e.date.strftime('%B %Y') }}</th><td><a href="{{ e.url }}" rel="noopener">{{ e.title }}</a></td></tr>{% endfor %}
+              <tr><th scope="row">{{ tariff.event_date.strftime('%B %Y') }}</th><td><a href="{{ tariff.page_url }}" rel="noopener">Tariff action on Chinese semiconductors, starting at 0 per cent</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        {% call reading() %}<p>Memory was the first target and the most frequent one. Fujian Jinhua, a company in the DRAM business, was listed in 2018, four years before the general rule on memory plants. The rule of 2022 leaves legacy chips outside its limits, so Chinese firms could go on building such plants. The tariff action of 2025 covers Chinese chips in general, but it starts at zero.</p>{% endcall %}
+        <p class="chart-source">Source: US {{ link('https://www.federalregister.gov', 'Federal Register') }}, rules linked in the table.</p>
+      </div>
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">How the firms describe the pressure</h3>
+      {{ voices(evidence.limit) }}
+      {% call reading() %}<p>The two memory makers name the controls or world politics as a limit on supplies and foreign sales, and YMTC speaks of extreme difficulty. Hua Hong names a structural weakness instead: in 2023 its machines and materials still came mainly from abroad. A legacy maker can depend on imports without being a target.</p>{% endcall %}
+      <p class="chart-source">Source: prospectuses of the companies, linked under each statement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="drivers" aria-labelledby="drivers-heading">
+  <div class="evidence__inner">
+    {% set w = at.sold %}{% set p = at.price %}
+    {{ head('drivers', 'What drove growth and decline', 'Revenue is volume times price. Volume shows what the firms built. Price shows what the world market gave or took.') }}
+    <div class="evidence__pair">
+      {% call panel('sold', 'Foundries sell twice as many wafers as in 2018', 'Wafers sold, million, 8-inch equivalents, annual, 2018–2025', reports, places=2) %}Hua Hong sold {{ (w['Hua Hong'][final] / w['Hua Hong'][2018]) | num }} times as many wafers in {{ final }} as in 2018, and SMIC {{ (w.SMIC[final] / w.SMIC[2018]) | num }} times. Hua Hong’s volume did not fall even in 2023. Growth in legacy chips is real growth in output. China built the plants and found buyers for what they make.{% endcall %}
+      {% call panel('price', 'The price of a wafer fell after the boom', 'Average price of a wafer sold, yuan, 8-inch equivalents, annual, 2018–2025', reports, 'Hua Hong 2023–2025: foundry revenue divided by wafers sold; all other figures as printed', 0) %}Hua Hong received {{ p['Hua Hong'][2022] | whole }} yuan for a wafer in 2022 and {{ p['Hua Hong'][final] | whole }} yuan in {{ final }}, almost the level of 2021. SMIC, which also makes advanced chips, lost far less. Pure legacy makers have little power over prices. When many plants open at once, more volume no longer brings more profit.{% endcall %}
+    </div>
+    <div class="evidence__pair evidence__pair--three evidence__pair--next">
+      {% call panel('ddr', 'CXMT, DDR memory for servers and computers', 'Index, 2022 = 100, annual, 2022–2025', 'calculated from the yearly changes in the prospectus of CXMT (in Chinese)', 'Volume is storage capacity sold; the yearly changes printed by the company are multiplied', 0) %}Volume rose almost tenfold in three years, mostly in {{ final }}, after DDR5 went into mass production. The price fell by half in 2023 and then recovered. New products and more output came first; the market added to them.{% endcall %}
+      {% call panel('lpddr', 'CXMT, LPDDR memory for phones', 'Index, 2022 = 100, annual, 2022–2025', 'calculated from the yearly changes in the prospectus of CXMT (in Chinese)', 'Volume is storage capacity sold; the yearly changes printed by the company are multiplied', 0) %}Volume grew nearly sixfold, while the price in {{ final }} was only a tenth above that of 2022. CXMT’s main product grew through output, not price. This is the clearest sign of real industrial growth in Chinese memory.{% endcall %}
+      {% call panel('nand', 'YMTC, NAND flash', 'Index, 2023 = 100, annual, 2023–2025', 'calculated from the yearly changes in the prospectus of YMTC (in Chinese)', 'Volume is storage capacity sold; the yearly changes printed by the company are multiplied', 0) %}In 2024 the price more than doubled and brought YMTC into profit. In {{ final }} volume took over. In the first quarter of 2026 the price stood {{ surge | whole }} per cent above the average of {{ final }}, so the newest profits rest on price again.{% endcall %}
+    </div>
+    <div class="panel panel--wide">
+      <h3 class="panel__title">The reasons the firms give</h3>
+      {{ voices(evidence.cause) }}
+      {% call reading() %}<p>For the fall of 2023 the firms name the market, lower prices, and the cost of new plants and research. None of these passages names the controls. For the rise of {{ final }} and 2026 the memory firms name a world shortage, caused by demand for artificial intelligence and by large makers that moved capacity to more expensive products. China’s memory firms gained from it.</p>{% endcall %}
+      <p class="chart-source">Source: annual and quarterly reports and prospectus of the companies, linked under each statement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="evidence" id="suppliers" aria-labelledby="suppliers-heading">
+  <div class="evidence__inner">
+    {% set c = at.polishing %}{% set s = at.wafers %}{% set k = at.chain.Purchases %}
+    {{ head('suppliers', 'The turn to Chinese suppliers', 'Chinese makers of machines and silicon wafers name their customers in their filings. Their sales show how much the chip makers bought at home.') }}
+    <div class="evidence__pair">
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">Chip makers bought more Chinese machines before the controls of 2022</h3><p class="panel__unit">Purchases from three Chinese toolmakers, RMB million, 2019 and 2020</p></figcaption>
+        {% for o in orders %}<p class="bars__group">{{ o.name }}</p>{{ bars(o.years, orders_top, '') }}{% endfor %}
+        {% call reading() %}<p>All three buyers ordered more in 2020 than in 2019, and SMIC more than three times as much. The turn to Chinese machines was already under way before SMIC was listed in December 2020 and before the general controls of 2022. These controls did not start it.</p>{% endcall %}
+        <p class="chart-source">Source: added up from the prospectuses of {% for x in order_sources %}{{ link(x.url, x.name) }}{{ ', ' if loop.revindex > 2 else ' and ' if loop.revindex == 2 }}{% endfor %} (in Chinese), tables of the largest customers.</p>
+      </figure>
+      <figure class="panel">
+        <figcaption><h3 class="panel__title">Hwatsing won market share from foreign rivals</h3><p class="panel__unit">Share of polishing machines won in the tenders of four Chinese chip makers, per cent</p></figcaption>
+        {{ bars(tenders) }}
+        {% call reading() %}<p>In two years a Chinese firm doubled its share in tenders where its rivals were Applied Materials of the United States and Ebara of Japan. The buyers were YMTC, Hua Hong, Huali and GTA. In this type of machine a domestic alternative exists and has passed the test of real production.</p>{% endcall %}
+        <p class="chart-source">Source: {{ link(tenders[0].url, 'prospectus of Hwatsing') }} (in Chinese), 2022, page 168.</p>
+      </figure>
+      {% call panel('polishing', 'YMTC kept buying Chinese machines after it was listed', 'Sales of Hwatsing polishing machines, RMB million, annual, 2019–2025', 'prospectus and annual reports of Hwatsing (in Chinese), linked in the table', 'YMTC with Wuhan Xinxin; Hua Hong: its plants, including Huali, without research centres. From 2021 the sum of the companies named by Hwatsing, which printed none for YMTC after 2023', 0) %}YMTC’s purchases rose from {{ c.YMTC[2019] | whole }} to {{ c.YMTC[2021] | whole }} million yuan in two years and stayed above 400 million in 2022 and 2023, when US machines could reach it only with a licence. Hua Hong’s plants bought little in 2023 and 2024, then {{ c['Hua Hong'][final] | whole }} million in {{ final }}, almost all of it for its new plants in Wuxi and Chengdu. The new plants buy Chinese polishing machines from the start.{% endcall %}
+      {% call panel('wafers', 'Chinese silicon wafers entered Chinese plants', 'Sales of NSIG wafers, RMB million, annual, 2018–2022', 'annual reports of NSIG (in Chinese), linked in the table', 'Sum of the group companies named by NSIG: YMTC with Wuhan Xinxin; SMIC with its plants in China', 0) %}NSIG sold {{ (s.YMTC[2021] / s.YMTC[2020]) | num }} times as much to YMTC in 2021 as in 2020, and {{ (s.SMIC[2021] / s.SMIC[2020]) | num }} times as much to SMIC, in the first year after SMIC was listed. Purchases fell a little in 2022. Both firms by then used a Chinese source for their most basic material, and in volume.{% endcall %}
+      {% call panel('chain', 'A Chinese chain for DRAM: designed by GigaDevice, made by CXMT', 'Purchases of GigaDevice from CXMT, RMB million, annual, 2020–2025', 'annual reports of GigaDevice (in Chinese), linked in the table', places=0) %}GigaDevice bought no less than {{ k[2023] | whole }} million yuan of DRAM a year from CXMT after 2020, and more than a billion in 2024 and {{ final }}. CXMT had introduced its first DRAM chip of its own only in 2019. Design and production of memory are now linked inside China.{% endcall %}
+      <div class="panel">
+        <h3 class="panel__title">What the memory makers say about Chinese suppliers</h3>
+        <div class="voices voices--two">{% for r in evidence.domestic_supply %}
+          <article class="voice">
+            <p><span class="grade grade--gain">{{ r.company }}, {{ r.period[:4] }}</span></p>
+            <h4>{{ r.title_en }}</h4>
+            <details><summary>Original words</summary><blockquote lang="zh">{{ r.quote_original }}</blockquote></details>
+            <p class="voice__source"><a href="{{ r.page_url }}" rel="noopener" lang="zh">{{ r.document_title }}</a>, {{ r.locator }}.</p>
+          </article>{% endfor %}
+        </div>
+        {% call reading() %}<p>CXMT gives the security of its supplies as the reason, which points to pressure from outside. It bought much more Chinese equipment only in {{ final }}, after its suppliers had stayed largely the same from 2022 to 2024. The move is real, but recent, and neither firm states what share of its machines is Chinese.</p>{% endcall %}
+        <p class="chart-source">Source: CXMT’s reply to the stock exchange, December 2025, and prospectus of YMTC, 2026 (in Chinese), linked under each statement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="evidence band--parchment" id="innovation" aria-labelledby="innovation-heading">
+  <div class="evidence__inner">
+    {% set n = at.node %}{% set pt = at.patents %}{% set rs = at.research %}
+    {{ head('innovation', 'Evidence of domestic innovation', 'Memory makers moved to new generations of products. Legacy makers moved to newer versions of old processes.') }}
+    <div class="panel">
+      <h3 class="panel__title">Steps in technology, 2019–{{ final }}</h3>
+      <p class="panel__unit">First introduction or mass production, as stated by the companies</p>
+      <div class="data-table__scroll data-table data-table--open" tabindex="0" role="region" aria-label="Steps in technology">
+        <table class="is-text">
+          <caption class="visually-hidden">Technology steps by year and company</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Company</th><th scope="col">Step</th><th scope="col">What it means in practice</th></tr></thead>
+          <tbody>{% for r in evidence.technology %}<tr><td>{{ r.period[:4] }}</td><th scope="row">{{ r.company }}</th><td><a href="{{ r.page_url }}" rel="noopener">{{ r.title_en }}</a></td><td>{{ r.summary }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% call reading() %}<p>The strongest evidence is in memory. YMTC passed 200 layers with a design of its own in the year in which it was listed, and in {{ final }} a leading international firm agreed to exchange patents with it. CXMT moved from DDR4 to DDR5 and LPDDR5X within six years. Legacy makers reached 40 nm, a process that is new for them but not for the world.</p>{% endcall %}
+      <p class="chart-source">Source: prospectuses of CXMT and YMTC, 2026; annual reports of Hua Hong and Nexchip for {{ final }} (in Chinese), linked in the table.</p>
+    </div>
+    <div class="evidence__pair evidence__pair--three evidence__pair--next">
+      {% call panel('node', 'Legacy makers climb slowly to finer processes', 'Share of revenue from the finest processes sold, per cent, annual, 2020–2025', reports, 'Hua Hong: 65 nm and 55 nm, in 2025 all processes of 65 nm and below. Nexchip: 55 nm and, in 2025, 40 nm') %}In {{ base }} Hua Hong earned less than one per cent of its revenue at 65 nm or finer. In {{ final }} it earned a quarter. Nexchip started later and reached {{ n.Nexchip[final] | num }} per cent. The upgrade is steady, but most revenue still comes from 90 nm and above. This is improvement within legacy chips, not a step out of them.{% endcall %}
+      {% call panel('research', 'Research takes a large share of revenue', 'Research spending as a share of revenue, per cent, annual, 2020–2025', reports, 'Research spending divided by revenue') %}CXMT spent half of its revenue on research in 2022 and 2023, far more than it could earn at that time. The share has fallen because revenue grew, not because spending was cut. Hua Hong and Nexchip spend {{ rs['Hua Hong'][final] | num }} and {{ rs.Nexchip[final] | num }} per cent and kept this up while profits fell. The firms pay for technology even in bad years.{% endcall %}
+      {% call panel('patents', 'Foundries hold more invention patents every year', 'Invention patents held at the end of the year, 2020–2025', reports, places=0) %}Nexchip almost doubled its invention patents between 2023 and {{ final }}, from a small base. SMIC adds about 500 a year and Hua Hong about 200. Patents grow in step with output. They show regular development work, but they do not show by themselves that the technology is at the world frontier.{% endcall %}
+    </div>
+  </div>
+</section>
+
+<section class="about-text" id="assessment" aria-labelledby="assessment-heading">
+  <div class="about-text__inner">
+    <h2 class="about-text__label" id="assessment-heading">Assessment</h2>
+    <div class="about-text__body">
+      <p class="question">China’s legacy chips grew by building plants. Its memory chips grew by new products and by a favourable market.</p>
+      <p><strong>Growth.</strong> The revenue of the legacy makers tripled between {{ base }} and 2025. The two memory makers grew faster, and YMTC is now a world competitor in NAND flash. Legacy foundries sold at least about twice as many wafers as in 2018, but the profit of the legacy makers is a fraction of what it was in 2022.</p>
+      <p><strong>Where it was hit.</strong> The controls hit memory hardest: YMTC describes a time of extreme difficulty. The sharpest fall in earnings, in 2023, came from the world market and reached listed and unlisted firms alike.</p>
+      <p><strong>Domestic alternatives.</strong> The evidence is clear for polishing and cleaning machines, thin-film machines and silicon wafers, and it begins before the controls of 2022. CXMT and YMTC then widened it for the security of their supplies. Dependence has not ended: in 2023 Hua Hong still imported most of its machines and materials.</p>
+      <p><strong>Innovation.</strong> It is strongest at YMTC and CXMT. Legacy makers show steady catching-up. The profits of 2026 rest on high memory prices, and a fall in prices will test whether the progress lasts.</p>
+      <p><a class="text-link" href="data/legacy-memory-evidence.csv" download>Download the passages with their original words (CSV)</a></p>
+    </div>
+  </div>
+</section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ chart_data | safe }}</script>
+<script src="assets/js/site.js" defer></script>
+{% endblock %}

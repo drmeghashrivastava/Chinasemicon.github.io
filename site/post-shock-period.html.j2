@@ -80,7 +80,7 @@
     </figcaption>
     <div class="chart chart--hero" data-chart="index"></div>
     {% call reading('dark') %}<p>Listed companies grew faster. This does not show that a listing helps. The two groups work in different segments, and seven of the listed ones were named only in December 2024. The figure shows size, not access to advanced technology.</p>{% endcall %}
-    <p class="hero__source">Named: {{ named.members | join(', ') }}. No listing found: {{ others.members | join(', ') }}. At NSIG the listing names a subsidiary. Memory makers are left out because their accounts start in 2023. Source: annual reports of the companies, linked in the sections below.</p>
+    <p class="hero__source">Named: {{ named.members | join(', ') }}. No listing found: {{ others.members | join(', ') }}. At NSIG the listing names a subsidiary. Memory makers are left out because their accounts start in 2022 or 2023. Source: annual reports of the companies, linked in the sections below.</p>
   </figure>
 </section>
 
@@ -170,7 +170,7 @@
           <tbody>
           {% set signs = {
             'foundry': 'Licences for the most advanced items presumed to be refused; Chinese customers gained weight',
-            'memory': 'Limits on buying equipment and on sales abroad; no accounts before 2023',
+            'memory': 'Limits on buying equipment and on sales abroad; no accounts before 2022',
             'processors': 'Lost suppliers and technical support; large stocks; two of four still make losses',
             'design': 'No listing found; still sells mainly outside the mainland',
             'eda': 'Research takes most of revenue; profit has fallen since 2023',
@@ -224,7 +224,7 @@
     {% set y = memory[0].rows %}{% set c = memory[1].rows %}{% macro m(rows, i, year) %}{{ rows[i].line['values'][year - first] | num }}{% endmacro %}
     {{ glance('YMTC says that controls constrained Chinese chip makers to some extent in buying equipment and materials, and that its growth abroad was limited. It lost RMB ' ~ (0 - y[2].line['values'][2023 - first]) | num ~ ' billion in 2023, the first full year after its listing.',
               'Both companies turned losses into profits by ' ~ final ~ ' and used more than 95 per cent of their capacity.',
-              'Neither company published accounts for the years before 2023, so no comparison with the time before the listing is possible. CXMT names a world shortage of DRAM as a cause of its growth.') }}
+              'CXMT’s accounts start in 2022 and those of YMTC in 2023, so no comparison with the time before the controls is possible. CXMT names a world shortage of DRAM as a cause of its growth.') }}
     <div class="evidence__pair">
       {% for co in memory %}
       <figure class="panel">
@@ -463,7 +463,7 @@
         <h3 class="panel__title">What is still missing</h3>
         <ul class="plain-list">
           <li>Accounts of HiSilicon, UNISOC and the lithography maker SMEE.</li>
-          <li>Accounts of YMTC and CXMT before 2023.</li>
+          <li>Accounts of YMTC before 2023 and of CXMT before 2022.</li>
           <li>SMIC’s revenue by process after 2021.</li>
           <li>The number of licences refused for each company.</li>
           <li>Yields and real output of advanced chips, for which no company figure was found.</li>

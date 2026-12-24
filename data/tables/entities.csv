@@ -342,3 +342,21 @@ CO_LOONGSON,company,Loongson Technology,龙芯中科,688047,design,https://www.c
 CO_JINGJIA,company,Jingjia Microelectronics,景嘉微,300474,design,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
 CO_HUAWEI,company,Huawei Investment & Holding,华为投资控股有限公司,,electronics,https://www.huawei.com/en/annual-report,Not listed on an exchange. Parent of the chip designer HiSilicon; whose sales are not published separately
 CO_NVIDIA,company,NVIDIA,英伟达,NVDA,design_foreign,https://investor.nvidia.com/,Fiscal year ends in late January; so fiscal 2026 is mostly calendar 2025
+CO_SILAN,company,Silan Microelectronics,士兰微,600460,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_UNT,company,United Nova Technology,芯联集成,688469,manufacturing,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_PUYA,company,Puya Semiconductor,普冉股份,688766,memory,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_DOSILICON,company,Dosilicon,东芯股份,688110,memory,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_GIANTEC,company,Giantec Semiconductor,聚辰股份,688123,memory,https://www.cninfo.com.cn/new/data/szse_stock.json,Code and Chinese name from CNINFO; English name and segment are working labels
+CO_HH_WUXI,company,Hua Hong Semiconductor (Wuxi),华虹半导体（无锡）有限公司,,subsidiary,,Company of the Hua Hong group; used only as a named customer of a Chinese supplier
+CO_HH_WUXI_MFG,company,Hua Hong Semiconductor Manufacturing (Wuxi),华虹半导体制造（无锡）有限公司,,subsidiary,,Company of the Hua Hong group; used only as a named customer of a Chinese supplier
+CO_HH_HLIC,company,Shanghai Huali Integrated Circuit,上海华力集成电路制造有限公司,,subsidiary,,Company of the Hua Hong group; used only as a named customer of a Chinese supplier
+CO_HH_HLMC,company,Shanghai Huali Microelectronics,上海华力微电子有限公司,,subsidiary,,Company of the Hua Hong group; used only as a named customer of a Chinese supplier
+CO_HH_CHENGDU,company,Hua Hong Integrated Circuit (Chengdu),华虹集成电路（成都）有限公司,,subsidiary,,Company of the Hua Hong group; used only as a named customer of a Chinese supplier
+CO_YMTC_TECH,company,"Yangtze Memory Technologies Co., Ltd.",长江存储科技有限责任公司,,subsidiary,,Company of the YMTC group; used only as a named customer of a Chinese supplier
+CO_XMC,company,Wuhan Xinxin Semiconductor (XMC),武汉新芯集成电路制造有限公司,,subsidiary,,Company of the YMTC group; used only as a named customer of a Chinese supplier
+CO_SMIC_SH,company,SMIC Shanghai,中芯国际集成电路制造(上海)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SMIC_BJ,company,SMIC Beijing,中芯国际集成电路制造(北京)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SMIC_SZ,company,SMIC Shenzhen,中芯国际集成电路制造(深圳)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SMIC_NORTH,company,SMIC North China,中芯北方集成电路制造(北京)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SMIC_SOUTH,company,SMIC South China,中芯南方集成电路制造有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier
+CO_SMIC_JC,company,SMIC Jingcheng,中芯京城集成电路制造(北京)有限公司,,subsidiary,,Company of the SMIC group; used only as a named customer of a Chinese supplier

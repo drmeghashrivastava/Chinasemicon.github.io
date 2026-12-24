@@ -60,7 +60,7 @@ The auditor (`data-verification`) has read-only access. It writes its results to
 - `corroborated`: an independent source gives a consistent figure for the same thing.
 - `flagged` or `rejected`: explain why in the note. Verification never alters the observation.
 
-Tables of checked records follow the same rule: `policy_events.csv`, `substitution_barriers.csv`, `policies.csv`, `investments.csv`, `milestones.csv`, `policy_links.csv`, `findings.csv` and `impact_records.csv` are edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
+Tables of checked records follow the same rule: `policy_events.csv`, `substitution_barriers.csv`, `policies.csv`, `investments.csv`, `milestones.csv`, `policy_links.csv`, `findings.csv`, `impact_records.csv` and `chip_evidence.csv` are edited directly, but a row is published only when `checked_by` names someone other than `recorded_by` and `check_note` says what was confirmed. After changing a checked row, clear both fields until it has been checked again.
 
 Run `csemi audit` after each batch. Resolve every error before committing; explain or resolve each warning.
 
@@ -85,6 +85,7 @@ discover → fetch and archive → extract → normalise → validate → verify
 | `data/tables/policy_links.csv` | Policy → money → company → project → outcome, with separate grades for the funding and for the outcome |
 | `data/tables/findings.csv` | Findings of outside research, each with a quotation |
 | `data/tables/impact_records.csv` | Export control measures that name a company, and what companies say about them. `direction` separates harm, gain, adaptation, no effect and other causes named by the company |
+| `data/tables/chip_evidence.csv` | Passages on legacy and memory chips: official definitions, technology steps, statements on Chinese suppliers, and limits |
 | `site/*.html.j2` | Page templates and text. `base` holds the shared menu and footer; the pages in the menu are listed in `SITE_PAGES` in `site.py` |
 | `docs/` | The website. The `.html` files and `data/` are generated; `assets/` is edited by hand |
 | `.claude/skills/`, `.claude/agents/` | Research skills and subagents |

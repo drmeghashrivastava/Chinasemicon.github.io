@@ -127,7 +127,7 @@
     }
 
     // Names that would overlap are moved apart, from the top down and then back from the bottom.
-    if (ends) {
+    if (ends && ends.length) {
       ends.sort(function (a, b) { return a.y - b.y; });
       ends.forEach(function (one, i) { if (i) one.y = Math.max(one.y, ends[i - 1].y + 16); });
       ends[ends.length - 1].y = Math.min(ends[ends.length - 1].y, H - m.b + 2);

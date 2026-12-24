@@ -270,6 +270,10 @@ main:focus { outline: none; }
 .data-table table.is-text td:nth-child(3) { min-width: 4rem; }
 .data-table table.is-text td:first-child { padding-left: 0; white-space: nowrap; }
 .data-table table.is-text td:last-child:not(:first-child) { min-width: 14rem; }
+.data-table table.table--firms td:nth-child(n + 3):not(:first-child) { min-width: 0; }
+.data-table table.table--firms td:nth-child(2) { min-width: 13rem; }
+.data-table table.table--firms tbody th { min-width: 7rem; }
+.data-table .table--firms td.is-missing { text-align: right; }
 .panel__unit + .timeline { margin-top: 1.25rem; }
 .data-table--tall { max-height: 38rem; overflow-y: auto; border-bottom: 1px solid var(--burgundy); }
 .data-table--tall thead th { position: sticky; top: 0; background: var(--parchment); }
@@ -305,6 +309,7 @@ main:focus { outline: none; }
 .distinctions--first { margin: 0 0 clamp(2.5rem, 5vw, 3.75rem); }
 .evidence__pair--three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.5rem, 2.5vw, 2.25rem); }
 .voices { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 2.5rem); }
+.voices--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .voice { border-top: 1px solid var(--rule-strong); padding-top: .9rem; min-width: 0; }
 .voice h4 { margin: .75rem 0 .35rem; font: 500 1.25rem/1.25 var(--serif); font-variant-numeric: lining-nums; }
 .voice p { line-height: 1.5; }
@@ -381,7 +386,7 @@ main:focus { outline: none; }
   .hero__years { font-size: clamp(2.2rem, 9vw, 4.5rem); }
   .about-text__inner { grid-template-columns: 1fr; }
   .showcase__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .evidence__pair, .barriers__item, .panel__text, .chain__why, .voices { grid-template-columns: 1fr; }
+  .evidence__pair, .barriers__item, .panel__text, .chain__why, .voices, .voices--two { grid-template-columns: 1fr; }
   .findings, .findings--pair { grid-template-columns: 1fr; }
   .choices__count { margin-left: 0; width: 100%; padding: .25rem 0; }
   .evidence__pair { gap: 3.5rem; }

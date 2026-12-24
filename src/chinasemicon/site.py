@@ -28,7 +28,7 @@ SITE_PAGES = [
     {"file": "post-shock-period.html", "name": "Post-Shock Period",
      "template": "post-shock-period.html.j2"},
     {"file": "legacy-memory-chips.html", "name": "Legacy and Memory Chip Industry",
-     "template": "placeholder.html.j2"},
+     "template": "legacy-memory-chips.html.j2"},
     {"file": "case-studies.html", "name": "Case Studies", "template": "placeholder.html.j2"},
 ]
 TRACKS = {
@@ -383,13 +383,15 @@ def build(store: Store, preview: bool = False) -> Path:
                        "title_original", "source_url", "publication_date", "locator", "checked_by"]
     _write_csv(docs / "data" / "barriers.csv", barrier_columns, page["barriers"])
 
-    # Two pages have their own collectors, which use the helpers above.
-    from . import policy_page, shock_page
+    # Three pages have their own collectors, which use the helpers above.
+    from . import legacy_page, policy_page, shock_page
     policy = policy_page.collect(store, preview)
     shock = shock_page.collect(store, preview)
+    legacy = legacy_page.collect(store, preview)
     _write_csv(docs / "data" / "policy-progress-observations.csv", columns, policy["used"])
     _write_csv(docs / "data" / "post-shock-observations.csv", columns, shock["used"])
-    for name, rows in (policy["downloads"] | shock["downloads"]).items():
+    _write_csv(docs / "data" / "legacy-memory-observations.csv", columns, legacy["used"])
+    for name, rows in (policy["downloads"] | shock["downloads"] | legacy["downloads"]).items():
         _write_csv(docs / "data" / f"{name}.csv", list(rows[0]), rows)
 
     env = Environment(loader=FileSystemLoader(store.root / "site"), autoescape=True,
@@ -404,7 +406,8 @@ def build(store: Store, preview: bool = False) -> Path:
             "periods": [f"{a}–{b}" for a, b in PERIODS]}
     for item in SITE_PAGES:
         values = {"policy-progress.html.j2": policy,
-                  "post-shock-period.html.j2": shock}.get(item["template"], home)
+                  "post-shock-period.html.j2": shock,
+                  "legacy-memory-chips.html.j2": legacy}.get(item["template"], home)
         html = env.get_template(item["template"]).render(
             **values | {"site_pages": SITE_PAGES, "published": page["published"],
                         "chart_data": _json(values["all_years"], values["charts"]),

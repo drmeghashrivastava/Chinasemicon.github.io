@@ -153,7 +153,7 @@ def collect(store: Store, preview: bool = False) -> dict:
         return [_exact(name, read.series("customer_region_share", partner=partner, entity=code))
                 for partner, name in (("CHN", "China"), ("USA", america))]
 
-    compared = [c for c in COMPANIES if COMPANIES[c][1] != "memory"]  # memory starts in 2023
+    compared = [c for c in COMPANIES if COMPANIES[c][1] != "memory"]  # memory starts in 2022 or 2023
     named = _group(figures, [c for c in compared if c in listed])
     others = _group(figures, [c for c in compared if c not in listed])
     groups = {s: _group(figures, members[s]) for s in SEGMENTS}

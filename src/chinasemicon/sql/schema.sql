@@ -237,6 +237,28 @@ CREATE TABLE impact_records (
     CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
 );
 
+-- Passages about legacy and memory chips: official definitions, technology steps, what companies
+-- say about Chinese suppliers, the limits they name, and why their results rose or fell.
+CREATE TABLE chip_evidence (
+    record_id      VARCHAR PRIMARY KEY,
+    position       INTEGER NOT NULL UNIQUE,
+    kind           VARCHAR NOT NULL CHECK (kind IN
+                     ('definition', 'restriction', 'technology', 'domestic_supply', 'limit', 'cause')),
+    segment        VARCHAR NOT NULL CHECK (segment IN ('legacy', 'memory', 'both')),
+    entity_id      VARCHAR REFERENCES entities (entity_id),
+    period         VARCHAR NOT NULL CHECK (regexp_full_match(period, '\d{4}(-\d{2}(-\d{2})?)?')),
+    title_en       VARCHAR NOT NULL,
+    summary        VARCHAR NOT NULL,
+    quote_original VARCHAR NOT NULL,
+    document_id    VARCHAR NOT NULL REFERENCES documents (document_id),
+    locator        VARCHAR NOT NULL,
+    page_url       VARCHAR NOT NULL CHECK (page_url LIKE 'http%'),
+    recorded_by    VARCHAR NOT NULL,
+    checked_by     VARCHAR,
+    check_note     VARCHAR,
+    CHECK (checked_by IS NULL OR (checked_by <> recorded_by AND check_note IS NOT NULL))
+);
+
 -- Policy & Progress page. These four tables are edited and checked in the same way: each row
 -- cites an archived document and is published once someone else has checked it.
 
